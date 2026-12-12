@@ -188,7 +188,9 @@ async def state():
             "amount": p["amount"], "notes": p.get("notes")} for p in pumps]
     )
     # Baby Buddy 有时返回 UTC（…Z），有时返回本地时区（+11:00），按字符串排会乱，必须按真实时间排
-    recent.sort(key=lambda r: datetime.fromisoformat(r["time"]), reverse=True)
+    # 页面上喂奶显示开始时间、其他显示 time，排序必须用同一个时间，否则看起来顺序是乱的（19:57 排在 20:07 上面）
+    recent.sort(key=lambda r: datetime.fromisoformat(r["start"] if r["kind"] == "feedings" else r["time"]),
+                reverse=True)
 
     return {
         "now": iso(t_now),
@@ -540,6 +542,11 @@ def _day_stats(day: date, sleeps, feeds, changes, pumps) -> dict:
     }
 
 
+def _n(k: int, one: str, many: str) -> str:
+    """英文单复数：_n(1, "feed", "feeds") → "1 feed"。"""
+    return f"{k} {one if k == 1 else many}"
+
+
 def _assess(d: dict, rng: dict, complete: bool, age_days: int) -> list[dict]:
     """把一天的数据和参考范围比，给出 ok / note / warn。少于参考值先怀疑是不是没记全。"""
     zh = LANG.get() != "en"
@@ -568,11 +575,11 @@ def _assess(d: dict, rng: dict, complete: bool, age_days: int) -> list[dict]:
             if d["changes"] < rng["wet_min"]:
                 add("note", f"只记了 {d['changes']} 次换尿布（湿 {d['wet']} 片）。出生一周后通常每天 6 片以上湿尿布——多半是没记全；"
                             f"如果真的只有这么少，要尽快联系医生或助产士。",
-                    f"Only {d['changes']} changes logged ({d['wet']} wet). Babies usually have 6+ wet nappies a day after the first week — "
+                    f"Only {_n(d['changes'], 'change', 'changes')} logged ({d['wet']} wet). Babies usually have 6+ wet nappies a day after the first week — "
                     f"probably not all logged; if it really was this few, contact your GP or midwife soon.")
             else:
                 add("warn", f"湿尿布只有 {d['wet']} 片，少于每天 6 片的参考。请留意吃奶量，尽快联系医生或助产士。",
-                    f"Only {d['wet']} wet nappies, fewer than the 6 a day to expect. Watch feeding and contact your GP or midwife soon.")
+                    f"Only {_n(d['wet'], 'wet nappy', 'wet nappies')}, fewer than the 6 a day to expect. Watch feeding and contact your GP or midwife soon.")
         else:
             add("ok", f"湿尿布 {d['wet']} 片，达到每天 6 片以上。", f"{d['wet']} wet nappies — at least 6.")
     bad = [c for c in d["colors"] if c in ("red", "white", "gray", "black")]
@@ -584,19 +591,19 @@ def _assess(d: dict, rng: dict, complete: bool, age_days: int) -> list[dict]:
     if complete:
         if d["feeds"] < f0:
             add("note", f"记录到 {d['feeds']} 次喂奶，少于这个月龄常见的 {f0}–{f1} 次——确认一下是不是都记了。",
-                f"{d['feeds']} feeds logged, fewer than the usual {f0}–{f1} — check they were all logged.")
+                f"{_n(d['feeds'], 'feed', 'feeds')} logged, fewer than the usual {f0}–{f1} — check they were all logged.")
         else:
-            add("ok", f"喂奶 {d['feeds']} 次。", f"{d['feeds']} feeds.")
+            add("ok", f"喂奶 {d['feeds']} 次。", f"{_n(d['feeds'], 'feed', 'feeds')}.")
     # 喂奶没记全时"最长间隔"其实是漏记造成的，不提（12-09 只记了 5 次，算出来隔了 10 小时）
     if complete and d["feeds"] >= f0 and d["max_gap_s"] and d["max_gap_s"] > rng["max_gap_h"] * 3600:
         add("note", f"两次喂奶最长隔了 {d['max_gap_s'] / 3600:.1f} 小时。新生儿一般不宜隔太久没吃，间隔多长合适可以问助产士或儿童健康护士。",
             f"Longest gap between feeds {d['max_gap_s'] / 3600:.1f} h. Newborns shouldn't go too long without a feed — ask your midwife or child health nurse what's right.")
     if d["feed_missing_ml"]:
         add("todo", f"有 {d['feed_missing_ml']} 次瓶喂还没填奶量，在首页「最近 24 小时」里点一下补上。",
-            f"{d['feed_missing_ml']} bottle feeds still need an amount — tap them in Recent on the home page.")
+            f"{_n(d['feed_missing_ml'], 'bottle feed still needs', 'bottle feeds still need')} an amount — tap {'it' if d['feed_missing_ml'] == 1 else 'them'} in Recent on the home page.")
     if d["change_unconfirmed"]:
         add("todo", f"有 {d['change_unconfirmed']} 次摄像头记的换尿布大小便还没确认（默认记成小便）。",
-            f"{d['change_unconfirmed']} camera-logged changes still need wet/solid confirmed (defaulted to wet).")
+            f"{_n(d['change_unconfirmed'], 'camera-logged change still needs', 'camera-logged changes still need')} wet/solid confirmed (defaulted to wet).")
     return out
 
 

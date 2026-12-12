@@ -18,6 +18,17 @@
 
 ---
 
+## 界面截图
+
+演示数据，手机尺寸（390 px）。英文版见 [`docs/screenshots/`](docs/screenshots/)。
+
+| 快速录入 | 最近 24 小时 | 宝宝日报 |
+|---|---|---|
+| <img src="docs/screenshots/quicklog-home-zh.png" width="260"> | <img src="docs/screenshots/quicklog-recent-zh.png" width="260"> | <img src="docs/screenshots/report-zh.png" width="260"> |
+
+- **快速录入**：名字下面一行是摄像头判断的宝宝当前位置（婴儿床 / 尿布台 / 喂奶拍嗝）。点一下就记好；摄像头记的会标「摄像头记录」，之后可以确认或补全。
+- **宝宝日报**：当天数据对照月龄参考范围、近 7 天睡眠图、带来源的育儿提示。
+
 ## 目录
 
 1. [系统架构](#一系统架构)

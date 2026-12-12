@@ -27,8 +27,21 @@ Built on Frigate, MQTT and Home Assistant. Runs on your own server — video nev
 > This repository was extracted from a real home deployment. All passwords, keys, IPs, host names and baby
 > details have been removed; you fill in your own in `.env`.
 
+## Screenshots
+
+Demo data, phone-sized (390 px). Chinese versions: [`docs/screenshots/`](docs/screenshots/).
+
+| Quick log | Last 24 hours | Daily report |
+|---|---|---|
+| <img src="docs/screenshots/quicklog-home-en.png" width="260"> | <img src="docs/screenshots/quicklog-recent-en.png" width="260"> | <img src="docs/screenshots/report-en.png" width="260"> |
+
+- **Quick log** — top line shows where the baby is right now (from the camera: cot / changing table / feeding & burping).
+  Tap once to log; camera records are tagged "Camera" and can be confirmed or completed later.
+- **Daily report** — the day against the reference range for the baby's age, a 7-day sleep chart and sourced tips.
+
 ## Contents
 
+1. [Screenshots](#screenshots)
 1. [Architecture](#architecture)
 2. [Requirements](#requirements)
 3. [Quick start](#quick-start)
