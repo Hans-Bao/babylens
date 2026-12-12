@@ -1,0 +1,285 @@
+"""quicklog 集成测试：需要一个**一次性的** Baby Buddy 实例（不要指向真实数据）。
+
+    BABYBUDDY_URL=http://127.0.0.1:18000 BABYBUDDY_API_KEY=... BABYBUDDY_CHILD_ID=1 \
+        uv run --no-project --with fastapi --with httpx --with pytest pytest -q quicklog/tests
+
+每个测试前会清空该宝宝的喂养、尿布、睡眠和计时器记录。
+"""
+
+import importlib
+import os
+import sys
+import time
+from pathlib import Path
+
+import httpx
+import pytest
+
+if not os.environ.get("BABYBUDDY_API_KEY") or "babybuddy:8000" in os.environ.get("BABYBUDDY_URL", "babybuddy:8000"):
+    pytest.skip("需要指向一次性 Baby Buddy 实例的环境变量", allow_module_level=True)
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+BB = httpx.Client(base_url=os.environ["BABYBUDDY_URL"], timeout=20,
+                  headers={"Authorization": f"Token {os.environ['BABYBUDDY_API_KEY']}"})
+
+
+def wipe():
+    for kind in ("feedings", "changes", "sleep", "pumping", "timers"):
+        for row in BB.get(f"/api/{kind}/", params={"limit": 500}).json()["results"]:
+            BB.delete(f"/api/{kind}/{row['id']}/").raise_for_status()
+
+
+@pytest.fixture
+def client(monkeypatch):
+    from fastapi.testclient import TestClient
+    monkeypatch.delenv("QUICKLOG_PIN", raising=False)
+    import app as quicklog
+    importlib.reload(quicklog)
+    wipe()
+    with TestClient(quicklog.app) as c:
+        yield c
+    wipe()
+
+
+def ok(resp):
+    assert resp.status_code < 400, resp.text
+    return resp.json()
+
+
+def test_page_and_empty_state(client):
+    assert client.get("/").status_code == 200
+    assert "宝宝记录" in client.get("/").text
+    s = ok(client.get("/api/state"))
+    assert s["child"]["name"]
+    assert s["recent"] == [] and s["timers"] == []
+    assert s["today"] == {"feedings": 0, "wet": 0, "solid": 0, "sleep_seconds": 0, "pumps": 0, "pump_ml": 0}
+    assert s["next_side"] is None
+
+
+def test_diaper_wet_poop_color_and_undo(client):
+    wet = ok(client.post("/api/diaper", json={"wet": True}))
+    poop = ok(client.post("/api/diaper", json={"solid": True, "minutes_ago": 15}))
+    ok(client.patch(f"/api/diaper/{poop['id']}/color", json={"color": "yellow"}))
+
+    s = ok(client.get("/api/state"))
+    assert s["today"]["wet"] == 1 and s["today"]["solid"] == 1
+    assert s["last"]["change"]["id"] == wet["id"]          # 最新的是“现在”这条
+    row = next(r for r in s["recent"] if r["id"] == poop["id"])
+    assert row["color"] == "yellow"
+
+    ok(client.delete(f"/api/entry/changes/{wet['id']}"))
+    assert ok(client.get("/api/state"))["today"]["wet"] == 0
+
+
+def test_diaper_validation(client):
+    assert client.post("/api/diaper", json={}).status_code == 400
+    assert client.post("/api/diaper", json={"solid": True, "color": "purple"}).status_code == 400
+
+
+def test_bottle_feed(client):
+    f = ok(client.post("/api/feed/bottle", json={"milk": "formula", "amount": 90, "minutes_ago": 30}))
+    assert f["method"] == "bottle" and f["type"] == "formula" and f["amount"] == 90
+    s = ok(client.get("/api/state"))
+    assert s["today"]["feedings"] == 1
+    assert s["last"]["feeding"]["id"] == f["id"]
+    assert client.post("/api/feed/bottle", json={"milk": "juice", "amount": 90}).status_code == 400
+    assert client.post("/api/feed/bottle", json={"amount": -5}).status_code == 422   # 0 = 未记量，合法
+
+
+def test_breastfeed_single_side_and_next_side(client):
+    t = ok(client.post("/api/feed/start", json={"side": "left"}))
+    assert client.post("/api/feed/start", json={"side": "right"}).status_code == 409   # 只能有一个
+    s = ok(client.get("/api/state"))
+    assert s["timers"][0]["kind"] == "feed" and s["timers"][0]["sides"] == ["left"]
+    time.sleep(1.1)
+    f = ok(client.post("/api/feed/finish", json={"timer_id": t["id"]}))
+    assert f["method"] == "left breast" and f["type"] == "breast milk"
+    s = ok(client.get("/api/state"))
+    assert s["timers"] == []                 # Baby Buddy 会删除已转成记录的计时器
+    assert s["next_side"] == "right"
+
+
+def test_breastfeed_switch_sides(client):
+    t = ok(client.post("/api/feed/start", json={"side": "right"}))
+    ok(client.post("/api/feed/switch", json={"timer_id": t["id"], "side": "left"}))
+    ok(client.post("/api/feed/switch", json={"timer_id": t["id"], "side": "left"}))   # 重复点不重复记
+    s = ok(client.get("/api/state"))
+    assert s["timers"][0]["sides"] == ["right", "left"]
+    time.sleep(1.1)
+    f = ok(client.post("/api/feed/finish", json={"timer_id": t["id"]}))
+    assert f["method"] == "both breasts"
+    assert f["notes"] == "quicklog 右→左"
+    assert ok(client.get("/api/state"))["next_side"] == "right"   # 上次最后在左侧
+
+
+def test_cancel_timer_creates_nothing(client):
+    t = ok(client.post("/api/feed/start", json={"side": "left"}))
+    ok(client.delete(f"/api/timer/{t['id']}"))
+    s = ok(client.get("/api/state"))
+    assert s["timers"] == [] and s["recent"] == []
+
+
+def test_sleep_timer_backdated(client):
+    t = ok(client.post("/api/sleep/start", json={"minutes_ago": 30}))
+    assert client.post("/api/sleep/start", json={}).status_code == 409
+    sl = ok(client.post("/api/sleep/finish", json={"timer_id": t["id"]}))
+    s = ok(client.get("/api/state"))
+    assert s["timers"] == []
+    assert s["last"]["sleep"]["id"] == sl["id"]
+    # 往前 30 分钟开始；刚过午夜时只算今天的部分
+    from datetime import datetime
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("Australia/Sydney"))
+    expected = min(30 * 60, (now - now.replace(hour=0, minute=0, second=0, microsecond=0)).total_seconds())
+    assert abs(s["today"]["sleep_seconds"] - expected) <= 60
+
+
+def test_overlapping_manual_sleep_is_merged(client):
+    t = ok(client.post("/api/sleep/start", json={"minutes_ago": 20}))
+    first = ok(client.post("/api/sleep/finish", json={"timer_id": t["id"]}))
+    t2 = ok(client.post("/api/sleep/start", json={"minutes_ago": 10}))    # 和上一段重叠
+    merged = ok(client.post("/api/sleep/finish", json={"timer_id": t2["id"]}))
+    rows = BB.get("/api/sleep/", params={"limit": 50}).json()["results"]
+    assert [r["id"] for r in rows] == [merged["id"]]
+    assert merged["start"] == first["start"]
+
+
+def test_sleep_finish_merges_auto_records(client):
+    """计时期间 babywatch 自动记了两段，点“醒了”应合并成一条连续睡眠。"""
+    from datetime import datetime, timedelta, timezone
+    now = datetime.now(timezone.utc)
+    auto = []
+    for a, b in ((70, 40), (39, 10)):          # 70~40、39~10 分钟前，第一段早于计时起点
+        auto.append(BB.post("/api/sleep/", json={
+            "child": int(os.environ.get("BABYBUDDY_CHILD_ID", 1)),
+            "start": (now - timedelta(minutes=a)).isoformat(),
+            "end": (now - timedelta(minutes=b)).isoformat(),
+            "notes": "babywatch 自动记录"}).json()["id"])
+    t = ok(client.post("/api/sleep/start", json={"minutes_ago": 45}))
+    sl = ok(client.post("/api/sleep/finish", json={"timer_id": t["id"]}))
+    assert "合并了 2 段" in sl["notes"]
+    rows = BB.get("/api/sleep/", params={"limit": 50}).json()["results"]
+    assert [r["id"] for r in rows] == [sl["id"]]              # 旧的两段已删除
+    start = datetime.fromisoformat(sl["start"])
+    assert abs((start - (now - timedelta(minutes=70))).total_seconds()) < 5   # 起点取最早
+    assert ok(client.get("/api/state"))["timers"] == []
+
+
+def test_error_message_has_no_html(client):
+    import app as quicklog
+    resp = httpx.Response(400, json={"non_field_errors": ['冲突：<a href="/sleep/6/">Sleep</a>']})
+    assert quicklog.bb_error(resp) == "冲突：Sleep"
+
+
+def test_pumping_with_and_without_amount(client):
+    a = ok(client.post("/api/pump", json={"amount": 120, "minutes_ago": 10}))
+    b = ok(client.post("/api/pump", json={}))                       # 未记量
+    assert b["amount"] == 0 and b["notes"] == "量未记录"
+    s = ok(client.get("/api/state"))
+    assert s["today"]["pumps"] == 2 and s["today"]["pump_ml"] == 120
+    assert {r["id"] for r in s["recent"] if r["kind"] == "pumping"} == {a["id"], b["id"]}
+    ok(client.patch(f"/api/pump/{b['id']}/amount", json={"amount": 90}))   # 之后补量
+    assert ok(client.get("/api/state"))["today"]["pump_ml"] == 210
+    ok(client.delete(f"/api/entry/pumping/{a['id']}"))
+    assert ok(client.get("/api/state"))["today"]["pumps"] == 1
+    assert client.post("/api/pump", json={"amount": -5}).status_code == 422
+
+
+def test_finish_unknown_timer(client):
+    assert client.post("/api/feed/finish", json={"timer_id": 999999}).status_code == 404
+    assert client.delete("/api/entry/notes/1").status_code == 400
+
+
+def test_pin_required(monkeypatch):
+    from fastapi.testclient import TestClient
+    monkeypatch.setenv("QUICKLOG_PIN", "2468")
+    import app as quicklog
+    importlib.reload(quicklog)
+    with TestClient(quicklog.app) as c:
+        assert c.get("/").status_code == 200                       # 页面本身可打开
+        assert c.get("/api/config").json() == {"pin_required": True}
+        assert c.get("/api/state").status_code == 401
+        assert c.get("/api/state", headers={"X-PIN": "0000"}).status_code == 401
+        assert c.get("/api/state", headers={"X-PIN": "2468"}).status_code == 200
+
+
+def test_errors_follow_page_language(client):
+    zh = client.delete("/api/entry/notes/1")
+    en = client.delete("/api/entry/notes/1", headers={"X-Lang": "en"})
+    assert zh.json()["detail"] == "未知的记录类型"
+    assert en.json()["detail"] == "Unknown entry type"
+
+
+def test_manual_diaper_merges_into_camera_record(client):
+    """摄像头先记了一笔"小便"，10 分钟内手动点"大便"：更新那条，不新增；撤销改回原样。"""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    t = datetime.now(ZoneInfo("Australia/Sydney")) - timedelta(minutes=10)
+    cam = BB.post("/api/changes/", json={"child": int(os.environ.get("BABYBUDDY_CHILD_ID", "1")),
+                                         "time": t.isoformat(), "wet": True, "solid": False,
+                                         "notes": "babywatch 自动记录（尿布台摄像头）：默认记小便"}).json()
+    r = client.post("/api/diaper", json={"solid": True}).json()
+    assert r["merged"] and r["id"] == cam["id"] and r["solid"] and not r["wet"]
+    changes = [x for x in client.get("/api/state").json()["recent"] if x["kind"] == "changes"]
+    assert len(changes) == 1
+    back = client.post(f"/api/diaper/{r['id']}/restore", json=r["previous"]).json()
+    assert back["wet"] and not back["solid"]
+    # 离摄像头记录很远的手动记录照常新增
+    assert "merged" not in client.post("/api/diaper", json={"wet": True, "minutes_ago": 120}).json()
+
+
+def test_bottle_fills_camera_feed_record(client):
+    """摄像头记了一段没奶量的喂奶，放下后点 90 ml：补进那一条，不新增；撤销改回空奶量。"""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    now = datetime.now(ZoneInfo("Australia/Sydney"))
+    cam = BB.post("/api/feedings/", json={
+        "child": int(os.environ.get("BABYBUDDY_CHILD_ID", "1")), "type": "breast milk", "method": "bottle",
+        "start": (now - timedelta(minutes=50)).isoformat(), "end": (now - timedelta(minutes=5)).isoformat(),
+        "notes": "babywatch 自动记录（喂奶时间按摄像头：离床/换完尿布 → 放回婴儿床），奶量待补"}).json()
+    r = client.post("/api/feed/bottle", json={"milk": "formula", "amount": 90}).json()
+    assert r["merged"] and r["id"] == cam["id"] and r["amount"] == 90 and r["type"] == "formula"
+    feeds = [x for x in client.get("/api/state").json()["recent"] if x["kind"] == "feedings"]
+    assert len(feeds) == 1
+    back = client.post(f"/api/feed/{r['id']}/restore", json=r["previous"]).json()
+    assert back["amount"] is None and back["type"] == "breast milk"
+    # 直接点记录补奶量
+    assert client.patch(f"/api/feed/{r['id']}/amount", json={"amount": 60}).json()["amount"] == 60
+
+
+def test_bottle_without_amount_then_fill(client):
+    """开喂时点"未记量"，喂完点 120 ml：补进同一条，结束时间记成现在；撤销改回未记量。"""
+    r0 = client.post("/api/feed/bottle", json={"milk": "breast milk", "amount": 0, "minutes_ago": 25}).json()
+    assert r0["amount"] is None and "奶量待补" in r0["notes"]
+    r = client.post("/api/feed/bottle", json={"milk": "formula", "amount": 120}).json()
+    assert r["merged"] and r["id"] == r0["id"] and r["amount"] == 120 and r["type"] == "formula"
+    assert "奶量待补" not in (r["notes"] or "")
+    assert r["duration"].startswith("00:2")            # 25 分钟前开始 → 现在结束
+    feeds = [x for x in client.get("/api/state").json()["recent"] if x["kind"] == "feedings"]
+    assert len(feeds) == 1
+    back = client.post(f"/api/feed/{r['id']}/restore", json=r["previous"]).json()
+    from datetime import datetime
+    assert back["amount"] is None and "奶量待补" in back["notes"]
+    assert datetime.fromisoformat(back["start"]) == datetime.fromisoformat(back["end"])
+    # 也可以直接点记录补奶量
+    filled = client.patch(f"/api/feed/{r['id']}/amount", json={"amount": 90}).json()
+    assert filled["amount"] == 90 and "奶量待补" not in (filled["notes"] or "")
+    # 有奶量的瓶喂不会被后面的瓶喂合并
+    r2 = client.post("/api/feed/bottle", json={"milk": "formula", "amount": 30}).json()
+    assert not r2.get("merged") and r2["id"] != r["id"]
+
+
+def test_daily_report(client):
+    """日报：记两次尿布 + 一段睡眠，统计对得上；记少了提示"可能没记全"，而不是直接报警。"""
+    client.post("/api/diaper", json={"wet": True, "minutes_ago": 30})
+    client.post("/api/diaper", json={"wet": True, "solid": True, "minutes_ago": 20})
+    r = client.get("/api/report").json()
+    d = r["day"]
+    assert d["changes"] == 2 and d["wet"] == 2 and d["solid"] == 1
+    assert len(r["days"]) == 7 and r["days"][-1]["date"] == r["date"]
+    assert r["advice"]["tips"] and "1800 022 222" in r["advice"]["help"]
+    from datetime import date, timedelta
+    yesterday = (date.fromisoformat(r["today"]) - timedelta(days=1)).isoformat()
+    past = client.get(f"/api/report?day={yesterday}").json()
+    assert past["complete"] and all(a["level"] != "warn" for a in past["assessment"])   # 没记录 ≠ 宝宝有问题
+    assert client.get("/report").status_code == 200

@@ -1,0 +1,87 @@
+# 由 scripts/render_config.py 用 .env 生成 frigate/config.yml，不要直接改 config.yml 再覆盖。
+# ${...} 来自 .env；{FRIGATE_RTSP_USER}/{FRIGATE_RTSP_PASSWORD} 由 Frigate 在运行时从环境变量读取。
+# Frigate 配置：单路 Tapo C230 宝宝摄像头
+
+mqtt:
+  host: mosquitto
+
+go2rtc:
+  streams:
+    nursery:
+      # 主码流 2880x1620 H.264 20fps（C230 实测）
+      - rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@${CAMERA_HOST}:554/stream1
+      # Tapo 的音频是 PCMA，追加一路 AAC 才能录进 mp4
+      - ffmpeg:nursery#audio=aac
+    nursery_sub:
+      # 子码流 640x360 H.264 15fps，用于检测
+      - rtsp://{FRIGATE_RTSP_USER}:{FRIGATE_RTSP_PASSWORD}@${CAMERA_HOST}:554/stream2
+  webrtc:
+    candidates:
+      - ${HOST_LAN_IP}:8555
+      - ${HOST_TAILSCALE_IP}:8555   # Tailscale，在外面看直播用；没装 Tailscale 留空即可
+      - stun:8555
+
+cameras:
+  nursery:
+    ffmpeg:
+      output_args:
+        # C230 的音频是 PCMA，不能直接放进 mp4，录像时转成 AAC（8kHz 单声道，几乎不占 CPU）
+        record: preset-record-generic-audio-aac
+      inputs:
+        - path: rtsp://127.0.0.1:8554/nursery
+          input_args: preset-rtsp-restream
+          roles:
+            - record
+            - audio
+        - path: rtsp://127.0.0.1:8554/nursery_sub
+          input_args: preset-rtsp-restream
+          roles:
+            - detect
+    detect:
+      width: 640
+      height: 360
+      fps: 5
+    live:
+      streams:
+        宝宝房: nursery
+    # 云台控制：直播页面出现方向按钮和预置位菜单。
+    # 摄像头上已保存预置位“婴儿床”（babywatch 的婴儿床区域按这个角度校准），看完别处请点它回位。
+    # 不开启 autotracking：摄像头会跟着人转走，睡眠判断就失效了。
+    onvif:
+      host: ${CAMERA_HOST}
+      port: ${ONVIF_PORT}
+      user: "{FRIGATE_RTSP_USER}"
+      password: "{FRIGATE_RTSP_PASSWORD}"
+
+# 哭声检测。min_volume 和 threshold 需要按房间实际情况调：
+# 先在 Frigate 界面的调试页观察安静时和哭闹时的音量，再定阈值。
+audio:
+  enabled: true
+  min_volume: 300
+  max_not_heard: 30
+  listen:
+    - crying
+    - scream
+  filters:
+    crying:
+      threshold: 0.6
+
+record:
+  enabled: true
+  # 保留策略（2026-12-06 调整）。实测约 5.4 GB/天，30 天连续录像约 160 GB，
+  # 加上 31–60 天的活动片段，最坏约 320 GB；录像盘 workspace 剩余 2.7 TB。
+  # 手动导出（exports/）不受这里影响，永久保留，直到手动删除。
+  continuous:
+    days: 30     # 全天连续录像
+  motion:
+    days: 60     # 有画面活动或声音的片段
+  alerts:
+    retain:
+      days: 60   # 告警事件
+  detections:
+    retain:
+      days: 60   # 检测事件
+
+# 不配置硬件解码：Docker Desktop 的容器用不到 Mac 的 VideoToolbox，
+# 而检测用的 640x360 子码流软解只占不到 1% 的单核，录像是直接拷贝码流不解码。
+version: 0.18-0

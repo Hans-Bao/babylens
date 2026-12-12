@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14161c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="宝宝记录">
+  <title>宝宝记录 Quick Log</title>
+  <link rel="manifest" href="/static/manifest.webmanifest">
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/static/icon-180.png">
+  <link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body>
+  <!-- 带 data-i18n 的元素，文字由 app.js 按当前语言（中文 / English）填入；这里的中文是脚本加载前的默认内容 -->
+  <header class="top">
+    <div>
+      <h1 id="child-name" data-i18n="app">宝宝记录</h1>
+      <div class="sub" id="child-age"></div>
+    </div>
+    <div class="top-right">
+      <button id="lang" class="ghost lang" type="button" aria-label="Language / 语言">EN</button>
+      <span class="dot" id="conn" data-i18n-title="conn" title="连接状态"></span>
+      <a class="ghost" href="/report" data-i18n="report_link">日报 ›</a>
+      <a id="bb-link" class="ghost" target="_blank" rel="noopener" data-i18n="bb_link">完整记录 ›</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="status" data-i18n-aria="status" aria-label="当前状态">
+      <div class="card" id="st-feed"><div class="k" data-i18n="k_feed">上次喂养 <span>Feeding</span></div><div class="v">—</div><div class="m"></div></div>
+      <div class="card" id="st-diaper"><div class="k" data-i18n="k_diaper">上次换尿布 <span>Diaper</span></div><div class="v">—</div><div class="m"></div></div>
+      <div class="card" id="st-sleep"><div class="k" data-i18n="k_sleep">睡眠 <span>Sleep</span></div><div class="v">—</div><div class="m"></div></div>
+      <div class="card" id="st-today"><div class="k" data-i18n="k_today">今天 <span>Today</span></div><div class="v">—</div><div class="m"></div></div>
+    </section>
+
+    <section id="timers" aria-live="polite"></section>
+
+    <section class="when" data-i18n-aria="when_aria" aria-label="记录时间">
+      <span class="label" data-i18n="when">发生在 <span>When</span></span>
+      <div class="chips" id="when">
+        <button data-min="0" class="on" data-i18n="now">现在</button>
+        <button data-min="5" data-i18n="m5">5 分钟前</button>
+        <button data-min="15" data-i18n="m15">15 分钟前</button>
+        <button data-min="30" data-i18n="m30">30 分钟前</button>
+        <button data-min="60" data-i18n="h1">1 小时前</button>
+        <button data-min="120" data-i18n="h2">2 小时前</button>
+        <!-- 透明的原生时间选择器盖在按钮上：iOS 上点按钮即弹出滚轮选择 -->
+        <label class="custom-when" id="when-custom">
+          <span id="when-custom-text">自定义…</span>
+          <input type="datetime-local" id="when-input" data-i18n-aria="custom_aria" aria-label="自定义时间">
+        </label>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 data-i18n="h_feed">喂养 <span>Feeding</span></h2>
+      <div class="row2" id="breast-buttons">
+        <button class="big feed" data-side="left" data-i18n="breast_left">亲喂 · 左<small>Left breast</small></button>
+        <button class="big feed" data-side="right" data-i18n="breast_right">亲喂 · 右<small>Right breast</small></button>
+      </div>
+      <div class="bottle">
+        <div class="seg" id="milk">
+          <button data-milk="breast milk" class="on" data-i18n="milk_breast">母乳</button>
+          <button data-milk="formula" data-i18n="milk_formula">配方奶</button>
+          <button data-milk="fortified breast milk" data-i18n="milk_fortified">强化母乳</button>
+        </div>
+        <div class="label small" data-i18n="bottle_hint">瓶喂 Bottle · 点奶量直接记录（ml）</div>
+        <div class="chips amounts" id="amounts">
+          <button data-ml="30">30</button><button data-ml="60">60</button>
+          <button data-ml="90">90</button><button data-ml="120">120</button>
+          <button data-ml="150">150</button><button data-ml="180">180</button>
+          <button data-ml="other" data-i18n="other">其他</button>
+          <button data-ml="0" data-i18n="no_amount">未记量</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 data-i18n="h_pump">泵奶 <span>Pumping</span></h2>
+      <div class="label small" data-i18n="pump_hint">点泵出的量直接记录（ml）；没量就点"未记量"，之后在下面列表里补</div>
+      <div class="chips amounts" id="pump-amounts">
+        <button data-ml="30">30</button><button data-ml="60">60</button>
+        <button data-ml="90">90</button><button data-ml="120">120</button>
+        <button data-ml="150">150</button><button data-ml="200">200</button>
+        <button data-ml="other" data-i18n="other">其他</button>
+        <button data-ml="0" data-i18n="no_amount">未记量</button>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 data-i18n="h_diaper">换尿布 <span>Diaper</span></h2>
+      <div class="row3">
+        <button class="big diaper" data-wet="1" data-i18n="wet_btn">小便<small>Wet</small></button>
+        <button class="big diaper" data-solid="1" data-i18n="solid_btn">大便<small>Solid</small></button>
+        <button class="big diaper" data-wet="1" data-solid="1" data-i18n="both_btn">都有<small>Both</small></button>
+      </div>
+      <div id="color-panel" class="color-panel" hidden>
+        <div class="label small" data-i18n="color_q">大便颜色？<span>Colour (optional)</span></div>
+        <div class="colors" id="colors">
+          <button data-color="yellow" style="--c:#e6c229" data-i18n="c_yellow">黄</button>
+          <button data-color="green" style="--c:#6a994e" data-i18n="c_green">绿</button>
+          <button data-color="brown" style="--c:#8b5a2b" data-i18n="c_brown">棕</button>
+          <button data-color="orange" style="--c:#e07a1f" data-i18n="c_orange">橙</button>
+          <button data-color="black" style="--c:#222" data-i18n="c_black">黑</button>
+          <button data-color="red" style="--c:#c0392b" data-i18n="c_red">红</button>
+          <button data-color="white" style="--c:#eee" data-i18n="c_white">白</button>
+          <button data-color="gray" style="--c:#999" data-i18n="c_gray">灰</button>
+        </div>
+        <div class="hint" id="color-hint" hidden data-i18n="color_hint">胎便期过后出现这种颜色，请及时咨询医生。<br>Ask a doctor if this appears after the meconium stage.</div>
+      </div>
+    </section>
+
+    <section class="block">
+      <h2 data-i18n="h_sleep">睡眠 <span>Sleep</span></h2>
+      <button class="big wide sleep" id="sleep-start" data-i18n="sleep_start">开始睡觉<small>Start sleep</small></button>
+      <div class="label small" data-i18n="sleep_hint">婴儿床里的睡眠由摄像头自动记录；在怀里、推车里睡时用这个。</div>
+    </section>
+
+    <section class="block">
+      <h2 data-i18n="h_recent">最近 24 小时 <span>Recent</span></h2>
+      <ul id="recent" class="recent"></ul>
+    </section>
+  </main>
+
+  <div id="toast" class="toast" hidden><span id="toast-msg"></span><button id="toast-undo" data-i18n="undo">撤销 Undo</button></div>
+
+  <script src="/static/app.js?v=8"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Zigbee2MQTT 配置
+# 协调器地址和驱动在 .env 里填（ZIGBEE_COORDINATOR_IP / ZIGBEE_ADAPTER），由环境变量注入。
+#
+# 首次启动时，下面的 GENERATE 会被替换成随机密钥并写回本文件。
+# 之后务必备份整个 zigbee2mqtt 目录：密钥丢失 = 所有设备都要重新配对。
+
+version: 5
+
+homeassistant:
+  enabled: true
+
+mqtt:
+  base_topic: zigbee2mqtt
+  server: mqtt://mosquitto:1883
+
+frontend:
+  enabled: true
+  port: 8080
+
+advanced:
+  # 配对任何设备之前先定好，之后改信道需要重新配对。
+  # 先在路由器里把 2.4 GHz Wi-Fi 固定在一个信道（不要用"自动"），然后：
+  #   Wi-Fi 在 1–8 信道  → 这里用 25
+  #   Wi-Fi 在 9–13 信道 → 这里用 15
+  channel: 25
+  network_key: GENERATE
+  pan_id: GENERATE
+  ext_pan_id: GENERATE

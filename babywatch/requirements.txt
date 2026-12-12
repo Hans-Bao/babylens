@@ -1,0 +1,4 @@
+opencv-python-headless>=4.9
+numpy
+paho-mqtt>=2.0
+requests
