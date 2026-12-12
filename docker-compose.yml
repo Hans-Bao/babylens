@@ -1,0 +1,137 @@
+# 宝宝监控后端：Frigate + babywatch + Home Assistant + Baby Buddy + MQTT
+# 目标环境：Mac mini (Apple Silicon) + Docker Desktop
+# 用法：cp .env.example .env，填好后执行 docker compose up -d --build
+#（可迁移版本里 frigate/config.yml 由 python3 scripts/render_config.py 从模板生成）
+#
+# 容器之间用服务名互相访问：
+#   Home Assistant 里配置 MQTT 填 mosquitto:1883，Frigate 集成填 http://frigate:5000
+
+services:
+  mosquitto:
+    image: eclipse-mosquitto:2
+    restart: unless-stopped
+    volumes:
+      - ./mosquitto/mosquitto.conf:/mosquitto/config/mosquitto.conf:ro
+      - ./data/mosquitto:/mosquitto/data
+    ports:
+      # 只绑定本机，方便在 Mac 上用 MQTT 客户端调试
+      - "127.0.0.1:1883:1883"
+
+  frigate:
+    image: ghcr.io/blakeblackshear/frigate:stable
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+    shm_size: "256mb"
+    environment:
+      TZ: ${TZ}
+      FRIGATE_RTSP_USER: ${CAMERA_USER}
+      FRIGATE_RTSP_PASSWORD: ${CAMERA_PASSWORD}
+    volumes:
+      # 配置和数据库放本地盘（数据库不要放网络共享上）
+      - ./frigate:/config
+      # 录像放 NAS
+      - ${FRIGATE_MEDIA_DIR}:/media/frigate
+      - type: tmpfs
+        target: /tmp/cache
+        tmpfs:
+          size: 1000000000
+    ports:
+      - "8971:8971"       # Web 界面（带登录）
+      - "8554:8554"       # RTSP 转发
+      - "8555:8555/tcp"   # WebRTC
+      - "8555:8555/udp"
+
+  babywatch:
+    build: ./babywatch
+    restart: unless-stopped
+    depends_on:
+      - mosquitto
+      - frigate
+    environment:
+      TZ: ${TZ}
+      STREAM_URL: rtsp://frigate:8554/nursery_sub
+      MQTT_HOST: mosquitto
+      FRIGATE_CAMERA: nursery
+      CRIB_ROI: ${CRIB_ROI:-0,0,1,1}
+      BABYBUDDY_URL: http://babybuddy:8000
+      BABYBUDDY_API_KEY: ${BABYBUDDY_API_KEY:-}
+      BABYBUDDY_CHILD_ID: ${BABYBUDDY_CHILD_ID:-1}
+      BABYWATCH_LOG_SLEEP: ${BABYWATCH_LOG_SLEEP:-1}
+      # 抱出床后转到尿布台看几分钟再转回（预置位「婴儿床」「尿布台」在 Tapo App 里设置）
+      TABLE_VISIT: ${TABLE_VISIT:-1}
+      # 读摄像头朝向（ONVIF），识别在 Tapo App 里手动转到尿布台 / 转回婴儿床
+      CAMERA_HOST: ${CAMERA_HOST:-}
+      ONVIF_PORT: ${ONVIF_PORT:-2020}
+      CAMERA_USER: ${CAMERA_USER}
+      CAMERA_PASSWORD: ${CAMERA_PASSWORD}
+      # 摄像头里两个预置位的名字（要和摄像头 App 里保存的完全一致）
+      PRESET_CRIB: ${PRESET_CRIB:-婴儿床}
+      PRESET_TABLE: ${PRESET_TABLE:-尿布台}
+      # 尿布台视角里：换尿布垫的位置、画面边上露出的婴儿床（x,y,宽,高，0~1）
+      TABLE_ROI: ${TABLE_ROI:-0.38,0.2,0.4,0.8}
+      TABLE_CRIB_ROI: ${TABLE_CRIB_ROI:-0,0,0.25,1}
+      BABYWATCH_LOG_DIAPER: ${BABYWATCH_LOG_DIAPER:-1}
+      BABYWATCH_LOG_FEED: ${BABYWATCH_LOG_FEED:-1}
+    volumes:
+      # 每次去尿布台看到的画面（每 5 秒一张）和 visits.jsonl，用来做换尿布识别
+      - ./data/babywatch:/data
+
+  quicklog:
+    # 手机快速录入页面：http://Mac的IP:8090 ，记录写进 Baby Buddy
+    build: ./quicklog
+    restart: unless-stopped
+    depends_on:
+      - babybuddy
+    environment:
+      TZ: ${TZ}
+      BABYBUDDY_URL: http://babybuddy:8000
+      BABYBUDDY_API_KEY: ${BABYBUDDY_API_KEY}
+      BABYBUDDY_CHILD_ID: ${BABYBUDDY_CHILD_ID:-1}
+      QUICKLOG_PIN: ${QUICKLOG_PIN:-}
+    volumes:
+      # babywatch 写的 where.json（宝宝在婴儿床 / 尿布台 / 喂奶拍嗝），页面顶部显示
+      - ./data/babywatch:/babywatch:ro
+    ports:
+      - "8090:8090"
+
+  zigbee2mqtt:
+    image: ghcr.io/koenkk/zigbee2mqtt:latest
+    restart: unless-stopped
+    # 协调器到货前不启动。到货后在 .env 里加一行 COMPOSE_PROFILES=zigbee
+    profiles: ["zigbee"]
+    depends_on:
+      - mosquitto
+    environment:
+      TZ: ${TZ}
+      ZIGBEE2MQTT_CONFIG_SERIAL_PORT: tcp://${ZIGBEE_COORDINATOR_IP:-0.0.0.0}:6638
+      ZIGBEE2MQTT_CONFIG_SERIAL_ADAPTER: ${ZIGBEE_ADAPTER:-zstack}
+    volumes:
+      - ./zigbee2mqtt:/app/data
+    ports:
+      - "8080:8080"       # Zigbee2MQTT 管理界面，配对设备用
+
+  homeassistant:
+    image: ghcr.io/home-assistant/home-assistant:stable
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+    volumes:
+      - ./data/homeassistant:/config
+    ports:
+      - "8123:8123"
+
+  babybuddy:
+    image: ghcr.io/linuxserver/babybuddy:latest
+    restart: unless-stopped
+    environment:
+      TZ: ${TZ}
+      CSRF_TRUSTED_ORIGINS: ${BABYBUDDY_ORIGINS}
+    volumes:
+      - ./data/babybuddy:/config
+      # 中英双语简体中文语言包，由 babybuddy-locale/build.py 生成。
+      # 注意目录名是 zh_Hans：Django 按这个大小写查找，而 Baby Buddy 自带的目录叫 zh_HANS，
+      # 在区分大小写的 Linux 容器里找不到，所以自带的简体中文其实从未生效。
+      - ./babybuddy-locale/zh_HANS/LC_MESSAGES:/app/www/public/locale/zh_Hans/LC_MESSAGES:ro
+    ports:
+      - "8000:8000"       # 默认账号 admin / admin，首次登录后立刻改密码

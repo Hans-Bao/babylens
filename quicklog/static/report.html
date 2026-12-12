@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#14161c">
+  <title>宝宝日报 Daily report</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css?v=3">
+</head>
+<body class="report">
+  <header class="top">
+    <div>
+      <h1 id="title">宝宝日报</h1>
+      <div class="sub" id="age"></div>
+    </div>
+    <div class="top-right">
+      <button id="lang" class="ghost lang" type="button" aria-label="Language / 语言">EN</button>
+      <a id="home" class="ghost" href="/">‹ 记录</a>
+    </div>
+  </header>
+
+  <main>
+    <nav class="daynav" aria-label="日期">
+      <button id="prev" type="button" aria-label="前一天">‹</button>
+      <div><strong id="date"></strong><div class="sub" id="partial"></div></div>
+      <button id="next" type="button" aria-label="后一天">›</button>
+    </nav>
+
+    <section class="status" id="tiles"></section>
+
+    <section class="block">
+      <h2 id="h-assess"></h2>
+      <ul class="assess" id="assess"></ul>
+    </section>
+
+    <section class="block">
+      <h2 id="h-trend"></h2>
+      <div class="chart" id="chart"></div>
+      <div class="tip" id="tooltip" hidden></div>
+      <details class="table-view">
+        <summary id="table-sum"></summary>
+        <table id="table"></table>
+      </details>
+    </section>
+
+    <section class="block">
+      <h2 id="h-advice"></h2>
+      <ul class="advice" id="upcoming"></ul>
+      <ul class="advice" id="tips"></ul>
+      <p class="sub" id="help"></p>
+      <p class="sub" id="disclaimer"></p>
+    </section>
+  </main>
+
+  <script src="/static/report.js?v=2"></script>
+</body>
+</html>
