@@ -85,6 +85,7 @@ function hasData(d) {
 }
 
 function render() {
+  renderData();
   const t = T(), d = R.day;
   document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
   $("#title").textContent = t.title(R.child.name);
@@ -169,3 +170,63 @@ $("#lang").addEventListener("click", () => {
   load(R ? R.date : undefined);
 });
 load(new URLSearchParams(location.search).get("day") || undefined);
+
+// ---- 数据导入 / 导出（babylens.records v1，格式见 docs/records-format.md）
+const DL = {
+  zh: { h: "数据 · 导入导出", exp: "导出当天 JSON", imp: "导入 JSON…",
+        preview: (c, s) => `将新增 ${c} 条，跳过 ${s} 条（已经有了）。确定导入？`,
+        done: (c, s, e) => `已导入 ${c} 条，跳过 ${s} 条` + (e ? `，${e} 条失败（见控制台）` : ""),
+        nothing: "文件里的记录都已经有了，没有需要导入的。", bad: "不是 BabyLens 导出的 JSON 文件",
+        hint: "格式：babylens.records v1。每天 00:10 也会自动导出前一天到 data/exports/。" },
+  en: { h: "Data · import / export", exp: "Export this day (JSON)", imp: "Import JSON…",
+        preview: (c, s) => `${c} new records, ${s} already exist and will be skipped. Import?`,
+        done: (c, s, e) => `Imported ${c}, skipped ${s}` + (e ? `, ${e} failed (see console)` : ""),
+        nothing: "Everything in this file is already here; nothing to import.", bad: "Not a BabyLens JSON export",
+        hint: "Format: babylens.records v1. The previous day is also exported to data/exports/ every night at 00:10." },
+};
+
+function dataHeaders(json) {
+  const h = { "X-Lang": lang };
+  if (json) h["Content-Type"] = "application/json";
+  const pin = localStorage.getItem("ql_pin");
+  if (pin) h["X-PIN"] = pin;
+  return h;
+}
+
+function renderData() {
+  const d = DL[lang];
+  $("#h-data").textContent = d.h;
+  $("#export").textContent = d.exp;
+  $("#import-label").textContent = d.imp;
+  if (!$("#data-msg").dataset.busy) $("#data-msg").textContent = d.hint;
+}
+
+$("#export").addEventListener("click", async () => {
+  const day = R && R.date;
+  const resp = await fetch(`/api/export?day=${day}`, { headers: dataHeaders() });
+  if (!resp.ok) { $("#data-msg").textContent = (await resp.json()).detail || resp.statusText; return; }
+  const url = URL.createObjectURL(await resp.blob());
+  const a = Object.assign(document.createElement("a"), { href: url, download: `babylens-${day}.json` });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+});
+
+$("#import").addEventListener("change", async (ev) => {
+  const d = DL[lang], msg = $("#data-msg"), file = ev.target.files[0];
+  ev.target.value = "";
+  if (!file) return;
+  let bundle;
+  try { bundle = JSON.parse(await file.text()); } catch { msg.textContent = d.bad; return; }
+  if (bundle.format !== "babylens.records") { msg.textContent = d.bad; return; }
+  const post = (dry) => fetch(`/api/import${dry ? "?dry_run=true" : ""}`, { method: "POST", headers: dataHeaders(true), body: JSON.stringify(bundle) });
+  const pre = await post(true);
+  const p = await pre.json();
+  if (!pre.ok) { msg.textContent = typeof p.detail === "string" ? p.detail : d.bad; console.warn(p); return; }
+  if (!p.created) { msg.textContent = d.nothing; return; }
+  if (!confirm(d.preview(p.created, p.skipped))) return;
+  const res = await (await post(false)).json();
+  if (res.errors && res.errors.length) console.warn("import errors", res.errors);
+  msg.dataset.busy = "1";
+  msg.textContent = d.done(res.created, res.skipped, (res.errors || []).length);
+  load(R.date);
+});

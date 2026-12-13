@@ -68,7 +68,7 @@
 | `mosquitto` | MQTT 消息总线 | 官方镜像 |
 | `babywatch` | 本项目：画面推断（在床、睡眠、换尿布、喂奶时段），写记录 | `babywatch/` 自建 |
 | `babybuddy` | 记录数据库和 Web 界面 | linuxserver 镜像 + `babybuddy-locale/` 中英双语语言包 |
-| `quicklog` | 本项目：手机快速录入页面、日报 | `quicklog/` 自建 |
+| `quicklog` | 本项目：手机快速录入页面、日报、JSON 导入导出 | `quicklog/` 自建 |
 | `homeassistant` | 看板、自动化（可选） | 官方镜像 |
 | `zigbee2mqtt` | Zigbee 按钮、温湿度计（可选，`COMPOSE_PROFILES=zigbee` 才启动） | 官方镜像 |
 

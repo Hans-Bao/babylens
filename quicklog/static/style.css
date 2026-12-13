@@ -172,3 +172,9 @@ dialog.sheet::backdrop { background: #000a; }
 dialog.sheet .chips button { background: var(--panel2); }
 .sheet-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .sheet-acts button { background: none; color: var(--muted); padding: 8px 10px; }
+
+/* 日报：导入导出 */
+.data-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.data-acts button, .filebtn { background: var(--panel2); color: var(--text); border-radius: 999px; padding: 10px 14px;
+  font-size: 15px; cursor: pointer; position: relative; overflow: hidden; }
+.filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }

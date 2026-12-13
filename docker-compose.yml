@@ -99,6 +99,8 @@ services:
       # babywatch 写的 where.json（宝宝在婴儿床 / 尿布台 / 喂奶拍嗝），页面顶部显示
       # 读 babywatch 的 where.json 和哭声片段；家长确认哭闹原因时把片段存进 cry_dataset/（训练数据），所以要可写
       - ./data/babywatch:/babywatch
+      # 每天 00:10 自动导出前一天的记录（babylens.records v1 JSON）
+      - ./data/exports:/exports
     ports:
       - "8090:8090"
 

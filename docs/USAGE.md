@@ -109,3 +109,10 @@ Baby Buddy 自带的表单要点好几下才能记一条。日常记录推荐用
 - **复核**：分析过的片段存在 `data/babywatch/cry/`（保留 14 天）。日志关键词 `哭声：`、`babycry：`、`已写入 Baby Buddy：哭了`。
 - **关掉自动记录**：`.env` 里 `BABYWATCH_LOG_CRY=0`（仍识别、只写日志）。
 - **注意**：Frigate 的声音检测可以在 Frigate 页面 / Home Assistant 里被关掉，而且关掉后**重启也保持关闭**（2026-12-13 发现它一直是关的，12-06 后只记到 1 次哭声）。如果长时间没有哭声记录，先确认 MQTT `frigate/nursery/audio/state` 是 `ON`。
+
+## 十三、数据导入导出（统一 JSON）
+
+- **格式**：BabyLens 自己的 `babylens.records` v1（不依赖 Baby Buddy），说明见 `kit/docs/records-format.md`，JSON Schema 在 `kit/docs/schema/`。五类记录：sleep / feed / diaper / pump / cry（哭闹含系统猜的原因、家长确认的原因、声音片段、当时的照护记录）。
+- **每日自动导出**：每天 00:10 之后把前一天导出到 `data/exports/YYYY-MM-DD.json`（已存在不重写），可以当每日备份。
+- **手动**：日报页底部「导出当天 JSON」「导入 JSON…」。导入前先预览会新增几条、跳过几条；同类型、开始时间（到分钟）相同的记录视为已有，重复导入不会多出记录。
+- **接口**：`GET /api/export?day=…` 或 `?from=…&to=…`；`POST /api/import?dry_run=true`。

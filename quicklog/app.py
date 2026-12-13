@@ -6,7 +6,9 @@
 
 from __future__ import annotations
 
+import asyncio
 import hmac
+import logging
 import json
 import os
 import re
@@ -17,12 +19,13 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 
 import httpx
-from fastapi import FastAPI, HTTPException, Request
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi import FastAPI, HTTPException, Query, Request
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
 import guide
+import records as rec_fmt
 
 BB_URL = os.environ.get("BABYBUDDY_URL", "http://babybuddy:8000").rstrip("/")
 BB_KEY = os.environ.get("BABYBUDDY_API_KEY", "")
@@ -80,6 +83,7 @@ def cry_rows(notes: list[dict]) -> list[dict]:
     return out
 
 STATIC = Path(__file__).parent / "static"
+log = logging.getLogger("quicklog")
 # babywatch 写的"宝宝在哪"（婴儿床 / 尿布台 / 喂奶拍嗝），docker-compose 里只读挂载
 WHERE_FILE = Path(os.environ.get("WHERE_FILE", "/babywatch/where.json"))
 
@@ -732,6 +736,107 @@ async def report(day: str | None = None):
 
 
 # ---------------------------------------------------------------- 页面
+
+# ---------------------------------------------------------------- 导入 / 导出（babylens.records v1）
+
+EXPORT_DIR = Path(os.environ.get("EXPORT_DIR", "/exports"))   # 每天自动导出前一天（docker-compose 挂载 data/exports）
+EXPORT_KINDS = {  # Baby Buddy 接口 → 按哪个时间归到某一天
+    "sleep": ("/api/sleep/", "start_min", "start_max"),
+    "feedings": ("/api/feedings/", "start_min", "start_max"),
+    "changes": ("/api/changes/", "date_min", "date_max"),
+    "pumping": ("/api/pumping/", "start_min", "start_max"),
+    "notes": ("/api/notes/", "date_min", "date_max"),
+}
+
+
+async def build_bundle(first: date, last: date) -> dict:
+    """first..last（本地日期，含两端）的全部记录。每条只属于开始（或发生）那一天，按天导出不会重复。"""
+    lo = datetime.combine(first, datetime.min.time(), TZ)
+    hi = datetime.combine(last + timedelta(days=1), datetime.min.time(), TZ)
+    kids = await call("GET", "/api/children/", params={"limit": 50})
+    child = next((k for k in kids["results"] if k["id"] == CHILD_ID), {})
+    out = []
+    for kind, (path, kmin, kmax) in EXPORT_KINDS.items():
+        for row in await results(path, **{kmin: iso(lo), kmax: iso(hi - timedelta(microseconds=1))}, limit=1000):
+            r = rec_fmt.from_babybuddy(kind, row, TZ)
+            if r:
+                out.append(r)
+    out.sort(key=lambda r: r.get("start") or r.get("time"))
+    return {"format": rec_fmt.FORMAT, "version": rec_fmt.VERSION, "exported_at": iso(now()),
+            "timezone": str(TZ), "child": {"name": child.get("first_name"), "birth_date": child.get("birth_date")},
+            "range": {"from": first.isoformat(), "to": last.isoformat()}, "records": out}
+
+
+@app.get("/api/export")
+async def export(day: str | None = None, start: str | None = Query(None, alias="from"), end: str | None = Query(None, alias="to")):
+    """导出 JSON：?day=YYYY-MM-DD（默认今天），或 ?from=…&to=…（最多 92 天）。"""
+    try:
+        first = date.fromisoformat(start or day) if (start or day) else now().date()
+        last = date.fromisoformat(end) if end else first
+    except ValueError:
+        raise HTTPException(400, tr("日期格式应为 YYYY-MM-DD", "Dates must be YYYY-MM-DD"))
+    if last < first or (last - first).days > 92:
+        raise HTTPException(400, tr("日期范围不对（最多 92 天）", "Invalid date range (max 92 days)"))
+    bundle = await build_bundle(first, last)
+    name = f"babylens-{first.isoformat()}" + (f"_{last.isoformat()}" if last != first else "") + ".json"
+    return Response(json.dumps(bundle, ensure_ascii=False, indent=2), media_type="application/json",
+                    headers={"Content-Disposition": f'attachment; filename="{name}"'})
+
+
+@app.post("/api/import")
+async def import_records(bundle: rec_fmt.Bundle, dry_run: bool = False):
+    """导入 JSON。同类型、开始时间（到分钟）相同的记录视为已存在，跳过——重复导入同一个文件不会多出记录。"""
+    if not bundle.records:
+        return {"dry_run": dry_run, "created": 0, "skipped": 0, "errors": []}
+    times = [r.time if r.type == "diaper" else r.start for r in bundle.records]
+    lo, hi = min(times) - timedelta(minutes=2), max(times) + timedelta(minutes=2)
+    existing: set = set()
+    for kind, (path, kmin, kmax) in EXPORT_KINDS.items():
+        for row in await results(path, **{kmin: iso(lo), kmax: iso(hi)}, limit=1000):
+            r = rec_fmt.from_babybuddy(kind, row, TZ)
+            if r:
+                existing.add(rec_fmt.key(rec_fmt.Bundle(records=[r]).records[0]))
+    created, skipped, errors = 0, 0, []
+    for i, r in enumerate(bundle.records):
+        k = rec_fmt.key(r)
+        if k in existing:
+            skipped += 1
+            continue
+        existing.add(k)
+        if dry_run:
+            created += 1
+            continue
+        path, body = rec_fmt.to_babybuddy(r, CHILD_ID)
+        try:
+            await call("POST", path, json=body)
+            created += 1
+        except HTTPException as exc:
+            errors.append({"index": i, "type": r.type, "error": exc.detail})
+    return {"dry_run": dry_run, "created": created, "skipped": skipped, "errors": errors}
+
+
+async def nightly_export() -> None:
+    """每天 00:10 之后把前一天导出到 EXPORT_DIR/YYYY-MM-DD.json（已存在就不重写）。"""
+    while True:
+        try:
+            t = now()
+            day = t.date() - timedelta(days=1)
+            path = EXPORT_DIR / f"{day.isoformat()}.json"
+            if EXPORT_DIR.is_dir() and (t.hour, t.minute) >= (0, 10) and not path.exists():
+                bundle = await build_bundle(day, day)
+                tmp = path.with_suffix(".tmp")
+                tmp.write_text(json.dumps(bundle, ensure_ascii=False, indent=2), encoding="utf-8")
+                tmp.rename(path)
+                log.info("已导出 %s（%d 条）", path.name, len(bundle["records"]))
+        except Exception as exc:  # noqa: BLE001  导出失败下一轮再试
+            log.warning("每日导出失败：%s", exc)
+        await asyncio.sleep(600)
+
+
+@app.on_event("startup")
+async def _start_nightly_export() -> None:
+    asyncio.create_task(nightly_export())
+
 
 @app.get("/")
 async def index():

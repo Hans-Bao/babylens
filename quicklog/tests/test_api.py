@@ -344,3 +344,45 @@ def test_cry_reason_correction_builds_dataset(client, tmp_path, monkeypatch):
     assert client.post(f"/api/cry/{n['id']}/reason", json={"label": "nonsense"}).status_code == 400
     assert client.get(f"/api/report?day={t.date().isoformat()}").json()["day"]["cry_unlabeled"] == 1
 
+
+def test_export_import_roundtrip(client):
+    """导出一天 → 清空 → 导入：记录原样回来；再导入一次全部跳过；dry_run 不写；坏格式 422。"""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    child = int(os.environ.get("BABYBUDDY_CHILD_ID", "1"))
+    now = datetime.now(ZoneInfo("Australia/Sydney"))
+    if now.hour < 2:
+        pytest.skip("凌晨 2 点前当天的记录时间会落到前一天")
+    t = now - timedelta(minutes=90)
+    client.post("/api/feed/bottle", json={"milk": "formula", "amount": 90, "minutes_ago": 80})
+    client.post("/api/diaper", json={"wet": True, "solid": True, "color": "yellow", "minutes_ago": 70})
+    client.post("/api/pump", json={"amount": 120, "minutes_ago": 60})
+    BB.post("/api/sleep/", json={"child": child, "start": t.isoformat(), "end": (t + timedelta(minutes=50)).isoformat(),
+                                 "notes": "babywatch 自动记录"}).raise_for_status()
+    BB.post("/api/notes/", json={"child": child, "time": (now - timedelta(minutes=20)).isoformat(), "tags": ["哭闹"],
+                                 "note": "哭了 1 分 5 秒\nbabywatch 哭声 · cry 65s actual=diaper reason=hungry clips=a,b ctx=feed:30,age:3 · babycry 哭声概率 90%"}).raise_for_status()
+    day = now.date().isoformat()
+    r = client.get(f"/api/export?day={day}")
+    assert r.status_code == 200 and "attachment" in r.headers["content-disposition"]
+    bundle = r.json()
+    assert bundle["format"] == "babylens.records" and bundle["version"] == 1
+    types = sorted(x["type"] for x in bundle["records"])
+    assert types == ["cry", "diaper", "feed", "pump", "sleep"]
+    cry = next(x for x in bundle["records"] if x["type"] == "cry")
+    assert cry["actual"] == "diaper" and cry["predicted"] == "hungry" and cry["clips"] == ["a", "b"] and cry["probability"] == 0.9
+    sleep = next(x for x in bundle["records"] if x["type"] == "sleep")
+    assert sleep["source"] == "camera" and sleep["start"].endswith("+11:00")
+
+    wipe()
+    dry = client.post("/api/import?dry_run=true", json=bundle).json()
+    assert dry["created"] == 5 and client.get(f"/api/export?day={day}").json()["records"] == []
+    res = client.post("/api/import", json=bundle).json()
+    assert res == {"dry_run": False, "created": 5, "skipped": 0, "errors": []}
+    again = client.get(f"/api/export?day={day}").json()["records"]
+    strip = lambda rs: sorted(({k: v for k, v in x.items() if k != "ref"} for x in rs), key=lambda x: (x["type"], x.get("start") or x.get("time")))
+    assert strip(again) == strip(bundle["records"])
+    assert client.post("/api/import", json=bundle).json()["skipped"] == 5      # 重复导入不会多出记录
+    bad = dict(bundle, records=[{"type": "feed", "start": "x"}])
+    assert client.post("/api/import", json=bad).status_code == 422
+    assert client.post("/api/import", json={**bundle, "format": "other"}).status_code == 422
+

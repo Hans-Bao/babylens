@@ -67,9 +67,10 @@ LOG_CRY = os.environ.get("BABYWATCH_LOG_CRY", "1").lower() not in ("0", "false",
 AUDIO_URL = os.environ.get("AUDIO_URL", "rtsp://frigate:8554/nursery?audio")
 CRY_DIR = os.environ.get("CRY_DIR", "/data/cry")   # 分析过的片段（保留 14 天，方便复核）
 CRY_TAG = "哭闹"
+# 没看到大人伸手时，大模型连续几次 < 0.05 判空床
 EMPTY_STREAK = int(os.environ.get("EMPTY_STREAK", "5"))
 # 摄像头不在任何预置位超过这么久，自动转回婴儿床（0 = 不自动转回）
-OFF_PRESET_RETURN_S = float(os.environ.get("OFF_PRESET_RETURN_S", "300")) or float("inf")   # 没看到伸手时，大模型连续几次 < 0.05 判空床
+OFF_PRESET_RETURN_S = float(os.environ.get("OFF_PRESET_RETURN_S", "300")) or float("inf")
 CRY_NOTE_MARK = "babywatch 哭声"   # quicklog 靠它识别哭声笔记；"cry N s" 给统计用
 
 T_STATUS = "babywatch/status"

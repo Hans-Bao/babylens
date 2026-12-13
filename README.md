@@ -81,7 +81,7 @@ Demo data, phone-sized (390 px). Chinese versions: [`docs/screenshots/`](docs/sc
 | `mosquitto` | MQTT message bus | Official image |
 | `babywatch` | This project: video inference (in cot, sleep, nappy changes, feed windows) and record writing | `babywatch/` |
 | `babybuddy` | Record database and web UI | linuxserver image + bilingual locale in `babybuddy-locale/` |
-| `quicklog` | This project: phone quick-log page and daily report | `quicklog/` |
+| `quicklog` | This project: phone quick-log page, daily report and JSON import/export | `quicklog/` |
 | `homeassistant` | Dashboards and automations (optional) | Official image |
 | `zigbee2mqtt` | Zigbee buttons, temperature sensors (optional, starts only with `COMPOSE_PROFILES=zigbee`) | Official image |
 
