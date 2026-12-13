@@ -6,6 +6,10 @@
 
 一套在家里服务器上用 Docker 运行的宝宝监控与记录系统。摄像头画面只在本地处理，不上云。
 
+> 🤖 **想让 AI 带着装？** [Agensi 上的 BabyLens skill](https://www.agensi.io/skills/babylens) 会让你的 AI agent
+> （Claude Code、Codex、Cursor 等）一步步带你完成选购硬件、安装、摄像头校准和 Tailscale 远程访问，每一步都先检查再继续。
+> 本仓库的代码依然免费，采用 MIT 许可证。
+
 - **睡眠自动记录**：识别宝宝在不在婴儿床上，再根据画面活动和哭声判断入睡、醒来，写进 [Baby Buddy](https://github.com/babybuddy/babybuddy)
 - **换尿布自动记录**：宝宝被抱出床后，云台摄像头转到尿布台，识别到换尿布就记一笔（大小便由家长在手机上一键确认）
 - **喂奶时段自动记录**：既不在床上也不在尿布台 = 喂奶 / 拍嗝，放回床上时记下这段时间（奶量由家长补）

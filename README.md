@@ -6,6 +6,10 @@ Local-first AI baby monitor. A PTZ camera auto-logs sleep, nappy changes and fee
 [Baby Buddy](https://github.com/babybuddy/babybuddy), with a one-tap phone log and age-based daily reports.
 Built on Frigate, MQTT and Home Assistant. Runs on your own server — video never leaves your home.
 
+> 🤖 **Want a guided setup?** The [BabyLens skill on Agensi](https://www.agensi.io/skills/babylens) has your AI
+> agent (Claude Code, Codex, Cursor and others) walk you through hardware, install, camera calibration and Tailscale
+> remote access, checking each stage before moving on. The code in this repository stays free and MIT-licensed.
+
 > ⚠️ **Safety notice.** BabyLens is not a medical device or a safety monitor and does not replace adult
 > supervision. Detection can be wrong or miss events, and it stops working when power or the network fails.
 > Always follow safe-sleep guidelines and see a doctor if your baby seems unwell.
