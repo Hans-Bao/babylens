@@ -18,10 +18,10 @@ def test_episode_from_frigate_on_off_and_merge_gap():
     c = CryEpisodes(tail_s=30, merge_gap_s=120, lead_s=2)
     c.frigate(1000, True)
     assert c.active and c.current.start == 998
-    c.frigate(1100, False)                 # Frigate 停止听到 30 秒后才发 OFF
+    c.frigate(1100, False)                 # Frigate only sends OFF 30 s after it stops hearing crying
     assert not c.active and c.current.end == 1070
-    assert c.pop_finished(1150) is None    # 还在合并间隙里
-    c.frigate(1160, True)                  # 哄的间隙后又哭：同一次
+    assert c.pop_finished(1150) is None    # still inside the merge gap
+    c.frigate(1160, True)                  # cries again after a soothing pause: same episode
     assert c.active and c.current.end is None and c.current.start == 998
     c.frigate(1300, False)
     assert c.pop_finished(1419) is None
@@ -33,7 +33,7 @@ def test_episode_from_frigate_on_off_and_merge_gap():
 def test_short_blip_still_has_positive_duration():
     c = CryEpisodes(tail_s=30, lead_s=2)
     c.frigate(1000, True)
-    c.frigate(1010, False)                 # OFF 比 tail_s 还早
+    c.frigate(1010, False)                 # OFF arrives earlier than tail_s
     assert c.current.duration == 1
 
 
@@ -47,15 +47,15 @@ def test_analysis_schedule():
     assert not c.analysis_due(1020)
     assert c.analysis_due(1034)
     c.add_analysis(1034, CRY)
-    assert not c.analysis_due(1100)        # 最多 2 次
+    assert not c.analysis_due(1100)        # at most 2 analyses
     c.frigate(1200, False)
-    assert not c.analysis_due(1300)        # 停了就不再分析
+    assert not c.analysis_due(1300)        # no more analysis once it has stopped
 
 
 def test_confirmation_and_best_result():
     c = CryEpisodes()
     c.frigate(0, True)
-    assert c.current.confirmed is None     # 没分析过（没装 babycry / 没音频）
+    assert c.current.confirmed is None     # never analysed (babycry not installed / no audio)
     c.add_analysis(5, {"status": "error", "error": "音频流没有数据"})
     assert c.current.confirmed is None
     c.add_analysis(35, NOT_CRY)

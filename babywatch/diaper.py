@@ -1,11 +1,14 @@
-"""宝宝不在婴儿床时，摄像头对着尿布台，识别换尿布；看到有人往婴儿床里放宝宝再转回来。
+"""While the baby is out of the cot, point the camera at the changing table and detect nappy changes;
+turn back when someone is seen putting the baby into the cot.
 
-摄像头（Tapo C230）可以转动，存了两个预置位：婴儿床、尿布台（就在婴儿床右边）。
+The camera (Tapo C230) can pan and has two presets: cot and changing table (just to the right of the cot).
 
-1. 抱出床（床里大变样）→ 先去尿布台"看一眼"（glance）：没人 min_s 秒、或换完安静 quiet_s 秒就转回
-   婴儿床确认——宝宝其实还在床上（掖被子）就留在婴儿床；不在 → 回尿布台"守着"（stay）。
-2. 守着期间：画面左边能看到一部分婴儿床，那里大幅度动起来（大人俯身放宝宝）→ 转回婴儿床确认
-   （reason = "crib"）；离床超过 max_out_s（1.5 小时）不管怎样都转回（reason = "timeout"）。
+1. Picked up from the cot (cot changed a lot) → first "glance" at the changing table: after min_s seconds with
+   nobody there, or quiet_s seconds of quiet after a change, turn back to the cot to confirm. If the baby is actually
+   still in the cot (tucking in), stay on the cot; if not → go back to the changing table and "stay".
+2. While staying: part of the cot is visible on the left of the frame; big motion there (an adult leaning in to
+   put the baby down) → turn back to the cot to confirm (reason = "crib"); out of the cot for more than max_out_s
+   (1.5 hours) → turn back regardless (reason = "timeout").
 """
 
 from __future__ import annotations
@@ -18,7 +21,7 @@ import cv2
 import numpy as np
 
 AT_CRIB = "crib"
-GOING = "going"        # 正在转向尿布台
+GOING = "going"        # turning towards the changing table
 AT_TABLE = "table"
 RETURNING = "returning"
 GLANCE, STAY = "glance", "stay"
@@ -29,35 +32,41 @@ class TableVisit:
                  move_s: float = 10.0, active: float = 0.03, edge_busy: float = 0.05,
                  edge_frames: int = 2, max_out_s: float = 5400.0, peek_s: float = 1200.0):
         self.min_s, self.quiet_s, self.max_s = min_s, quiet_s, max_s
-        self.move_s = move_s        # 转动 + 画面稳定需要的时间，期间的画面不用
-        self.active = active        # MotionScorer 分数 >= 它算尿布台上有人在动
-        self.edge_busy = edge_busy  # 画面左边婴儿床那一块的变化 >= 它，连续 edge_frames 帧 = 有人往床里放宝宝
+        self.move_s = move_s        # time to pan + let the image settle; frames during it are ignored
+        self.active = active        # MotionScorer score >= this means someone is moving on the changing table
+        # change in the cot area on the left of the frame >= this for edge_frames frames in a row
+        # = someone putting the baby into the cot
+        self.edge_busy = edge_busy
         self.edge_frames = edge_frames
-        self.max_out_s = max_out_s  # 离床这么久还没放回，转回婴儿床
-        # 守着时每隔这么久转回婴儿床看一眼：大人从婴儿床另一边放宝宝时，尿布台视角左边只露出一只手
-        # （12-10 08:16 放下，左边变化只有 0.06，一直到 1.5 小时超时才转回去，漏了 20 分钟睡眠）
+        self.max_out_s = max_out_s  # out of the cot this long without being put back → turn back to the cot
+        # While staying, turn back to peek at the cot this often: when an adult puts the baby down from the far side
+        # of the cot, only a hand shows on the left of the changing-table view
+        # (12-10 08:16 put down, left-side change only 0.06; didn't turn back until the 1.5 h timeout,
+        # missing 20 minutes of sleep)
         self.peek_s = peek_s
         self.state = AT_CRIB
         self.mode = GLANCE
-        self.reason = ""            # 最近一次转回的原因：glanced / crib / timeout / manual
-        self.out_since = 0.0        # 这次离床的时刻（超时从这里算）
-        self.started = 0.0          # 开始转过去的时刻
+        self.reason = ""            # reason for the latest turn back: glanced / crib / timeout / manual
+        self.out_since = 0.0        # when the baby left the cot this time (timeout counts from here)
+        self.started = 0.0          # when the camera started turning over
         self.arrived = 0.0
         self.last_motion = 0.0
         self.max_motion = 0.0
         self.busy_samples = 0
-        self.edge_at = 0.0          # 婴儿床那一块开始动的时刻（放宝宝的时间）
-        self.changing = False       # 垫子上正在换尿布（由外面根据人体检测设置），这时左边的动静不算
+        self.edge_at = 0.0          # when the cot area started moving (time the baby was put down)
+        # a nappy change is in progress on the mat (set externally from person detection); left-side motion
+        # doesn't count meanwhile
+        self.changing = False
         self._edge_run = 0
         self._moved_at = 0.0
 
     @property
     def away(self) -> bool:
-        """摄像头当前不在婴儿床（包括来回转动途中）。"""
+        """The camera is not currently on the cot (including while panning either way)."""
         return self.state != AT_CRIB
 
     def start(self, now: float, mode: str = GLANCE, out_since: float | None = None) -> bool:
-        """要转去尿布台时调用；返回 True 表示需要发转动命令。"""
+        """Call when turning to the changing table; True means a pan command must be sent."""
         if self.state != AT_CRIB:
             return False
         self.state, self.mode, self.started, self._moved_at = GOING, mode, now, now
@@ -67,7 +76,8 @@ class TableVisit:
         return True
 
     def arrive(self, now: float, out_since: float | None = None) -> bool:
-        """摄像头被手动转到了尿布台（不是 babywatch 转的）：直接按"已到尿布台、守着"开始看。"""
+        """The camera was turned to the changing table by hand (not by babywatch): start watching as
+        "arrived at the changing table, staying"."""
         if self.state != AT_CRIB:
             return False
         self.state, self.mode = AT_TABLE, STAY
@@ -77,7 +87,7 @@ class TableVisit:
         return True
 
     def stop(self, now: float) -> bool:
-        """提前结束（手动）；返回 True 表示需要发转回命令。"""
+        """End early (manual); True means a turn-back command must be sent."""
         if self.state not in (GOING, AT_TABLE):
             return False
         self.state, self._moved_at, self.reason = RETURNING, now, "manual"
@@ -88,9 +98,11 @@ class TableVisit:
         return "return"
 
     def update(self, now: float, motion: float, edge: float = 0.0) -> str | None:
-        # reason："glanced" 看一眼 / "crib" 婴儿床那边有动静 / "peek" 定时回去看 / "timeout" 超时 / "manual"
-        """摄像头不在婴儿床时每帧调用。motion 是换尿布垫上的变化，edge 是画面左边婴儿床那一块的变化。
-        返回事件："arrived" 到了尿布台、"return" 该转回去了（需要发命令，原因见 reason）、"back" 已回到婴儿床、None。
+        # reason: "glanced" glance done / "crib" motion at the cot / "peek" periodic check / "timeout" / "manual"
+        """Call every frame while the camera is not on the cot. motion is the change on the changing mat, edge is
+        the change in the cot area on the left of the frame.
+        Returns an event: "arrived" at the changing table, "return" time to turn back (send the command; see
+        reason), "back" returned to the cot, or None.
         """
         if self.state == GOING:
             if now - self._moved_at < self.move_s:
@@ -111,8 +123,9 @@ class TableVisit:
                 return self._return(now, "timeout")
             if not self.changing and now - self.arrived >= self.peek_s and now - self.last_motion > 30:
                 return self._return(now, "peek")
-            # 垫子上正在换尿布时大人的手可能扫到左边，不算。只看"正在换"而不是"垫子在动"：
-            # 大人俯身往婴儿床里放宝宝时身体也可能扫过垫子
+            # During a nappy change on the mat an adult's hand may sweep into the left area; ignore that.
+            # Check "changing" rather than "mat moving": an adult leaning over to put the baby in the cot
+            # may also sweep across the mat
             if edge >= self.edge_busy and not self.changing:
                 if self._edge_run == 0:
                     self.edge_at = now
@@ -129,24 +142,27 @@ class TableVisit:
 
 
 class ChangeDetector:
-    """判断这次在尿布台有没有换尿布：人体检测分数连续 >= threshold 至少 min_s 秒。
+    """Decide whether a nappy change happened on this changing-table visit: person score >= threshold
+    continuously for at least min_s seconds.
 
-    2026-12-09 两次换尿布（12:41、16:36）实测：换的全程每次检查都 >= 0.56（多在 0.85 左右）；
-    垫子空着时多在 0.3 以下，大人路过、举手机偶尔冲到 0.75，但连续不超过 2 次（10 秒）。
-    宝宝在垫子上躺 1 分钟以上，基本就是在换尿布（或换衣服，同样记一笔，可以在记录页删掉）。
+    Measured on two nappy changes on 2026-12-09 (12:41, 16:36): every check during the change was >= 0.56
+    (mostly ~0.85); with the mat empty it is mostly below 0.3, and an adult walking past or holding up a phone
+    occasionally spikes to 0.75, but never more than 2 checks in a row (10 seconds).
+    A baby lying on the mat for over a minute is almost always a nappy change (or a clothes change, which is
+    logged the same way and can be deleted on the records page).
     """
 
     def __init__(self, threshold: float = 0.5, every_s: float = 5.0, min_s: float = 60.0,
                  gap_s: float = 12.0):
         self.threshold, self.every_s, self.min_s = threshold, every_s, min_s
-        self.gap_s = gap_s          # 两次"有人"之间允许漏掉一次检查
+        self.gap_s = gap_s          # one missed check is allowed between two "person present" checks
         self.reset()
 
     def reset(self) -> None:
         self._finished: tuple[float, float] | None = None
         self._last_check = -1e18
-        self._run: tuple[float, float] | None = None   # 当前连续段（开始, 最后一次有人）
-        self.best: tuple[float, float] | None = None   # 最长的一段
+        self._run: tuple[float, float] | None = None   # current run (start, last "person present")
+        self.best: tuple[float, float] | None = None   # longest run
         self.max_score = 0.0
 
     def due(self, now: float) -> bool:
@@ -169,16 +185,17 @@ class ChangeDetector:
             self.best = self._run
 
     def current(self) -> tuple[float, float] | None:
-        """当前还在持续的"有人"连续段。"""
+        """The "person present" run still in progress."""
         return self._run
 
     def pop_finished(self) -> tuple[float, float] | None:
-        """刚结束的一次换尿布（开始, 结束）；取一次就清掉。守在尿布台期间可能换好几次，每次都单独记。"""
+        """The nappy change that just finished (start, end); cleared once taken. There may be several changes
+        while staying at the changing table; each is logged separately."""
         done, self._finished = self._finished, None
         return done
 
     def flush(self) -> tuple[float, float] | None:
-        """要离开尿布台了：还在进行、已经够长的那次也算结束。"""
+        """Leaving the changing table: a run still in progress that is already long enough also counts as finished."""
         done = self.pop_finished()
         if done is None and self._run and self._run[1] - self._run[0] >= self.min_s:
             done = self._run
@@ -186,7 +203,7 @@ class ChangeDetector:
         return done
 
     def result(self) -> tuple[float, float] | None:
-        """换尿布的（开始, 结束）；没有则 None。"""
+        """(start, end) of the nappy change; None if there was none."""
         if self.best and self.best[1] - self.best[0] >= self.min_s:
             return self.best
         return None
@@ -197,13 +214,15 @@ WHERE_ZH = {CRIB: "婴儿床", TABLE: "尿布台", ARMS: "喂奶 / 拍嗝"}
 
 
 class Whereabouts:
-    """宝宝在哪：婴儿床、尿布台，两处都不在 = 在大人怀里喂奶、拍嗝。
+    """Where the baby is: cot, changing table, or neither = in an adult's arms for a feed / burping.
 
-    离床期间被换尿布切成几段"怀里"的时间（可能先喂后换，也可能先换后喂，12-09 20:47 是先喂后换），
-    放回婴儿床时把这几段都交出去，由调用方结合手动记的瓶喂挑出喂奶的那一段。
+    Time out of the cot is split by nappy changes into several "in arms" segments (feed then change, or change
+    then feed; 12-09 20:47 was feed then change). When the baby is put back in the cot all segments are handed over,
+    and the caller picks the feed segment using manually logged bottle feeds.
     """
 
-    # 喂奶加拍嗝通常 10 分钟以上；更短的多半是抱起来哄一下、掖被子（12-09 20:15 误记成 4 分钟喂奶）
+    # A feed plus burping is usually 10+ minutes; shorter is mostly a quick cuddle or tucking in
+    # (12-09 20:15 was wrongly logged as a 4-minute feed)
     def __init__(self, min_feed_s: float = 600.0, max_feed_s: float = 5400.0):
         self.where: str | None = None
         self.since: float | None = None
@@ -238,7 +257,8 @@ class Whereabouts:
         return self._set(ARMS, at)
 
     def put_down(self, at: float) -> list[tuple[float, float]] | None:
-        """放回婴儿床。返回离床期间"怀里"的几段时间（换尿布之外），都太短或整体像出门则 None。"""
+        """Put back in the cot. Returns the "in arms" segments while out of the cot (excluding nappy changes);
+        None if all are too short or the whole thing looks like an outing."""
         if self.where == ARMS and self._seg_start is not None:
             self._segments.append((self._seg_start, at))
         segments = [seg for seg in self._segments if seg[1] - seg[0] >= 60]
@@ -252,12 +272,13 @@ class Whereabouts:
         return segments
 
     def still_in_crib(self, at: float) -> bool:
-        """其实没离开过（摄像头转回来时宝宝就在床上）：回到婴儿床，不给喂奶窗口。"""
+        """Never actually left (the baby was in the cot when the camera turned back): back to cot, no feed window."""
         self._seg_start, self._segments = None, []
         return self._set(CRIB, self.since if self.where == CRIB else at)
 
     def restore(self, where: str, since: float | None) -> None:
-        """babywatch 重启后从 where.json 恢复（离床的话从离床时刻接着算，换尿布的分段丢失）。"""
+        """Restore from where.json after a babywatch restart (if out of the cot, continue from when the baby left;
+        the nappy-change segments are lost)."""
         self.where, self.since = where, since
         self._segments = []
         self._seg_start = since if where in (ARMS, TABLE) else None
@@ -265,7 +286,7 @@ class Whereabouts:
             self.where = ARMS
 
     def unknown_absent(self, at: float) -> bool:
-        """刚启动就不在床上：不知道什么时候离开的，只显示"不在床上"。"""
+        """Not in the cot at startup: unknown when the baby left, so just show "not in the cot"."""
         return self._set(ARMS, None)
 
     def payload(self) -> dict:
@@ -274,7 +295,7 @@ class Whereabouts:
 
 
 class VisitRecorder:
-    """把每次去尿布台看到的画面存下来（每 every_s 秒一张），用来分析和调识别规则。"""
+    """Save frames from each changing-table visit (one every every_s seconds) for analysing and tuning the rules."""
 
     def __init__(self, root: str | Path, every_s: float = 5.0):
         self.root, self.every_s = Path(root), every_s

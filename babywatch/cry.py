@@ -1,13 +1,15 @@
-"""哭声识别与记录。
+"""Cry detection and logging.
 
-分工：
-- Frigate 的 YAMNet 一直在听，决定**什么时候开始哭、什么时候停**（连续运行、误报低）；
-- babycry（github.com/Hans-Bao/babycry）对这段声音做**二次确认**（是不是宝宝在哭），
-  并结合照护记录（距上次喂奶、醒了多久、距上次换尿布、月龄）给出**可能原因**。
-  babycry 的公开数据验证：是否在哭 AUC 0.98；仅凭声音判断原因与随机无显著差异，所以原因主要来自照护记录。
+Division of labour:
+- Frigate's YAMNet listens continuously and decides **when crying starts and stops** (always on, few false positives);
+- babycry (github.com/Hans-Bao/babycry) **double-checks** the clip (is it really the baby crying?) and,
+  using the care log (time since last feed, time awake, time since last nappy change, age in months),
+  gives **possible reasons**. babycry's validation on public data: is-crying AUC 0.98; judging the reason from
+  sound alone is not significantly better than chance, so reasons come mainly from the care log.
 
-babycry 单独对每个片段有约 8% 的误报，不适合全天候自己判断，所以只在 Frigate 听到哭声时才调用。
-没装 babycry 时照常按 Frigate 的结果记录，只是没有确认和原因。
+On its own babycry has ~8% false positives per clip, too many for round-the-clock use, so it is only called
+when Frigate hears crying. Without babycry installed, episodes are still logged from Frigate's results,
+just without confirmation or reasons.
 """
 
 from __future__ import annotations
@@ -26,17 +28,18 @@ import numpy as np
 
 log = logging.getLogger("babywatch.cry")
 
-SR = 8000          # babycry 的输入采样率，也正好是 Tapo 的音频（PCMA 8 kHz）
-CHUNK = SR // 10   # 0.1 秒
+SR = 8000          # babycry's input sample rate, which is also Tapo's audio (PCMA 8 kHz)
+CHUNK = SR // 10   # 0.1 s
 
 try:
     from babycry.plugin import handle as babycry_handle
-except ImportError:      # 没装 babycry：只用 Frigate 的结果
+except ImportError:      # babycry not installed: use Frigate's results only
     babycry_handle = None
 
 
 class AudioTap(threading.Thread):
-    """用 ffmpeg 从 RTSP 拉音频（8 kHz 单声道 16 bit），保留最近 seconds 秒。断流自动重连。"""
+    """Pull audio from RTSP with ffmpeg (8 kHz mono 16-bit), keeping the last `seconds` seconds.
+    Reconnects automatically when the stream drops."""
 
     def __init__(self, url: str, seconds: float = 60.0):
         super().__init__(daemon=True, name="audio-tap")
@@ -69,7 +72,8 @@ class AudioTap(threading.Thread):
             time.sleep(5)
 
     def clip(self, seconds: float) -> np.ndarray | None:
-        """最近 seconds 秒的音频；不够一半或太旧（> 3 秒没新数据）返回 None。"""
+        """Audio from the last `seconds` seconds; None if less than half is available or it is stale
+        (no new data for > 3 s)."""
         with self.lock:
             chunks = list(self.buf)[-int(seconds * 10):]
         if len(chunks) < seconds * 5 or time.time() - chunks[-1][0] > 3:
@@ -90,9 +94,9 @@ def to_wav(x: np.ndarray, sr: int = SR) -> bytes:
 @dataclass
 class Episode:
     start: float
-    end: float | None = None          # Frigate 说停了的时刻减去它的等待时间
+    end: float | None = None          # when Frigate reported it stopped, minus its wait time
     closed_at: float | None = None
-    analyses: list = field(default_factory=list)   # [(时刻, babycry 结果)]
+    analyses: list = field(default_factory=list)   # [(time, babycry result)]
 
     @property
     def duration(self) -> float:
@@ -100,7 +104,7 @@ class Episode:
 
     @property
     def confirmed(self) -> bool | None:
-        """babycry 有没有确认是哭声；没做过分析返回 None。"""
+        """Whether babycry confirmed crying; None if no analysis has run."""
         ok = [r for _, r in self.analyses if r.get("status") != "error"]
         if not ok:
             return None
@@ -112,17 +116,17 @@ class Episode:
 
     @property
     def best(self) -> dict | None:
-        """判断为哭、哭声概率最高的那次分析（带可能原因）。"""
+        """The analysis judged as crying with the highest cry probability (includes possible reasons)."""
         crying = [r for _, r in self.analyses if r.get("is_crying")]
         return max(crying, key=lambda r: r.get("cry_probability") or 0.0) if crying else None
 
 
 class CryEpisodes:
-    """把 Frigate 的 crying ON/OFF 合成"一次哭闹"，并安排什么时候让 babycry 分析。
+    """Merge Frigate's crying ON/OFF into "one crying episode" and schedule when babycry analyses it.
 
-    - Frigate 停止听到哭声 tail_s 秒后才发 OFF，结束时间往回算 tail_s；
-    - 停了不到 merge_gap_s 又哭，算同一次（哄的间隙）；
-    - 开始 first_after_s 秒后分析一次，之后每 every_s 秒一次，最多 max_analyses 次。
+    - Frigate sends OFF only tail_s seconds after it stops hearing crying, so the end time is moved back by tail_s;
+    - crying again within merge_gap_s of stopping counts as the same episode (a pause while soothing);
+    - analyse once first_after_s seconds after the start, then every every_s seconds, at most max_analyses times.
     """
 
     def __init__(self, tail_s: float = 30, merge_gap_s: float = 120, first_after_s: float = 4,
@@ -140,7 +144,7 @@ class CryEpisodes:
         if crying:
             if ep is None:
                 self.current = Episode(start=now - self.lead_s)
-            elif ep.closed_at is not None:      # 合并间隙内又哭了
+            elif ep.closed_at is not None:      # crying again within the merge gap
                 ep.end, ep.closed_at = None, None
         elif ep is not None and ep.closed_at is None:
             ep.closed_at = now
@@ -167,7 +171,7 @@ class CryEpisodes:
 
 
 def describe(ep: Episode) -> tuple[str, str]:
-    """(一句话摘要, 详细说明) 用于日志和 Baby Buddy 笔记。"""
+    """(one-line summary, details) for the log and Baby Buddy notes."""
     m, s = divmod(int(round(ep.duration)), 60)
     length = f"{m} 分 {s} 秒" if m else f"{s} 秒"
     best = ep.best
@@ -181,7 +185,7 @@ def describe(ep: Episode) -> tuple[str, str]:
 
 
 def cleanup(directory: str, keep_days: float = 14) -> None:
-    """删除 keep_days 天前保存的哭声片段。"""
+    """Delete saved cry clips older than keep_days days."""
     if not os.path.isdir(directory):
         return
     cutoff = time.time() - keep_days * 86400

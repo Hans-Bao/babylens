@@ -1,7 +1,8 @@
 "use strict";
 
-// 宝宝日报：某一天的睡眠 / 喂奶 / 尿布，和这个月龄的参考范围比较，加上按月龄的提示。
-// 数据来自 /api/report；语言和首页共用（localStorage ql_lang）。
+// Daily report: one day's sleep / feeds / nappies compared with reference ranges for the baby's age,
+// plus age-based tips.
+// Data comes from /api/report; language is shared with the home page (localStorage ql_lang).
 
 const $ = (s) => document.querySelector(s);
 let lang = localStorage.getItem("ql_lang") === "en" ? "en" : "zh";
@@ -121,10 +122,11 @@ function render() {
   $("#disclaimer").textContent = t.disclaimer;
 }
 
-// 7 天睡眠柱状图：单一序列（不需要图例），参考范围是一条浅色带，选中的那天直接标数字，悬停/点按看明细
+// 7-day sleep bar chart: single series (no legend), reference range as a light band, selected day labelled
+// directly, hover/tap for details
 function renderChart() {
   const t = T();
-  const W = 360, H = 190, padL = 26, padB = 24, padT = 18;   // 按手机宽度画，字不会被缩小
+  const W = 360, H = 190, padL = 26, padB = 24, padT = 18;   // drawn at phone width so text isn't scaled down
   const [lo, hi] = R.ranges.sleep_h;
   const maxH = Math.max(hi + 2, ...R.days.map((x) => x.sleep_s / 3600));
   const y = (h) => padT + (H - padT - padB) * (1 - h / maxH);
@@ -171,7 +173,7 @@ $("#lang").addEventListener("click", () => {
 });
 load(new URLSearchParams(location.search).get("day") || undefined);
 
-// ---- 数据导入 / 导出（babylens.records v1，格式见 docs/records-format.md）
+// ---- Data import / export (babylens.records v1, format in docs/records-format.md)
 const DL = {
   zh: { h: "数据 · 导入导出", exp: "导出当天 JSON", imp: "导入 JSON…",
         preview: (c, s) => `将新增 ${c} 条，跳过 ${s} 条（已经有了）。确定导入？`,

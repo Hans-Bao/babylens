@@ -1,16 +1,16 @@
-# 密钥和个人配置
+# Secrets and personal config
 .env
 .env.*
 !.env.example
 !.env.mock
 
-# 运行数据：数据库、录像、截图、babywatch 状态
+# Runtime data: databases, recordings, snapshots, babywatch state
 data/
 frigate/*
 !frigate/config.yml.template
 zigbee2mqtt/*
 !zigbee2mqtt/configuration.yaml
-# 注意：Zigbee2MQTT 首次启动会把真实网络密钥写回 configuration.yaml，之后不要再提交它
+# Note: on first start Zigbee2MQTT writes the real network key back to configuration.yaml; don't commit it after that
 
 # Python
 __pycache__/
@@ -18,7 +18,7 @@ __pycache__/
 .pytest_cache/
 *.bak*
 
-# 系统 / 编辑器
+# OS / editor
 .DS_Store
 .vscode/
 .idea/

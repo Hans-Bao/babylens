@@ -21,7 +21,7 @@ def with_blob(x, y, size=80):
 
 
 def run(tracker, start, seconds, score, crying=False, step=0.5):
-    """按 step 连续喂入采样，返回 (结束时间, 所有事件)。"""
+    """Feed samples every `step` seconds; return (end time, all events)."""
     events, t = [], start
     for _ in range(int(seconds / step)):
         events += tracker.update(t, score, crying)
@@ -44,7 +44,7 @@ def test_moving_blob_scores_positive():
 
 
 def test_motion_outside_roi_is_ignored():
-    scorer = MotionScorer(roi=(0.5, 0.0, 0.5, 1.0))  # 只看右半边
+    scorer = MotionScorer(roi=(0.5, 0.0, 0.5, 1.0))  # right half only
     scorer.score(with_blob(20, 100))
     assert scorer.score(with_blob(120, 150)) == 0.0
 
@@ -73,17 +73,17 @@ def test_parse_roi():
 
 def test_falls_asleep_after_quiet_period_and_logs_on_wake():
     tr = SleepTracker()
-    t, ev = run(tr, 0, 120, score=0.05)          # 活动 2 分钟
+    t, ev = run(tr, 0, 120, score=0.05)          # active for 2 minutes
     assert tr.state == AWAKE and ev == []
     quiet_from = t
-    t, ev = run(tr, t, 3600, score=0.0)          # 安静 1 小时
+    t, ev = run(tr, t, 3600, score=0.0)          # quiet for 1 hour
     assert ("state", ASLEEP) in ev and tr.state == ASLEEP
-    t, ev = run(tr, t, 60, score=0.05)           # 醒来
+    t, ev = run(tr, t, 60, score=0.05)           # wakes up
     assert tr.state == AWAKE
     sleep = [e for e in ev if e[0] == "sleep"]
     assert len(sleep) == 1
     _, start, end = sleep[0]
-    # 入睡时间应回溯到安静开始附近（活动窗口衰减最多 window_s）
+    # Sleep start should be backdated to around when it went quiet (activity window decays within window_s)
     assert quiet_from - 1 <= start <= quiet_from + tr.window_s
     assert end - start >= 3000
 
@@ -92,7 +92,7 @@ def test_brief_twitch_does_not_wake():
     tr = SleepTracker()
     t, _ = run(tr, 0, 1200, score=0.0)
     assert tr.state == ASLEEP
-    t, ev = run(tr, t, 3, score=0.05)            # 抽动 3 秒 < 60 秒窗口的 20%
+    t, ev = run(tr, t, 3, score=0.05)            # 3 s twitch < 20% of the 60 s window
     t, ev2 = run(tr, t, 120, score=0.0)
     assert tr.state == ASLEEP and ev + ev2 == []
 
@@ -107,7 +107,7 @@ def test_crying_wakes_immediately():
 
 def test_short_nap_is_not_logged():
     tr = SleepTracker()
-    t, _ = run(tr, 0, 700, score=0.0)            # 刚过 settle_s 就醒
+    t, _ = run(tr, 0, 700, score=0.0)            # wakes just after settle_s
     assert tr.state == ASLEEP
     t, ev = run(tr, t, 60, score=0.05)
     assert tr.state == AWAKE
@@ -117,7 +117,7 @@ def test_short_nap_is_not_logged():
 def test_light_switch_does_not_wake():
     tr = SleepTracker()
     t, _ = run(tr, 0, 1200, score=0.0)
-    t, ev = run(tr, t, 30, score=0.95)           # 整幅画面变化
+    t, ev = run(tr, t, 30, score=0.95)           # whole frame changes
     assert tr.state == ASLEEP and ev == []
 
 
@@ -126,7 +126,7 @@ def test_picked_up_while_asleep_ends_sleep_and_goes_away():
     t, _ = run(tr, 0, 3600, score=0.0)
     ev = tr.set_in_crib(t, False)
     assert ev[0][0] == "sleep" and ev[-1] == ("state", AWAY)
-    # 空床很安静，但不应被判为睡着
+    # An empty cot is quiet, but must not be judged as asleep
     t, ev = run(tr, t, 3600, score=0.0)
     assert tr.state == AWAY and ev == []
     assert tr.set_in_crib(t, True) == [("state", AWAKE)]
@@ -139,7 +139,7 @@ def test_set_in_crib_is_idempotent():
     assert tr.set_in_crib(0, True) == []
 
 
-# ---------- 读流：用合成视频文件走一遍 frames() ----------
+# ---------- Stream reading: run frames() over a synthetic video file ----------
 
 def test_frames_reads_video_and_reports_disconnect(tmp_path, monkeypatch):
     import app
@@ -153,7 +153,7 @@ def test_frames_reads_video_and_reports_disconnect(tmp_path, monkeypatch):
     monkeypatch.setattr(app.time, "sleep", lambda s: None)
     scorer, scores = MotionScorer(), []
     for frame in app.frames(path, interval=0):
-        if frame is None:      # 文件读完 = 流中断
+        if frame is None:      # end of file = stream dropped
             break
         scores.append(scorer.score(frame))
     assert len(scores) == 30
@@ -161,7 +161,8 @@ def test_frames_reads_video_and_reports_disconnect(tmp_path, monkeypatch):
 
 
 def test_wake_hint_moves_sleep_end_back():
-    """摄像头转去尿布台期间醒了：睡眠结束记在大人伸手的时刻，而不是转回来之后。"""
+    """Woke while the camera was turned to the changing table: sleep ends when the adult reached in,
+    not after the camera turns back."""
     from detector import ASLEEP, SleepTracker
     t = SleepTracker()
     t.update(0, 0.0)
@@ -170,7 +171,7 @@ def test_wake_hint_moves_sleep_end_back():
     assert t.state == ASLEEP
     t.wake_hint = 2500
     events = []
-    for s in range(3000, 3060, 10):        # 醒了在动
+    for s in range(3000, 3060, 10):        # awake and moving
         events += t.update(s, 0.3)
     sleep = [e for e in events if e[0] == "sleep"][0]
     assert sleep[2] == 2500 and t.wake_hint is None

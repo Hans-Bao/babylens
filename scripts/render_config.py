@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""用 .env 里的值生成 frigate/config.yml。
+"""Generate frigate/config.yml from the values in .env.
 
-    python3 scripts/render_config.py            # 读 .env，写 frigate/config.yml
-    python3 scripts/render_config.py --check    # 只检查，不写文件
+    python3 scripts/render_config.py            # read .env, write frigate/config.yml
+    python3 scripts/render_config.py --check    # check only, don't write files
 
-模板 frigate/config.yml.template 里的 ${变量} 来自 .env：
-- 值为空的变量出现在列表项里（例如没装 Tailscale 时的 HOST_TAILSCALE_IP），整行省略
-- 其他位置的变量为空则报错
-摄像头账号密码不写进文件：模板里是 {FRIGATE_RTSP_USER} / {FRIGATE_RTSP_PASSWORD}，
-由 Frigate 启动时从容器环境变量读取（docker-compose.yml 里由 CAMERA_USER / CAMERA_PASSWORD 传入）。
+${VARIABLES} in the template frigate/config.yml.template come from .env:
+- An empty variable in a list item (e.g. HOST_TAILSCALE_IP without Tailscale) drops the whole line
+- An empty variable anywhere else is an error
+Camera credentials are not written to the file: the template uses {FRIGATE_RTSP_USER} / {FRIGATE_RTSP_PASSWORD},
+which Frigate reads from container env vars at startup (passed in from CAMERA_USER / CAMERA_PASSWORD
+in docker-compose.yml).
 """
 
 from __future__ import annotations

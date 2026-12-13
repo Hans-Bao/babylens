@@ -1,14 +1,15 @@
 #!/usr/bin/env python3
-"""发布 / 分享前的敏感信息扫描。
+"""Scan for sensitive information before publishing / sharing.
 
-    python3 scripts/check_secrets.py [目录] [--deny 字符串 ...]
+    python3 scripts/check_secrets.py [dir] [--deny string ...]
 
-找到以下内容就报错退出（退出码 1）：
-- 不该出现的文件：.env、数据库、Frigate 密钥、data/ 目录、录像和截图
-- 真实 IPv4 地址（只放行 127.0.0.1、0.0.0.0 和文档专用的 192.0.2.x / 198.51.100.x / 203.0.113.x）
-- Tailscale 主机名（xxx.tailXXXX.ts.net）、邮箱地址
-- 看起来像真实密钥的赋值（KEY / PASSWORD / TOKEN / SECRET / PIN = 非占位符）
-- --deny 传入的字符串（例如宝宝名字、家里主机名）
+Exits with an error (exit code 1) if it finds any of:
+- Files that shouldn't be there: .env, databases, Frigate secrets, the data/ directory, recordings and snapshots
+- Real IPv4 addresses (only 127.0.0.1, 0.0.0.0 and documentation ranges 192.0.2.x / 198.51.100.x /
+  203.0.113.x are allowed)
+- Tailscale hostnames (xxx.tailXXXX.ts.net), email addresses
+- Assignments that look like real secrets (KEY / PASSWORD / TOKEN / SECRET / PIN = non-placeholder)
+- Strings passed via --deny (e.g. the baby's name, home hostnames)
 """
 
 from __future__ import annotations
@@ -23,7 +24,7 @@ BAD_NAMES = {".env", "db.sqlite3", "frigate.db", "backup.db", ".jwt_secret", "wh
              "visits.jsonl"}
 BAD_SUFFIX = (".db", ".db-wal", ".db-shm", ".sqlite3", ".mp4", ".jpg", ".jpeg", ".bak")
 BAD_DIRS = {"data", "__pycache__", ".pytest_cache", "recordings", "clips", "exports"}
-SKIP_SCAN = {".mo", ".png", ".onnx", ".svg"}   # 二进制 / 图标，不按文本扫
+SKIP_SCAN = {".mo", ".png", ".onnx", ".svg"}   # binaries / icons, not scanned as text
 
 IPV4 = re.compile(r"(?<![\w.])(\d{1,3}(?:\.\d{1,3}){3})(?![\w.])")
 SAFE_NETS = [ipaddress.ip_network(n) for n in
@@ -40,7 +41,7 @@ def scan(root: Path, deny: list[str]) -> list[str]:
     deny = [d for d in deny if d]
     for path in sorted(root.rglob("*")):
         rel = path.relative_to(root)
-        if ".git" in rel.parts:   # 版本库内部文件
+        if ".git" in rel.parts:   # repository internals
             continue
         if any(part in BAD_DIRS for part in rel.parts[:-1] if path.is_file()) or \
                 (path.is_dir() and path.name in BAD_DIRS):
@@ -58,7 +59,7 @@ def scan(root: Path, deny: list[str]) -> list[str]:
             text = path.read_text(encoding="utf-8")
         except UnicodeDecodeError:
             continue
-        upstream = "upstream" in rel.parts   # 上游 Baby Buddy 翻译文件里的译者邮箱是公开信息
+        upstream = "upstream" in rel.parts   # translator emails in upstream Baby Buddy translations are public
         for no, line in enumerate(text.splitlines(), 1):
             where = f"{rel}:{no}"
             for ip in IPV4.findall(line):
@@ -73,7 +74,7 @@ def scan(root: Path, deny: list[str]) -> list[str]:
             for mail in EMAIL.findall(line):
                 if not upstream and not EMAIL_OK.search(mail):
                     problems.append(f"{where}：邮箱 {mail}")
-            m = SECRET.match(line) if path.suffix not in (".py", ".js") else None   # 只查配置文件
+            m = SECRET.match(line) if path.suffix not in (".py", ".js") else None   # config files only
             if m and not PLACEHOLDER.search(m.group(2)) and path.name != ".env.mock":
                 problems.append(f"{where}：{m.group(1)} 像是真实值")
             for d in deny:

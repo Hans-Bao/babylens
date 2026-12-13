@@ -1,15 +1,17 @@
-"""把一段录像按 babywatch 的逻辑重放一遍，看它会怎么判断、会写入哪些睡眠。
+"""Replay a recording through babywatch's logic to see how it judges and which sleeps it would write.
 
-改了参数或判断逻辑之后，用真实录像验证，而不是等宝宝下一次睡觉。
+After changing parameters or logic, validate on real recordings instead of waiting for the baby's next sleep.
 
-1. 把 Frigate 录像转成 2 帧/秒、640x360 的视频（和 babywatch 读的子码流一致，重放快很多）：
+1. Convert Frigate recordings to 2 fps, 640x360 video (same as the substream babywatch reads; replays much faster):
    ls /media/frigate/recordings/2026-12-07/09/nursery/*.mp4 | sed "s/.*/file '&'/" > list.txt
    ffmpeg -f concat -safe 0 -i list.txt -an -vf fps=2,scale=640:360 -c:v libx264 -crf 18 h09.mp4
-   （录像目录按 UTC 小时分；中间断流的几分钟会被压缩掉，时间会略微提前）
+   (recording directories are per UTC hour; minutes lost to stream outages get squeezed out, so times run
+   slightly early)
 2. docker compose run --rm --no-deps -v $PWD/data:/data --entrypoint python babywatch \
-       tools/replay.py /data/h09.mp4@<该视频第一帧的 Unix 时间> [/data/h10.mp4@<...> ...]
+       tools/replay.py /data/h09.mp4@<Unix time of the video's first frame> [/data/h10.mp4@<...> ...]
 
-输出状态变化、会写入的睡眠，以及每分钟一行的明细（在床分数、平滑后、最大画面变化）用 -v 打开。
+Prints state changes and the sleeps that would be written; -v adds a per-minute line (in-cot score, smoothed,
+max image change).
 """
 
 import sys
@@ -51,7 +53,7 @@ def main(args: list[str]) -> None:
         path, start = src.rsplit("@", 1)
         cap = cv2.VideoCapture(path)
         i = 0
-        scorer.reset()                        # 换文件按断流重连处理，和 babywatch 一致
+        scorer.reset()                        # a new file is treated as a stream reconnect, as in babywatch
         crib_change.outage(float(start))
         while True:
             ok, frame = cap.read()

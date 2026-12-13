@@ -1,11 +1,13 @@
-"""日报里的参考范围和按月龄给的育儿提示（澳洲官方 / 权威机构的建议，附来源）。
+"""Reference ranges for the daily report and age-based parenting tips (Australian official / authoritative advice,
+with sources).
 
-这些是一般性建议，不是医疗诊断；数字核对过（2026-12-09）：
-- 新生儿每天睡 14-17 小时：Raising Children Network
-- 出生一周后每天约 6 片以上湿尿布：Pregnancy, Birth and Baby / Raising Children Network
-- 出现翻身迹象或满 3 个月（先到为准）停止包裹：Red Nose
-- 国家免疫计划：出生乙肝；2 月龄那一针最早 6 周可打（轮状病毒第 1 剂须在 14 周前），4 月龄、6 月龄
-改内容时保持每条都有来源；不确定的不要写。
+These are general advice, not medical diagnosis; numbers checked (2026-12-09):
+- Newborns sleep 14-17 hours a day: Raising Children Network
+- From one week after birth, about 6+ wet nappies a day: Pregnancy, Birth and Baby / Raising Children Network
+- Stop wrapping at signs of rolling or at 3 months, whichever comes first: Red Nose
+- National Immunisation Program: hepatitis B at birth; the 2-month dose can be given from 6 weeks (rotavirus dose 1
+  must be before 14 weeks), then 4 months, 6 months
+When editing, keep a source for every item; leave out anything uncertain.
 """
 
 from __future__ import annotations
@@ -23,7 +25,7 @@ SRC = {
     "rednose": "https://rednose.org.au/",
 }
 
-# 按月龄（天）的参考范围
+# Reference ranges by age (days)
 def ranges(age_days: int) -> dict:
     return {
         "sleep_h": (14, 17) if age_days < 92 else (12, 16),
@@ -38,7 +40,7 @@ HELP = {
     "en": "If unsure, call healthdirect (24/7) on 1800 022 222. In an emergency call 000.",
 }
 
-# 按月龄阶段的提示：(开始天, 结束天, 中文, English, 来源)
+# Tips by age stage: (start day, end day, Chinese, English, source)
 TIPS = [
     (0, 92,
      "安全睡眠：每次都仰睡；头和脸不要盖住；用自己的婴儿床，床里不放枕头、毛绒玩具、松散的被子。",
@@ -63,7 +65,7 @@ TIPS = [
      "rednose_roll"),
 ]
 
-# 即将到来的事件：(第几天, 中文, English, 来源)
+# Upcoming events: (day, Chinese, English, source)
 MILESTONES = [
     (42, "6 周起可以打 2 月龄那一轮疫苗（轮状病毒第 1 剂要在 14 周前打）。可以和全科医生预约，顺便做 6–8 周检查。",
      "From 6 weeks the 2-month vaccines can be given (rotavirus dose 1 must be before 14 weeks). "
@@ -81,7 +83,7 @@ def advice(birth: date, today: date, lang: str) -> dict:
     tips = [{"text": t[2] if zh else t[3], "src": SRC[t[4]]} for t in TIPS if t[0] <= age < t[1]]
     upcoming = []
     for day, tz, te, src in MILESTONES:
-        if age - 7 <= day <= age + 35:            # 一周前到五周后的事件
+        if age - 7 <= day <= age + 35:            # events from one week ago to five weeks ahead
             when = birth + timedelta(days=day)
             upcoming.append({"date": when.isoformat(), "in_days": day - age,
                              "text": tz if zh else te, "src": SRC[src]})
