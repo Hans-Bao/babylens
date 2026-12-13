@@ -274,9 +274,12 @@ def test_bottle_without_amount_then_fill(client):
     assert not r2.get("merged") and r2["id"] != r["id"]
 
 
-def test_daily_report(client):
+def test_daily_report(client, monkeypatch, tmp_path):
     """Daily report: two nappies + one sleep add up correctly; too few entries hint "may be incomplete"
     rather than raising an alarm."""
+    import app as quicklog
+    monkeypatch.setattr(quicklog, "SETTINGS_FILE", tmp_path / "settings.json")
+    monkeypatch.setenv("REGION", "AU")
     client.post("/api/diaper", json={"wet": True, "minutes_ago": 30})
     client.post("/api/diaper", json={"wet": True, "solid": True, "minutes_ago": 20})
     r = client.get("/api/report").json()
@@ -414,3 +417,61 @@ def test_bath_logged_listed_counted_and_deleted(client):
     assert ok(client.get(f"/api/report?day={day.isoformat()}"))["day"]["baths"] == 1
     ok(client.delete(f"/api/entry/notes/{b['id']}"))
     assert not any(r.get("bath") for r in ok(client.get("/api/state"))["recent"])
+
+
+
+def test_region_setting_drives_report_resources(client, tmp_path, monkeypatch):
+    """No region yet → WHO fallback and a prompt; setting AU (kept on the server) → Australian guides, helplines
+    and vaccine dates; unknown codes are rejected; OTHER keeps the fallback."""
+    import app as quicklog
+    monkeypatch.setattr(quicklog, "SETTINGS_FILE", tmp_path / "settings.json")
+    monkeypatch.delenv("REGION", raising=False)
+    st = ok(client.get("/api/settings"))
+    assert st["region"] is None and any(r["code"] == "AU" for r in st["regions"])
+    adv = ok(client.get("/api/report"))["advice"]
+    assert adv["region"] is None and adv["upcoming"] == [] and "who.int" in adv["resources"][0]["url"]
+    assert client.post("/api/settings", json={"region": "XX"}).status_code == 400
+    assert ok(client.post("/api/settings", json={"region": "au"}))["region"] == "AU"
+    assert ok(client.get("/api/settings"))["region"] == "AU"
+    adv = ok(client.get("/api/report", headers={"X-Lang": "en"}))["advice"]
+    assert adv["region"] == "AU" and adv["tips_from_au"] is False and "1800 022 222" in adv["help"]
+    assert any(r["phone"] == "1800 686 268" for r in adv["resources"])
+    ok(client.post("/api/settings", json={"region": "OTHER"}))
+    adv = ok(client.get("/api/report"))["advice"]
+    assert adv["upcoming"] == [] and adv["tips_from_au"] is True and "who.int" in adv["resources"][0]["url"]
+
+
+def test_region_default_from_env(client, tmp_path, monkeypatch):
+    import app as quicklog
+    monkeypatch.setattr(quicklog, "SETTINGS_FILE", tmp_path / "none" / "settings.json")
+    monkeypatch.setenv("REGION", "AU")
+    assert ok(client.get("/api/settings"))["region"] == "AU"
+
+
+def test_resources_change_with_age():
+    import guide
+    young = [x["name"] for x in guide.resources("AU", 10, "en")]
+    older = [x["name"] for x in guide.resources("AU", 200, "en")]
+    assert any("Newborn feeding" in n for n in young) and not any("solids" in n for n in young)
+    assert any("Introducing solids" in n for n in older) and not any("Newborn feeding" in n for n in older)
+
+
+def test_region_names_and_local_additions(tmp_path, monkeypatch):
+    """CN/HK/TW keep their fixed names and sit together; a family's regions.local.json adds or replaces regions."""
+    import json
+    import guide
+    local = tmp_path / "regions.local.json"
+    local.write_text(json.dumps({"regions": {
+        "zz": {"name": {"en": "Zedland"}, "emergency": "123", "resources": [
+            {"kind": "health_line", "name": {"en": "Zed Health"}, "text": {"en": "Nurse line."},
+             "url": "https://example.org", "phone": "555", "ages": "all"}]},
+        "HK": {"name": {"en": "Hong Kong", "zh": "香港"}, "emergency": "999", "resources": []}}}))
+    monkeypatch.setattr(guide, "LOCAL_FILE", local)
+    names = {r["code"]: r["name"] for r in guide.region_list("en")}
+    assert names["ZZ"] == "Zedland" and names["HK"] == "Hong Kong (China)"
+    codes = [r["code"] for r in guide.region_list("zh")]
+    if "CN" in codes and "TW" in codes:
+        i = codes.index("CN")
+        assert codes[i:i + 3] == ["CN", "HK", "TW"]
+    assert "Zed Health 555" in guide.help_text("ZZ", "en") and "123" in guide.help_text("ZZ", "en")
+    assert guide.resources("ZZ", 10, "zh")[0]["name"] == "Zed Health"   # falls back to English

@@ -190,6 +190,53 @@ def feed_sides(timer: dict) -> list[str]:
 
 # ---------------------------------------------------------------- reading state
 
+# ---------------------------------------------------------------- settings (region)
+# The family's region decides which feeding guides and helplines the report shows. It is picked once on the
+# phone page and kept on the server so every carer's phone sees the same; REGION in .env is the default.
+
+SETTINGS_FILE = Path(os.environ.get("SETTINGS_FILE", "/data/settings.json"))
+OTHER_REGION = "OTHER"   # not in regions.json: WHO guidance + "call your local emergency number"
+
+
+def _valid_region(code: str | None) -> str | None:
+    code = (code or "").strip().upper()
+    return code if code in guide.regions() or code == OTHER_REGION else None
+
+
+def current_region() -> str | None:
+    try:
+        saved = json.loads(SETTINGS_FILE.read_text()).get("region")
+    except (OSError, ValueError, AttributeError):
+        saved = None
+    return _valid_region(saved) or _valid_region(os.environ.get("REGION"))
+
+
+class Settings(BaseModel):
+    region: str
+
+
+@app.get("/api/settings")
+async def get_settings():
+    return {"region": current_region(), "regions": guide.region_list(LANG.get())}
+
+
+@app.post("/api/settings")
+async def set_settings(body: Settings):
+    region = _valid_region(body.region)
+    if not region:
+        raise HTTPException(400, tr("不认识这个地区", "Unknown region"))
+    try:
+        SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        data = {}
+        if SETTINGS_FILE.exists():
+            data = json.loads(SETTINGS_FILE.read_text() or "{}")
+        data["region"] = region
+        SETTINGS_FILE.write_text(json.dumps(data, ensure_ascii=False))
+    except (OSError, ValueError) as exc:
+        raise HTTPException(500, tr(f"保存设置失败：{exc}", f"Could not save the setting: {exc}"))
+    return {"region": region}
+
+
 @app.get("/api/config")
 async def config():
     return {"pin_required": bool(PIN)}
@@ -766,7 +813,7 @@ async def report(day: str | None = None):
         "first_data": min((x["start"] for x in sleeps), key=datetime.fromisoformat, default=None),
         "day": days[-1], "days": days, "ranges": rng,
         "assessment": _assess(days[-1], rng, complete, age),
-        "advice": guide.advice(birth, target, lang),
+        "advice": guide.advice(birth, target, lang, current_region()),
     }
 
 

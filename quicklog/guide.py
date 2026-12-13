@@ -35,11 +35,6 @@ def ranges(age_days: int) -> dict:
     }
 
 
-HELP = {
-    "zh": "拿不准时可以打 healthdirect 24 小时健康热线 1800 022 222，紧急情况打 000。",
-    "en": "If unsure, call healthdirect (24/7) on 1800 022 222. In an emergency call 000.",
-}
-
 # Tips by age stage: (start day, end day, Chinese, English, source)
 TIPS = [
     (0, 92,
@@ -77,14 +72,100 @@ MILESTONES = [
 ]
 
 
-def advice(birth: date, today: date, lang: str) -> dict:
+# ---------------------------------------------------------------- regions
+# Feeding guides and helplines per region live in regions.json (ISO 3166-1 codes; each item has the page it was
+# verified on). The family picks its region once (settings.py); until then, or for a region not in the file,
+# the report shows WHO guidance and a reminder to call the local emergency number.
+
+import json as _json
+import os
+from pathlib import Path as _Path
+
+_BUILTIN: dict = _json.loads((_Path(__file__).parent / "regions.json").read_text(encoding="utf-8"))["regions"]
+# The family's own additions or corrections (same shape as regions.json), kept with the settings so updates
+# don't overwrite them; an entry here replaces the built-in one with the same code
+LOCAL_FILE = _Path(os.environ.get("REGIONS_LOCAL", "/data/regions.local.json"))
+# Display names fixed here, not in the data file: these three are listed together, and no flags are shown anywhere
+FIXED_NAMES = {
+    "CN": {"zh": "中国大陆", "en": "China (Mainland)"},
+    "HK": {"zh": "中国香港", "en": "Hong Kong (China)"},
+    "TW": {"zh": "中国台湾", "en": "Taiwan (China)"},
+}
+_SORT = {"CN": "China 1", "HK": "China 2", "TW": "China 3"}
+AGES = {"newborn": (0, 183), "solids": (120, 365), "all": (0, 1826)}
+FALLBACK = [
+    {"kind": "guide", "name": {"en": "WHO · Infant and young child feeding", "zh": "世界卫生组织 · 婴幼儿喂养"},
+     "text": {"en": "WHO's fact sheet: breastfeeding, when to start other foods, and how.",
+              "zh": "世界卫生组织的要点：母乳喂养、什么时候加别的食物、怎么加。"},
+     "url": "https://www.who.int/news-room/fact-sheets/detail/infant-and-young-child-feeding",
+     "phone": None, "hours": None, "ages": "all"},
+]
+
+
+def regions() -> dict:
+    out = dict(_BUILTIN)
+    try:
+        local = _json.loads(LOCAL_FILE.read_text(encoding="utf-8")).get("regions") or {}
+        out.update({k.upper(): v for k, v in local.items() if isinstance(v, dict) and v.get("name")})
+    except (OSError, ValueError, AttributeError):
+        pass
+    for code, name in FIXED_NAMES.items():
+        if code in out:
+            out[code] = {**out[code], "name": name}
+    return out
+
+
+def region_list(lang: str) -> list[dict]:
+    key = "en" if lang == "en" else "zh"
+    regs = regions()
+    order = sorted(regs, key=lambda c: _SORT.get(c, regs[c]["name"].get("en", c)))
+    return [{"code": c, "name": regs[c]["name"].get(key) or regs[c]["name"].get("en", c)} for c in order]
+
+
+def resources(region: str | None, age_days: int, lang: str) -> list[dict]:
+    key = "en" if lang == "en" else "zh"
+    regs = regions()
+    items = regs[region].get("resources", []) if region in regs else FALLBACK
+    out = []
+    for r in items:
+        lo, hi = AGES.get(r.get("ages") or "all", AGES["all"])
+        if lo <= age_days < hi:
+            out.append({"kind": r["kind"], "name": r["name"].get(key) or r["name"]["en"],
+                        "text": (r.get("text") or {}).get(key) or (r.get("text") or {}).get("en", ""), "url": r["url"],
+                        "phone": r.get("phone"), "hours": (r.get("hours") or {}).get(key)})
+    return out
+
+
+def help_text(region: str | None, lang: str) -> str:
+    """One line: who to call when unsure, and the emergency number, for the chosen region."""
+    en = lang == "en"
+    reg = regions().get(region or "")
+    if not reg:
+        return ("If unsure, contact your doctor or local health line. In an emergency call your local emergency "
+                "number." if en else "拿不准时联系医生或当地的健康热线；紧急情况拨打当地急救电话。")
+    line = next((r for r in reg["resources"] if r["kind"] == "health_line" and r.get("phone")), None)
+    if line:   # short name (no gloss in brackets), and don't repeat a number the name already contains
+        nm = (line["name"].get("en" if en else "zh") or line["name"]["en"]).split("（")[0].split(" (")[0].strip()
+        call = nm if line["phone"].replace(" ", "") in nm.replace(" ", "") else f"{nm} {line['phone']}"
+    if en:
+        first = f"If unsure, call {call}. " if line else "If unsure, contact your doctor. "
+        return first + f"In an emergency call {reg['emergency']}."
+    first = f"拿不准时可以打 {call}，" if line else "拿不准时联系医生，"
+    return first + f"紧急情况打 {reg['emergency']}。"
+
+
+def advice(birth: date, today: date, lang: str, region: str | None = None) -> dict:
+    """Age-based tips (Australian sources, labelled as such elsewhere), vaccines (Australia only), and the chosen
+    region's feeding guides and helplines."""
     age = (today - birth).days
     zh = lang != "en"
     tips = [{"text": t[2] if zh else t[3], "src": SRC[t[4]]} for t in TIPS if t[0] <= age < t[1]]
     upcoming = []
-    for day, tz, te, src in MILESTONES:
-        if age - 7 <= day <= age + 35:            # events from one week ago to five weeks ahead
-            when = birth + timedelta(days=day)
-            upcoming.append({"date": when.isoformat(), "in_days": day - age,
-                             "text": tz if zh else te, "src": SRC[src]})
-    return {"age_days": age, "tips": tips, "upcoming": upcoming, "help": HELP["zh" if zh else "en"]}
+    if region == "AU":                            # the vaccine schedule is Australia's National Immunisation Program
+        for day, tz, te, src in MILESTONES:
+            if age - 7 <= day <= age + 35:        # events from one week ago to five weeks ahead
+                when = birth + timedelta(days=day)
+                upcoming.append({"date": when.isoformat(), "in_days": day - age,
+                                 "text": tz if zh else te, "src": SRC[src]})
+    return {"age_days": age, "tips": tips, "upcoming": upcoming, "help": help_text(region, lang),
+            "region": region, "tips_from_au": region != "AU", "resources": resources(region, age, lang)}

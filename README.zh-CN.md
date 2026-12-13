@@ -275,7 +275,7 @@ Home Assistant 通过 MQTT Discovery 自动创建：宝宝状态、婴儿床活�
 | **固定摄像头（无云台）** | `TABLE_VISIT=0`。睡眠和在床识别照常；换尿布、喂奶时段不会自动记录 |
 | **两个摄像头**（床一个、尿布台一个） | 需要改代码：babywatch 目前假设同一台摄像头在两个预置位之间切换（`babywatch/diaper.py` 的 `TableVisit`）。可以把尿布台检测改成读第二路码流，去掉转动逻辑 |
 | **摄像头名字不叫 nursery** | `frigate/config.yml.template` 的相机名和 go2rtc 流名，`docker-compose.yml` 里 babywatch 的 `STREAM_URL`、`FRIGATE_CAMERA` |
-| **不在澳洲** | `quicklog/guide.py`：参考范围（按月龄）、育儿提示、疫苗时间表（`MILESTONES`）、求助热线（`HELP`）都是按澳洲官方机构写的，请换成当地权威来源，**每条保留来源链接** |
+| **不在澳洲** | 在手机页面选所在地区（或在 `.env` 里设 `REGION=`），日报就会显示当地的喂养资料、求助热线和急救电话，数据在 `quicklog/regions.json`（42 个地区，每条都附核实来源）。`quicklog/guide.py` 里的参考范围和育儿提示来自澳洲官方资料，页面上会注明；疫苗时间表只对澳洲显示。只给自己家用的话写在 `data/babylens/regions.local.json`（格式相同，升级不会覆盖）；想让大家都能用就改 `regions.json` 并提交，**每条保留来源链接** |
 | **界面语言** | quicklog 内置中 / 英（`quicklog/static/app.js` 的 `I18N`）；babywatch 日志、Home Assistant 实体名、Baby Buddy 备注是中文，在 `babywatch/app.py` 里改 |
 | **不用 Baby Buddy** | babywatch 写记录集中在 `babywatch/app.py` 的 `log_*` 函数，quicklog 通过 Baby Buddy REST API 读写，需要换成你的记录系统接口 |
 | **服务器不是 Mac** | 无需改动；Linux 上可以给 Frigate 配硬件解码（见 Frigate 文档） |
