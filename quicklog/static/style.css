@@ -97,6 +97,7 @@ h2 span, .k span, .label span { color: var(--muted); font-weight: 400; font-size
 .big.feed { background: #23365c; }
 .big.diaper { background: #4a3a1c; }
 .big.sleep { background: #352a5c; }
+.big.bath { background: #1c4a4a; }
 .big .badge {
   position: absolute; top: 6px; right: 8px; font-size: 11px; font-weight: 600;
   background: var(--feed); color: #fff; padding: 1px 6px; border-radius: 999px;
@@ -149,6 +150,8 @@ h2 span, .k span, .label span { color: var(--muted); font-weight: 400; font-size
 .lv-warn { box-shadow: inset 3px 0 0 var(--bad); }
 .advice a { color: var(--feed); text-decoration: none; white-space: nowrap; font-size: 13px; }
 .advice .up { box-shadow: inset 3px 0 0 var(--feed); }
+.res strong { display: block; }
+.res .tel { color: var(--feed); text-decoration: none; white-space: nowrap; }
 .chart svg { width: 100%; height: auto; display: block; }
 .chart .band { fill: var(--ok); opacity: .12; }
 .chart .grid { stroke: var(--line); stroke-width: 1; }
@@ -172,6 +175,10 @@ dialog.sheet::backdrop { background: #000a; }
 dialog.sheet .chips button { background: var(--panel2); }
 .sheet-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
 .sheet-acts button { background: none; color: var(--muted); padding: 8px 10px; }
+.sheet-acts button.primary { color: var(--feed); font-weight: 600; }
+.region-select { width: 100%; font-size: 16px; padding: 10px; border-radius: 10px; background: var(--panel2); color: var(--text); border: 0; }
+.region-row { display: flex; align-items: center; gap: 8px; margin: 0 0 10px; }
+.region-row .region-select { width: auto; flex: 1; font-size: 15px; padding: 8px; }
 
 /* Daily report: import / export */
 .data-acts { display: flex; flex-wrap: wrap; gap: 10px; }

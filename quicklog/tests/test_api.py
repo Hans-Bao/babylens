@@ -52,7 +52,8 @@ def test_page_and_empty_state(client):
     s = ok(client.get("/api/state"))
     assert s["child"]["name"]
     assert s["recent"] == [] and s["timers"] == []
-    assert s["today"] == {"feedings": 0, "wet": 0, "solid": 0, "sleep_seconds": 0, "pumps": 0, "pump_ml": 0, "cries": 0, "cry_seconds": 0}
+    assert s["today"] == {"feedings": 0, "wet": 0, "solid": 0, "sleep_seconds": 0, "pumps": 0, "pump_ml": 0, "cries": 0,
+                          "cry_seconds": 0, "baths": 0}
     assert s["next_side"] is None
 
 
@@ -273,9 +274,12 @@ def test_bottle_without_amount_then_fill(client):
     assert not r2.get("merged") and r2["id"] != r["id"]
 
 
-def test_daily_report(client):
+def test_daily_report(client, monkeypatch, tmp_path):
     """Daily report: two nappies + one sleep add up correctly; too few entries hint "may be incomplete"
     rather than raising an alarm."""
+    import app as quicklog
+    monkeypatch.setattr(quicklog, "SETTINGS_FILE", tmp_path / "settings.json")
+    monkeypatch.setenv("REGION", "AU")
     client.post("/api/diaper", json={"wet": True, "minutes_ago": 30})
     client.post("/api/diaper", json={"wet": True, "solid": True, "minutes_ago": 20})
     r = client.get("/api/report").json()
@@ -365,6 +369,7 @@ def test_export_import_roundtrip(client):
     client.post("/api/feed/bottle", json={"milk": "formula", "amount": 90, "minutes_ago": 80})
     client.post("/api/diaper", json={"wet": True, "solid": True, "color": "yellow", "minutes_ago": 70})
     client.post("/api/pump", json={"amount": 120, "minutes_ago": 60})
+    client.post("/api/bath", json={"minutes_ago": 30})
     BB.post("/api/sleep/", json={"child": child, "start": t.isoformat(), "end": (t + timedelta(minutes=50)).isoformat(),
                                  "notes": "babywatch 自动记录"}).raise_for_status()
     BB.post("/api/notes/", json={"child": child, "time": (now - timedelta(minutes=20)).isoformat(), "tags": ["哭闹"],
@@ -375,7 +380,7 @@ def test_export_import_roundtrip(client):
     bundle = r.json()
     assert bundle["format"] == "babylens.records" and bundle["version"] == 1
     types = sorted(x["type"] for x in bundle["records"])
-    assert types == ["cry", "diaper", "feed", "pump", "sleep"]
+    assert types == ["bath", "cry", "diaper", "feed", "pump", "sleep"]
     cry = next(x for x in bundle["records"] if x["type"] == "cry")
     assert cry["actual"] == "diaper" and cry["predicted"] == "hungry" and cry["clips"] == ["a", "b"] and cry["probability"] == 0.9
     sleep = next(x for x in bundle["records"] if x["type"] == "sleep")
@@ -383,14 +388,90 @@ def test_export_import_roundtrip(client):
 
     wipe()
     dry = client.post("/api/import?dry_run=true", json=bundle).json()
-    assert dry["created"] == 5 and client.get(f"/api/export?day={day}").json()["records"] == []
+    assert dry["created"] == 6 and client.get(f"/api/export?day={day}").json()["records"] == []
     res = client.post("/api/import", json=bundle).json()
-    assert res == {"dry_run": False, "created": 5, "skipped": 0, "errors": []}
+    assert res == {"dry_run": False, "created": 6, "skipped": 0, "errors": []}
     again = client.get(f"/api/export?day={day}").json()["records"]
     strip = lambda rs: sorted(({k: v for k, v in x.items() if k != "ref"} for x in rs), key=lambda x: (x["type"], x.get("start") or x.get("time")))
     assert strip(again) == strip(bundle["records"])
-    assert client.post("/api/import", json=bundle).json()["skipped"] == 5      # re-import adds no records
+    assert client.post("/api/import", json=bundle).json()["skipped"] == 6      # re-import adds no records
     bad = dict(bundle, records=[{"type": "feed", "start": "x"}])
     assert client.post("/api/import", json=bad).status_code == 422
     assert client.post("/api/import", json={**bundle, "format": "other"}).status_code == 422
 
+
+
+def test_bath_logged_listed_counted_and_deleted(client):
+    """A bath is a note tagged 洗澡: shows in recent and today, counts in the report, and can be deleted."""
+    from datetime import datetime
+    b = ok(client.post("/api/bath", json={"minutes_ago": 10}))
+    note = BB.get(f"/api/notes/{b['id']}/").json()
+    assert "quicklog 洗澡" in note["note"] and "洗澡" in note["tags"]
+    s = ok(client.get("/api/state"))
+    row = next(r for r in s["recent"] if r.get("bath"))
+    assert row["kind"] == "notes" and row["id"] == b["id"]
+    assert not any(r.get("cry") for r in s["recent"])
+    day = datetime.fromisoformat(note["time"]).astimezone().date()
+    if day == datetime.now().astimezone().date():
+        assert s["today"]["baths"] == 1 and s["last"]["bath"]["id"] == b["id"]
+    assert ok(client.get(f"/api/report?day={day.isoformat()}"))["day"]["baths"] == 1
+    ok(client.delete(f"/api/entry/notes/{b['id']}"))
+    assert not any(r.get("bath") for r in ok(client.get("/api/state"))["recent"])
+
+
+
+def test_region_setting_drives_report_resources(client, tmp_path, monkeypatch):
+    """No region yet → WHO fallback and a prompt; setting AU (kept on the server) → Australian guides, helplines
+    and vaccine dates; unknown codes are rejected; OTHER keeps the fallback."""
+    import app as quicklog
+    monkeypatch.setattr(quicklog, "SETTINGS_FILE", tmp_path / "settings.json")
+    monkeypatch.delenv("REGION", raising=False)
+    st = ok(client.get("/api/settings"))
+    assert st["region"] is None and any(r["code"] == "AU" for r in st["regions"])
+    adv = ok(client.get("/api/report"))["advice"]
+    assert adv["region"] is None and adv["upcoming"] == [] and "who.int" in adv["resources"][0]["url"]
+    assert client.post("/api/settings", json={"region": "XX"}).status_code == 400
+    assert ok(client.post("/api/settings", json={"region": "au"}))["region"] == "AU"
+    assert ok(client.get("/api/settings"))["region"] == "AU"
+    adv = ok(client.get("/api/report", headers={"X-Lang": "en"}))["advice"]
+    assert adv["region"] == "AU" and adv["tips_from_au"] is False and "1800 022 222" in adv["help"]
+    assert any(r["phone"] == "1800 686 268" for r in adv["resources"])
+    ok(client.post("/api/settings", json={"region": "OTHER"}))
+    adv = ok(client.get("/api/report"))["advice"]
+    assert adv["upcoming"] == [] and adv["tips_from_au"] is True and "who.int" in adv["resources"][0]["url"]
+
+
+def test_region_default_from_env(client, tmp_path, monkeypatch):
+    import app as quicklog
+    monkeypatch.setattr(quicklog, "SETTINGS_FILE", tmp_path / "none" / "settings.json")
+    monkeypatch.setenv("REGION", "AU")
+    assert ok(client.get("/api/settings"))["region"] == "AU"
+
+
+def test_resources_change_with_age():
+    import guide
+    young = [x["name"] for x in guide.resources("AU", 10, "en")]
+    older = [x["name"] for x in guide.resources("AU", 200, "en")]
+    assert any("Newborn feeding" in n for n in young) and not any("solids" in n for n in young)
+    assert any("Introducing solids" in n for n in older) and not any("Newborn feeding" in n for n in older)
+
+
+def test_region_names_and_local_additions(tmp_path, monkeypatch):
+    """CN/HK/TW keep their fixed names and sit together; a family's regions.local.json adds or replaces regions."""
+    import json
+    import guide
+    local = tmp_path / "regions.local.json"
+    local.write_text(json.dumps({"regions": {
+        "zz": {"name": {"en": "Zedland"}, "emergency": "123", "resources": [
+            {"kind": "health_line", "name": {"en": "Zed Health"}, "text": {"en": "Nurse line."},
+             "url": "https://example.org", "phone": "555", "ages": "all"}]},
+        "HK": {"name": {"en": "Hong Kong", "zh": "香港"}, "emergency": "999", "resources": []}}}))
+    monkeypatch.setattr(guide, "LOCAL_FILE", local)
+    names = {r["code"]: r["name"] for r in guide.region_list("en")}
+    assert names["ZZ"] == "Zedland" and names["HK"] == "Hong Kong (China)"
+    codes = [r["code"] for r in guide.region_list("zh")]
+    if "CN" in codes and "TW" in codes:
+        i = codes.index("CN")
+        assert codes[i:i + 3] == ["CN", "HK", "TW"]
+    assert "Zed Health 555" in guide.help_text("ZZ", "en") and "123" in guide.help_text("ZZ", "en")
+    assert guide.resources("ZZ", 10, "zh")[0]["name"] == "Zed Health"   # falls back to English

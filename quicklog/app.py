@@ -50,6 +50,7 @@ CRY_MARK = "babywatch 哭声"   # crying-episode notes written by babywatch (see
 CRY_LABELS = ["hungry", "burping", "belly_pain", "discomfort", "tired", "diaper", "other", "not_crying"]
 # Old notes have no reason=; infer it from babycry's Chinese title (e.g. "maybe: hungry")
 CRY_TITLE_PREFIX = {"饿了": "hungry", "胀气": "burping", "肚子": "belly_pain", "不舒服": "discomfort", "困了": "tired"}
+BATH_MARK = rec_fmt.BATH_MARK   # bath notes written by this page (see records.py)
 CRY_DATASET = Path(os.environ.get("CRY_DATASET", "/babywatch/cry_dataset"))   # parent-confirmed clips (training)
 CRY_CLIPS = Path(os.environ.get("CRY_CLIPS", "/babywatch/cry"))               # clips analysed by babywatch (kept 14d)
 
@@ -82,6 +83,11 @@ def cry_rows(notes: list[dict]) -> list[dict]:
                     "reason": reason, "actual": _field(text, "actual", r"\w+"),
                     "clips": [c for c in (_field(text, "clips") or "").split(",") if c], "context": ctx})
     return out
+
+def bath_rows(notes: list[dict]) -> list[dict]:
+    """Pick baths out of the notes: [{id, time}]."""
+    return [{"id": n["id"], "time": n["time"]} for n in notes if BATH_MARK in (n.get("note") or "")]
+
 
 STATIC = Path(__file__).parent / "static"
 log = logging.getLogger("quicklog")
@@ -184,6 +190,53 @@ def feed_sides(timer: dict) -> list[str]:
 
 # ---------------------------------------------------------------- reading state
 
+# ---------------------------------------------------------------- settings (region)
+# The family's region decides which feeding guides and helplines the report shows. It is picked once on the
+# phone page and kept on the server so every carer's phone sees the same; REGION in .env is the default.
+
+SETTINGS_FILE = Path(os.environ.get("SETTINGS_FILE", "/data/settings.json"))
+OTHER_REGION = "OTHER"   # not in regions.json: WHO guidance + "call your local emergency number"
+
+
+def _valid_region(code: str | None) -> str | None:
+    code = (code or "").strip().upper()
+    return code if code in guide.regions() or code == OTHER_REGION else None
+
+
+def current_region() -> str | None:
+    try:
+        saved = json.loads(SETTINGS_FILE.read_text()).get("region")
+    except (OSError, ValueError, AttributeError):
+        saved = None
+    return _valid_region(saved) or _valid_region(os.environ.get("REGION"))
+
+
+class Settings(BaseModel):
+    region: str
+
+
+@app.get("/api/settings")
+async def get_settings():
+    return {"region": current_region(), "regions": guide.region_list(LANG.get())}
+
+
+@app.post("/api/settings")
+async def set_settings(body: Settings):
+    region = _valid_region(body.region)
+    if not region:
+        raise HTTPException(400, tr("不认识这个地区", "Unknown region"))
+    try:
+        SETTINGS_FILE.parent.mkdir(parents=True, exist_ok=True)
+        data = {}
+        if SETTINGS_FILE.exists():
+            data = json.loads(SETTINGS_FILE.read_text() or "{}")
+        data["region"] = region
+        SETTINGS_FILE.write_text(json.dumps(data, ensure_ascii=False))
+    except (OSError, ValueError) as exc:
+        raise HTTPException(500, tr(f"保存设置失败：{exc}", f"Could not save the setting: {exc}"))
+    return {"region": region}
+
+
 @app.get("/api/config")
 async def config():
     return {"pin_required": bool(PIN)}
@@ -204,7 +257,8 @@ async def state():
     changes = await results("/api/changes/", date_min=iso(since), limit=100)
     sleeps = await results("/api/sleep/", end_min=iso(since), limit=100)
     pumps = await results("/api/pumping/", end_min=iso(since), limit=100)
-    cries = cry_rows(await results("/api/notes/", date_min=iso(since), limit=100))
+    notes = await results("/api/notes/", date_min=iso(since), limit=100)
+    cries, baths = cry_rows(notes), bath_rows(notes)
     last_feed = (await results("/api/feedings/", limit=1) or [None])[0]
     last_change = (await results("/api/changes/", limit=1) or [None])[0]
     last_sleep = (await results("/api/sleep/", limit=1) or [None])[0]
@@ -231,6 +285,7 @@ async def state():
             "amount": p["amount"], "notes": p.get("notes")} for p in pumps]
         + [{"kind": "notes", "id": c["id"], "time": c["time"], "cry": True,
             "duration": c["duration"], "reason": c["reason"], "actual": c["actual"]} for c in cries]
+        + [{"kind": "notes", "id": b["id"], "time": b["time"], "bath": True} for b in baths]
     )
     # Baby Buddy sometimes returns UTC (…Z) and sometimes local time (+11:00); sorting as strings gets it wrong,
     # so sort by the actual time
@@ -242,7 +297,8 @@ async def state():
     return {
         "now": iso(t_now),
         "child": {"name": child["first_name"], "birth_date": child["birth_date"]},
-        "last": {"feeding": last_feed, "change": last_change, "sleep": last_sleep},
+        "last": {"feeding": last_feed, "change": last_change, "sleep": last_sleep,
+                 "bath": max(baths, key=lambda b: datetime.fromisoformat(b["time"]), default=None)},
         "next_side": next_side(last_feed),
         "today": {
             "feedings": len(today(feeds, "start")),
@@ -253,6 +309,7 @@ async def state():
             "pump_ml": sum(p["amount"] or 0 for p in today(pumps, "end")),
             "cries": len(today(cries, "time")),
             "cry_seconds": sum(c["duration"] for c in today(cries, "time")),
+            "baths": len(today(baths, "time")),
         },
         "timers": [
             {"id": t["id"], "kind": "feed" if t["name"].startswith(FEED_TIMER) else "sleep",
@@ -416,6 +473,20 @@ async def pump(body: Pump):
 async def pump_amount(entry_id: int, body: PumpAmount):
     return await call("PATCH", f"/api/pumping/{entry_id}/", json={
         "amount": body.amount, "notes": "" if body.amount else "量未记录"})
+
+
+# ---------------------------------------------------------------- bath
+
+class Bath(BaseModel):
+    minutes_ago: int = Field(0, ge=0, le=7 * 24 * 60)
+
+
+@app.post("/api/bath")
+async def bath(body: Bath | None = None):
+    """Log a bath (Baby Buddy has no bath type, so it is a note tagged 洗澡). Delete with /api/entry/notes/{id}."""
+    t = at(body.minutes_ago if body else 0)
+    return await call("POST", "/api/notes/", json={
+        "child": CHILD_ID, "time": iso(t), "note": rec_fmt.bath_note_text(), "tags": [rec_fmt.BATH_TAG]})
 
 
 # ---------------------------------------------------------------- nappies
@@ -598,7 +669,7 @@ def _overlap(s: datetime, e: datetime, lo: datetime, hi: datetime) -> float:
     return max(0.0, (min(e, hi) - max(s, lo)).total_seconds())
 
 
-def _day_stats(day: date, sleeps, feeds, changes, pumps, cries=()) -> dict:
+def _day_stats(day: date, sleeps, feeds, changes, pumps, cries=(), baths=()) -> dict:
     lo = datetime.combine(day, datetime.min.time(), TZ)
     hi = lo + timedelta(days=1)
     t = lambda v: datetime.fromisoformat(v)
@@ -637,6 +708,7 @@ def _day_stats(day: date, sleeps, feeds, changes, pumps, cries=()) -> dict:
         "cry_night": sum(1 for s, _ in cr if s.hour >= 19 or s.hour < 7),
         "longest_cry_s": max((d for _, d in cr), default=0),
         "cry_unlabeled": sum(1 for x in crx if not x["actual"]),
+        "baths": sum(1 for x in baths if lo <= t(x["time"]) < hi),
     }
 
 
@@ -727,8 +799,9 @@ async def report(day: str | None = None):
     feeds = await results("/api/feedings/", start_min=iso(lo), start_max=iso(hi), **q)
     changes = await results("/api/changes/", date_min=iso(lo), date_max=iso(hi), **q)
     pumps = await results("/api/pumping/", end_min=iso(lo), end_max=iso(hi), **q)
-    cries = cry_rows(await results("/api/notes/", date_min=iso(lo), date_max=iso(hi), **q))
-    days = [_day_stats(first + timedelta(days=i), sleeps, feeds, changes, pumps, cries) for i in range(7)]
+    notes = await results("/api/notes/", date_min=iso(lo), date_max=iso(hi), **q)
+    cries, baths = cry_rows(notes), bath_rows(notes)
+    days = [_day_stats(first + timedelta(days=i), sleeps, feeds, changes, pumps, cries, baths) for i in range(7)]
     birth = date.fromisoformat(child["birth_date"])
     age = (target - birth).days
     rng = guide.ranges(age)
@@ -740,7 +813,7 @@ async def report(day: str | None = None):
         "first_data": min((x["start"] for x in sleeps), key=datetime.fromisoformat, default=None),
         "day": days[-1], "days": days, "ranges": rng,
         "assessment": _assess(days[-1], rng, complete, age),
-        "advice": guide.advice(birth, target, lang),
+        "advice": guide.advice(birth, target, lang, current_region()),
     }
 
 
@@ -799,7 +872,7 @@ async def import_records(bundle: rec_fmt.Bundle, dry_run: bool = False):
     skipped, so importing the same file twice adds nothing."""
     if not bundle.records:
         return {"dry_run": dry_run, "created": 0, "skipped": 0, "errors": []}
-    times = [r.time if r.type == "diaper" else r.start for r in bundle.records]
+    times = [r.time if r.type in ("diaper", "bath") else r.start for r in bundle.records]
     lo, hi = min(times) - timedelta(minutes=2), max(times) + timedelta(minutes=2)
     existing: set = set()
     for kind, (path, kmin, kmax) in EXPORT_KINDS.items():

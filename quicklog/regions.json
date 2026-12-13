@@ -1,0 +1,3382 @@
+{
+ "checked": "2026-12-13",
+ "regions": {
+  "AT": {
+   "name": {
+    "en": "Austria",
+    "zh": "奥地利"
+   },
+   "emergency": "144 / 112",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "1450 – Die Gesundheitsberatung",
+      "zh": "1450 电话健康咨询"
+     },
+     "text": {
+      "en": "Free nationwide nurse advice line that helps you decide whether to self-care, see a doctor or go to hospital; call 144 in emergencies.",
+      "zh": "全国免费护士咨询热线，帮助判断应自我护理、看医生还是去医院；紧急情况请拨 144。"
+     },
+     "url": "https://1450.at/",
+     "phone": "1450",
+     "hours": {
+      "en": "24 hours, every day",
+      "zh": "每天 24 小时"
+     },
+     "language": "de",
+     "ages": "all",
+     "source": "https://1450.at/"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "La Leche Liga Österreich",
+      "zh": "奥地利国际母乳会"
+     },
+     "text": {
+      "en": "Volunteer breastfeeding counsellors offering free phone counselling across Austria; find a counsellor or group on the website.",
+      "zh": "志愿哺乳顾问在奥地利全国提供免费电话咨询；可在网站查找顾问或小组。"
+     },
+     "url": "https://lalecheliga.at/stillberatung/",
+     "phone": null,
+     "hours": null,
+     "language": "de",
+     "ages": "newborn",
+     "source": "https://www.gesundheit.gv.at/leben/eltern/nach-der-geburt/baby/stillen1.html"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "VSLÖ – Verband der Still- und Laktationsberaterinnen Österreichs",
+      "zh": "奥地利哺乳与泌乳顾问协会（VSLÖ）"
+     },
+     "text": {
+      "en": "Association of IBCLC-certified lactation consultants offering group or one-to-one breastfeeding counselling.",
+      "zh": "IBCLC 认证泌乳顾问协会，提供小组或一对一哺乳咨询。"
+     },
+     "url": "https://www.stillen.at/",
+     "phone": null,
+     "hours": null,
+     "language": "de",
+     "ages": "newborn",
+     "source": "https://www.gesundheit.gv.at/leben/eltern/nach-der-geburt/baby/stillen1.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Richtig essen von Anfang an! – Ich stille",
+      "zh": "“从一开始就吃对！”——母乳喂养期"
+     },
+     "text": {
+      "en": "Joint programme of AGES, the health ministry and social insurance on breast milk and infant formula (English pages available).",
+      "zh": "由 AGES、卫生部和社保联合会共同运营，介绍母乳和婴儿配方奶（有英文页面）。"
+     },
+     "url": "https://www.richtigessenvonanfangan.at/de/bereich/ich-stille/",
+     "phone": null,
+     "hours": null,
+     "language": "de",
+     "ages": "newborn",
+     "source": "https://www.richtigessenvonanfangan.at/de/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Richtig essen von Anfang an! – Beikost",
+      "zh": "“从一开始就吃对！”——辅食期"
+     },
+     "text": {
+      "en": "Official information on introducing complementary food to your baby.",
+      "zh": "关于给宝宝添加辅食的官方信息。"
+     },
+     "url": "https://www.richtigessenvonanfangan.at/de/bereich/ich-moechte-mein-baby-richtig-ernaehren/",
+     "phone": null,
+     "hours": null,
+     "language": "de",
+     "ages": "solids",
+     "source": "https://www.richtigessenvonanfangan.at/de/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Gesundheitsportal – Stillen: gesunder Start ins Leben",
+      "zh": "奥地利公共健康门户——母乳喂养：健康的人生开端"
+     },
+     "text": {
+      "en": "Official health portal article on breastfeeding with links to where to get help.",
+      "zh": "官方健康门户关于母乳喂养的文章，并附求助渠道链接。"
+     },
+     "url": "https://www.gesundheit.gv.at/leben/eltern/nach-der-geburt/baby/stillen1.html",
+     "phone": null,
+     "hours": null,
+     "language": "de",
+     "ages": "newborn",
+     "source": "https://www.gesundheit.gv.at/leben/eltern/nach-der-geburt/baby/stillen1.html"
+    }
+   ]
+  },
+  "AU": {
+   "name": {
+    "en": "Australia",
+    "zh": "澳大利亚"
+   },
+   "emergency": "000",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "healthdirect",
+      "zh": "healthdirect（澳洲健康热线）"
+     },
+     "text": {
+      "en": "Free 24/7 health advice from registered nurses.",
+      "zh": "免费 24 小时健康咨询，注册护士接听。"
+     },
+     "url": "https://www.healthdirect.gov.au/",
+     "phone": "1800 022 222",
+     "hours": {
+      "en": "24/7",
+      "zh": "24 小时"
+     },
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.healthdirect.gov.au/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Raising Children Network · Newborn feeding",
+      "zh": "Raising Children Network · 新生儿喂养"
+     },
+     "text": {
+      "en": "Government-funded Australian parenting site: breastfeeding, bottle-feeding, preparing formula, how much to feed.",
+      "zh": "澳洲政府资助的育儿网站：母乳喂养、瓶喂、配方奶怎么冲、喂多少。"
+     },
+     "url": "https://raisingchildren.net.au/newborns/breastfeeding-bottle-feeding",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://raisingchildren.net.au/newborns/breastfeeding-bottle-feeding"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Australian Breastfeeding Association · Breastfeeding Helpline",
+      "zh": "澳洲母乳喂养协会 · 全国母乳喂养热线"
+     },
+     "text": {
+      "en": "Free helpline answered by trained volunteer counsellors; LiveChat on the website too.",
+      "zh": "免费热线，由受过培训的志愿者妈妈接听；网站上还有在线聊天。"
+     },
+     "url": "https://www.breastfeeding.asn.au/breastfeeding-helpline",
+     "phone": "1800 686 268",
+     "hours": {
+      "en": "24/7",
+      "zh": "24 小时"
+     },
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.breastfeeding.asn.au/breastfeeding-helpline"
+    },
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "Pregnancy, Birth and Baby",
+      "zh": "Pregnancy, Birth and Baby（母婴健康热线）"
+     },
+     "text": {
+      "en": "Free national helpline staffed by maternal child health nurses: feeding, sleep and development.",
+      "zh": "政府的全国免费热线，母婴健康护士接听，喂养、睡眠、发育都可以问。"
+     },
+     "url": "https://www.pregnancybirthbaby.org.au/babies/feeding-and-nutrition/feeding-your-baby-what-are-the-options",
+     "phone": "1800 882 436",
+     "hours": {
+      "en": "7am–midnight AET, every day",
+      "zh": "每天早 7 点到半夜（东部时间）"
+     },
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.pregnancybirthbaby.org.au/babies/feeding-and-nutrition/feeding-your-baby-what-are-the-options"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Raising Children Network · Introducing solids",
+      "zh": "Raising Children Network · 开始加辅食"
+     },
+     "text": {
+      "en": "Usually around 6 months and not before 4: readiness signs, how to start, a picture guide.",
+      "zh": "一般在 6 个月左右、不早于 4 个月开始：宝宝准备好的信号、怎么起步、图解。"
+     },
+     "url": "https://raisingchildren.net.au/babies/breastfeeding-bottle-feeding-solids/solids-drinks/introducing-solids",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "solids",
+     "source": "https://raisingchildren.net.au/babies/breastfeeding-bottle-feeding-solids/solids-drinks/introducing-solids"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "ASCIA · How to introduce solid foods",
+      "zh": "ASCIA · 怎样给宝宝加辅食"
+     },
+     "text": {
+      "en": "The Australasian Society of Clinical Immunology and Allergy's guide for parents, including common allergy foods.",
+      "zh": "澳洲临床免疫与过敏学会的家长指南，包括怎样引入常见的易过敏食物。"
+     },
+     "url": "https://www.allergy.org.au/patients/allergy-prevention/ascia-how-to-introduce-solid-foods-to-babies",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "solids",
+     "source": "https://www.allergy.org.au/patients/allergy-prevention/ascia-how-to-introduce-solid-foods-to-babies"
+    }
+   ]
+  },
+  "BE": {
+   "name": {
+    "en": "Belgium",
+    "zh": "比利时"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "1733 – on-call GP (médecin de garde / huisarts van wacht)",
+      "zh": "1733 值班全科医生热线"
+     },
+     "text": {
+      "en": "Call 1733 for non-urgent care that cannot wait for your GP's opening hours; call 112 if life is in danger.",
+      "zh": "无法等到家庭医生上班的非紧急问题请拨 1733；危及生命时拨 112。"
+     },
+     "url": "https://www.health.belgium.be/fr/themes/sante/aide-medicale-urgente/acteurs-laide-medicale-urgente/medecin-garde",
+     "phone": "1733",
+     "hours": {
+      "en": "Weekday evenings, weekends and public holidays · local call rate; not yet everywhere",
+      "zh": "工作日晚间、周末及公共假日 · 按本地话费计费，尚未覆盖全国"
+     },
+     "language": "fr",
+     "ages": "all",
+     "source": "https://www.health.belgium.be/fr/themes/sante/aide-medicale-urgente/acteurs-laide-medicale-urgente/medecin-garde"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Infor-Allaitement",
+      "zh": "Infor-Allaitement 母乳喂养信息中心"
+     },
+     "text": {
+      "en": "French-speaking breastfeeding information centre, linked from ONE, with advice and a directory of lactation professionals.",
+      "zh": "法语区母乳喂养信息机构（ONE 官网推荐），提供资讯和哺乳专业人员名录。"
+     },
+     "url": "https://www.infor-allaitement.be/",
+     "phone": null,
+     "hours": null,
+     "language": "fr",
+     "ages": "newborn",
+     "source": "https://www.one.be/familles/alimentation/allaitement-maternel"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Borstvoeding vzw",
+      "zh": "Borstvoeding vzw 弗拉芒母乳喂养协会"
+     },
+     "text": {
+      "en": "Flemish volunteer organisation whose breastfeeding counsellors give free help by phone or email; linked from Kind en Gezin.",
+      "zh": "弗拉芒志愿组织，哺乳顾问通过电话或邮件免费提供帮助；Kind en Gezin 官网推荐。"
+     },
+     "url": "https://www.borstvoedingvzw.be/",
+     "phone": null,
+     "hours": null,
+     "language": "nl",
+     "ages": "newborn",
+     "source": "https://www.kindengezin.be/nl/thema/voeding/borstvoeding"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "ONE – Alimentation",
+      "zh": "ONE（比利时法语区出生与儿童署）——婴儿喂养"
+     },
+     "text": {
+      "en": "Official French-speaking agency pages on breastfeeding, bottle feeding and starting solids.",
+      "zh": "比利时法语区官方机构关于母乳、奶瓶喂养和添加辅食的页面。"
+     },
+     "url": "https://www.one.be/familles/alimentation",
+     "phone": null,
+     "hours": null,
+     "language": "fr",
+     "ages": "all",
+     "source": "https://www.one.be/familles/alimentation"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Kind en Gezin – Voeding",
+      "zh": "Kind en Gezin（弗拉芒儿童与家庭署）——喂养"
+     },
+     "text": {
+      "en": "Official Flemish agency guidance on breastfeeding, formula and solid food.",
+      "zh": "弗拉芒官方机构关于母乳、配方奶和辅食的指导。"
+     },
+     "url": "https://www.kindengezin.be/nl/thema/voeding",
+     "phone": null,
+     "hours": null,
+     "language": "nl",
+     "ages": "all",
+     "source": "https://www.kindengezin.be/nl/thema/voeding"
+    }
+   ]
+  },
+  "BG": {
+   "name": {
+    "en": "Bulgaria",
+    "zh": "保加利亚"
+   },
+   "emergency": "112 / 150",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Ла Лече Лига България",
+      "zh": "国际母乳会保加利亚分会"
+     },
+     "text": {
+      "en": "La Leche League Bulgaria national breastfeeding information and support phone line, answered by volunteer leader-consultants and breastfeeding helpers.",
+      "zh": "国际母乳会保加利亚分会的全国母乳喂养咨询与支持电话，由志愿领导顾问和哺乳助手接听。"
+     },
+     "url": "https://lllbg.org/kontakti/",
+     "phone": "0888 555 385",
+     "hours": {
+      "en": "No fixed hours; volunteer-run, also answered evenings and weekends",
+      "zh": "无固定时间；志愿者运营，晚间和周末也可接听"
+     },
+     "language": "bg",
+     "ages": "newborn",
+     "source": "https://lllbg.org/kontakti/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Кратък пътеводител в кърменето – НЦОЗА",
+      "zh": "母乳喂养简明指南 – 国家公共卫生与分析中心"
+     },
+     "text": {
+      "en": "2024 brochure for new parents from the National Centre of Public Health and Analyses (Ministry of Health programme) answering key questions about breastfeeding.",
+      "zh": "国家公共卫生与分析中心（卫生部项目）2024年为新手父母编写的手册，解答母乳喂养的关键问题。"
+     },
+     "url": "https://ncpha.government.bg/uploads/pages/3001/%D0%91%D1%80%D0%BE%D1%88%D1%83%D1%80%D0%B0%20%D0%9A%D1%8A%D1%80%D0%BC%D0%B5%D0%BD%D0%B5.pdf",
+     "phone": null,
+     "hours": null,
+     "language": "bg",
+     "ages": "newborn",
+     "source": "https://ncpha.government.bg/uploads/pages/3001/%D0%91%D1%80%D0%BE%D1%88%D1%83%D1%80%D0%B0%20%D0%9A%D1%8A%D1%80%D0%BC%D0%B5%D0%BD%D0%B5.pdf"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Основи на здравословното хранене на деца до 3-годишна възраст – НЦОЗА",
+      "zh": "3岁以下儿童健康饮食基础 – 国家公共卫生与分析中心"
+     },
+     "text": {
+      "en": "National Centre of Public Health and Analyses guide to feeding children under 3, covering the first 6 months, 6–12 months and toddlers (written mainly for health professionals).",
+      "zh": "国家公共卫生与分析中心的3岁以下儿童喂养指南，涵盖前6个月、6–12个月及幼儿期（主要面向医护人员）。"
+     },
+     "url": "https://ncpha.government.bg/uploads/pages/125/Rakovodstvo_hranene_deca_0-3_godini.pdf",
+     "phone": null,
+     "hours": null,
+     "language": "bg",
+     "ages": "all",
+     "source": "https://ncpha.government.bg/uploads/pages/125/Rakovodstvo_hranene_deca_0-3_godini.pdf"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Кърменето – УНИЦЕФ България",
+      "zh": "母乳喂养 – 联合国儿童基金会保加利亚"
+     },
+     "text": {
+      "en": "UNICEF Bulgaria breastfeeding brochure: breast milk only for the first 6 months, then age-appropriate foods and water, with breastfeeding continued into the second year.",
+      "zh": "联合国儿童基金会保加利亚母乳喂养手册：前6个月仅喂母乳，之后添加适龄食物和水，并继续母乳喂养至第二年。"
+     },
+     "url": "https://www.unicef.org/bulgaria/sites/unicef.org.bulgaria/files/2019-07/UNICEF_e_Brochure_Breastfeeding_2017_A4.pdf",
+     "phone": null,
+     "hours": null,
+     "language": "bg",
+     "ages": "newborn",
+     "source": "https://www.unicef.org/bulgaria/sites/unicef.org.bulgaria/files/2019-07/UNICEF_e_Brochure_Breastfeeding_2017_A4.pdf"
+    }
+   ]
+  },
+  "CA": {
+   "name": {
+    "en": "Canada",
+    "zh": "加拿大"
+   },
+   "emergency": "911",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "La Leche League Canada – Ask a Leader",
+      "zh": "La Leche League Canada（加拿大国际母乳会）– 咨询志愿领导者"
+     },
+     "text": {
+      "en": "National breastfeeding support organisation; submit a question online and an accredited volunteer Leader replies within a few days.",
+      "zh": "全国性母乳喂养支持组织；在线提交问题，认证志愿领导者会在几天内回复。"
+     },
+     "url": "https://www.lllc.ca/node/57",
+     "phone": null,
+     "hours": {
+      "en": "Online form; expect a reply in at least 48 hours",
+      "zh": "在线表单；回复通常需至少48小时"
+     },
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.lllc.ca/node/57"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Health Canada – Infant nutrition",
+      "zh": "Health Canada（加拿大卫生部）– 婴儿营养"
+     },
+     "text": {
+      "en": "Official guidance on breastfeeding, vitamin D, starting iron-rich solids around 6 months and safe feeding.",
+      "zh": "官方指导：母乳喂养、维生素D补充、约6个月起添加富铁辅食及安全喂养。"
+     },
+     "url": "https://www.canada.ca/en/health-canada/services/infant-care/infant-nutrition.html",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.canada.ca/en/health-canada/services/infant-care/infant-nutrition.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Santé Canada – Nutrition des nourrissons",
+      "zh": "Santé Canada（加拿大卫生部）– 婴儿营养（法语版）"
+     },
+     "text": {
+      "en": "French-language version of Health Canada's infant nutrition guidance.",
+      "zh": "加拿大卫生部婴儿营养指导的法语版本。"
+     },
+     "url": "https://www.canada.ca/fr/sante-canada/services/soins-nourrissons/nutrition-nourrissons.html",
+     "phone": null,
+     "hours": null,
+     "language": "fr",
+     "ages": "all",
+     "source": "https://www.canada.ca/fr/sante-canada/services/soins-nourrissons/nutrition-nourrissons.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Public Health Agency of Canada – Breastfeeding your baby",
+      "zh": "Public Health Agency of Canada（加拿大公共卫生署）– 母乳喂养您的宝宝"
+     },
+     "text": {
+      "en": "Federal page on breastfeeding benefits, vitamin D, where to get help, and alcohol, smoking or medication while breastfeeding.",
+      "zh": "联邦政府页面，介绍母乳喂养益处、维生素D、求助途径以及哺乳期饮酒、吸烟和用药。"
+     },
+     "url": "https://www.canada.ca/en/public-health/services/child-infant-health/breastfeeding-infant-nutrition.html",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://www.canada.ca/en/public-health/services/child-infant-health/breastfeeding-infant-nutrition.html"
+    }
+   ]
+  },
+  "CH": {
+   "name": {
+    "en": "Switzerland",
+    "zh": "瑞士"
+   },
+   "emergency": "144",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Stillförderung Schweiz",
+      "zh": "Stillförderung Schweiz（瑞士母乳喂养促进基金会）"
+     },
+     "text": {
+      "en": "National competence centre for breastfeeding, partly publicly funded under a federal mandate, with parent information and a directory of lactation consultants and other specialists.",
+      "zh": "瑞士全国母乳喂养专业中心，受联邦委托并获部分公共资金支持，提供家长信息及哺乳顾问等专业人员名录。"
+     },
+     "url": "https://www.stillfoerderung.ch/",
+     "phone": null,
+     "hours": null,
+     "language": "de",
+     "ages": "newborn",
+     "source": "https://www.stillfoerderung.ch/logicio/pmws/stillen__partner_finanzierung__de.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Ernährung von Säuglingen und Kleinkindern – BLV",
+      "zh": "Ernährung von Säuglingen und Kleinkindern – BLV（瑞士联邦食品安全与兽医局婴幼儿营养指南·德语）"
+     },
+     "text": {
+      "en": "Federal Food Safety and Veterinary Office guidance on breast milk, formula, complementary food and the move to family meals.",
+      "zh": "瑞士联邦食品安全与兽医局关于母乳、配方奶、辅食及过渡到家庭餐的官方指南。"
+     },
+     "url": "https://www.blv.admin.ch/de/ernaehrung-saeuglinge-und-kleinkinder",
+     "phone": null,
+     "hours": null,
+     "language": "de",
+     "ages": "all",
+     "source": "https://www.blv.admin.ch/de/ernaehrung-saeuglinge-und-kleinkinder"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Alimentation des nourrissons et des enfants en bas âge – OSAV",
+      "zh": "Alimentation des nourrissons et des enfants en bas âge – OSAV（瑞士联邦婴幼儿营养指南·法语）"
+     },
+     "text": {
+      "en": "French version of the federal guidance on feeding infants and young children.",
+      "zh": "瑞士联邦婴幼儿喂养指南的法语版本。"
+     },
+     "url": "https://www.blv.admin.ch/fr/alimentation-nourrissons-et-enfants-en-bas-age",
+     "phone": null,
+     "hours": null,
+     "language": "fr",
+     "ages": "all",
+     "source": "https://www.blv.admin.ch/fr/alimentation-nourrissons-et-enfants-en-bas-age"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Informationen für Eltern – Stillförderung Schweiz",
+      "zh": "Informationen für Eltern – Stillförderung Schweiz（瑞士母乳喂养促进基金会家长信息）"
+     },
+     "text": {
+      "en": "Parent information on breastfeeding, storing breast milk and finding breastfeeding specialists.",
+      "zh": "面向家长的母乳喂养、母乳储存及寻找哺乳专业人员的信息。"
+     },
+     "url": "https://www.stillfoerderung.ch/logicio/pmws/stillen__info__de.html",
+     "phone": null,
+     "hours": null,
+     "language": "de",
+     "ages": "newborn",
+     "source": "https://www.stillfoerderung.ch/logicio/pmws/stillen__info__de.html"
+    }
+   ]
+  },
+  "CN": {
+   "name": {
+    "en": "Mainland China",
+    "zh": "中国大陆"
+   },
+   "emergency": "120",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "12320 Health Hotline",
+      "zh": "12320 卫生健康热线"
+     },
+     "text": {
+      "en": "Government public-health line for health information and advice questions.",
+      "zh": "政府设立的公共卫生公益热线，可咨询健康防病知识和卫生政策。"
+     },
+     "url": "https://www.panjin.gov.cn/html/2010/2020-11-30/content-88750.html",
+     "phone": "12320",
+     "hours": null,
+     "language": "zh-Hans",
+     "ages": "all",
+     "source": "https://www.panjin.gov.cn/html/2010/2020-11-30/content-88750.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "NHC Core Health Education Messages on Infant and Young Child Feeding",
+      "zh": "婴幼儿喂养健康教育核心信息（国家卫生健康委）"
+     },
+     "text": {
+      "en": "National Health Commission's ten key messages on breastfeeding, complementary foods and growth checks.",
+      "zh": "国家卫健委关于母乳喂养、辅食添加和生长监测的十条核心信息。"
+     },
+     "url": "https://www.gov.cn/zhengce/zhengceku/2020-08/01/content_5531915.htm",
+     "phone": null,
+     "hours": null,
+     "language": "zh-Hans",
+     "ages": "all",
+     "source": "https://www.gov.cn/zhengce/zhengceku/2020-08/01/content_5531915.htm"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Chinese Nutrition Society: Chinese Infant and Young Child Feeding Guidelines (2022)",
+      "zh": "中国营养学会《中国婴幼儿喂养指南（2022）》"
+     },
+     "text": {
+      "en": "National guidelines for breastfeeding 0–6 months and feeding 7–24 months.",
+      "zh": "0~6月龄母乳喂养和7~24月龄婴幼儿喂养的国家指南。"
+     },
+     "url": "http://dg.cnsoc.org/article/04/gc5cUak3RhSGheqSaRljnA.html",
+     "phone": null,
+     "hours": null,
+     "language": "zh-Hans",
+     "ages": "all",
+     "source": "http://dg.cnsoc.org/article/04/Qokq-WkDRZW3nhyFH0qF5A.html"
+    }
+   ]
+  },
+  "CY": {
+   "name": {
+    "en": "Cyprus",
+    "zh": "塞浦路斯"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Cyprus National Breastfeeding Committee (Ministry of Health)",
+      "zh": "Εθνική Επιτροπή Μητρικού Θηλασμού Κύπρου（塞浦路斯卫生部国家母乳喂养委员会）"
+     },
+     "text": {
+      "en": "Ministry of Health committee page with free breastfeeding leaflets for parents in Greek, English, Arabic and Russian.",
+      "zh": "塞浦路斯卫生部国家母乳喂养委员会页面，提供希腊语、英语、阿拉伯语和俄语的免费家长母乳喂养资料。"
+     },
+     "url": "https://www.gov.cy/moh/ethniki-epitropi-mitrikoy-thilasmoy-kyproy/",
+     "phone": null,
+     "hours": null,
+     "language": "el",
+     "ages": "newborn",
+     "source": "https://www.gov.cy/moh/ethniki-epitropi-mitrikoy-thilasmoy-kyproy/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Breastfeeding: off to the Best Start for Your Baby",
+      "zh": "Breastfeeding: off to the Best Start for Your Baby（母乳喂养：给宝宝最好的开始·英文手册）"
+     },
+     "text": {
+      "en": "English leaflet from the Cyprus Ministry of Health on how breastfeeding works and how to get started.",
+      "zh": "塞浦路斯卫生部的英文手册，介绍母乳喂养原理及如何开始。"
+     },
+     "url": "https://www.gov.cy/media/sites/24/2024/08/CYPRUS-NATIONAL-BF-COMMITTEE_Breast-Feeding-off-to-the-Best-Start-for-you-Baby.pdf",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://www.gov.cy/moh/ethniki-epitropi-mitrikoy-thilasmoy-kyproy/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Μητρικός Θηλασμός: Το καλύτερο ξεκίνημα για το βρέφος σας",
+      "zh": "Μητρικός Θηλασμός: Το καλύτερο ξεκίνημα για το βρέφος σας（母乳喂养：给宝宝最好的开始·希腊语手册）"
+     },
+     "text": {
+      "en": "Greek-language edition of the Ministry of Health breastfeeding booklet for parents.",
+      "zh": "卫生部家长母乳喂养手册的希腊语版本。"
+     },
+     "url": "https://www.gov.cy/media/sites/24/2024/08/%CE%95%CE%98%CE%9D%CE%99%CE%9A%CE%97-%CE%95%CE%A0%CE%99%CE%A4%CE%A1%CE%9F%CE%A0%CE%97-%CE%9C%CE%97%CE%A4%CE%A1%CE%99%CE%9A%CE%9F%CE%A5-%CE%98%CE%97%CE%9B%CE%91%CE%A3%CE%9C%CE%9F%CE%A5_%CE%92%CE%99%CE%92%CE%9B%CE%99%CE%91%CE%A1%CE%91%CE%9A%CE%99_%CE%9C%CE%98-%CE%A4o-%CE%BA%CE%B1%CE%BB%CF%8D%CF%84%CE%B5%CF%81%CE%BF-%CE%BE%CE%B5%CE%BA%CE%AF%CE%BD%CE%B7%CE%BC%CE%B1-%CE%B3%CE%B9%CE%B1-%CF%84%CE%BF-%CE%B2%CF%81%CE%AD%CF%86%CE%BF%CF%82-%CF%83%CE%B1%CF%82.pdf",
+     "phone": null,
+     "hours": null,
+     "language": "el",
+     "ages": "newborn",
+     "source": "https://www.gov.cy/moh/ethniki-epitropi-mitrikoy-thilasmoy-kyproy/"
+    }
+   ]
+  },
+  "CZ": {
+   "name": {
+    "en": "Czechia",
+    "zh": "捷克"
+   },
+   "emergency": "112 / 155",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Národní linka kojení (Laktační liga)",
+      "zh": "全国母乳喂养热线（捷克哺乳联盟）"
+     },
+     "text": {
+      "en": "National breastfeeding helpline run by Laktační liga, the Czech breastfeeding association based at Thomayer University Hospital (FTN) in Prague; the website also has an online Q&A service and a list of lactation consultants.",
+      "zh": "由设在布拉格托马耶尔大学医院（FTN）的捷克哺乳联盟运营的全国母乳喂养热线，网站还提供在线问答和哺乳顾问名单。"
+     },
+     "url": "https://www.kojeni.cz/podpora/narodni-linka-kojeni/",
+     "phone": "261 082 424",
+     "hours": {
+      "en": "Weekdays 08:00–13:00",
+      "zh": "工作日 08:00–13:00"
+     },
+     "language": "cs",
+     "ages": "newborn",
+     "source": "https://www.kojeni.cz/kontakty/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Kojení – Národní zdravotnický informační portál (NZIP)",
+      "zh": "母乳喂养 – 国家健康信息门户"
+     },
+     "text": {
+      "en": "Ministry of Health national health portal section on breastfeeding: how long to breastfeed, benefits, and diet and lifestyle for breastfeeding mothers.",
+      "zh": "卫生部国家健康信息门户的母乳喂养专栏：介绍母乳喂养时长、益处以及哺乳期母亲的饮食与生活方式。"
+     },
+     "url": "https://www.nzip.cz/kategorie/129-kojeni",
+     "phone": null,
+     "hours": null,
+     "language": "cs",
+     "ages": "newborn",
+     "source": "https://www.nzip.cz/kategorie/129-kojeni"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Doporučení k zavádění komplementární výživy (příkrmu) u kojenců – Ministerstvo zdravotnictví",
+      "zh": "婴儿辅食添加建议 – 捷克卫生部"
+     },
+     "text": {
+      "en": "Ministry of Health recommendation on starting solids for breastfed and formula-fed babies: not before 17 weeks and no later than 26 weeks, with gluten introduced by the end of month 7.",
+      "zh": "卫生部关于母乳和配方奶喂养婴儿添加辅食的建议：不早于第17周、不晚于第26周开始，并在满7个月前引入含麸质食物。"
+     },
+     "url": "https://mzd.gov.cz/doporuceni-k-zavadeni-komplementarni-vyzivy-prikrmuu-kojencu/",
+     "phone": null,
+     "hours": null,
+     "language": "cs",
+     "ages": "solids",
+     "source": "https://mzd.gov.cz/doporuceni-k-zavadeni-komplementarni-vyzivy-prikrmuu-kojencu/"
+    }
+   ]
+  },
+  "DE": {
+   "name": {
+    "en": "Germany",
+    "zh": "德国"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "116117 – Patientenservice (ärztlicher Bereitschaftsdienst)",
+      "zh": "116117 患者服务（非紧急值班医生）"
+     },
+     "text": {
+      "en": "Free out-of-hours medical on-call service for illnesses that cannot wait for the next practice day; call 112 for life-threatening emergencies.",
+      "zh": "免费的非工作时间值班医生服务，用于等不到诊所开门的病情；危及生命请拨 112。"
+     },
+     "url": "https://www.116117.de/",
+     "phone": "116117",
+     "hours": {
+      "en": "24 hours, 7 days a week",
+      "zh": "全天 24 小时，每周 7 天"
+     },
+     "language": "de",
+     "ages": "all",
+     "source": "https://www.116117.de/de/index.php"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Arbeitsgemeinschaft Freier Stillgruppen (AFS) – Stillhotline",
+      "zh": "德国自由哺乳小组联合会（AFS）哺乳热线"
+     },
+     "text": {
+      "en": "Breastfeeding hotline for questions and problems, listed by the federal network Gesund ins Leben.",
+      "zh": "解答母乳喂养疑问和问题的热线，由联邦“健康人生起点”网络推荐。"
+     },
+     "url": "https://www.afs-stillen.de/",
+     "phone": "0228 92 95 9999",
+     "hours": {
+      "en": "24/7 (local rate; mobile max €0.42/min)",
+      "zh": "全天候（本地话费；手机最高 0.42 欧元/分钟）"
+     },
+     "language": "de",
+     "ages": "newborn",
+     "source": "https://www.gesund-ins-leben.de/fuer-fachkreise/gesund-leben-in-der-stillzeit/beratungsangebote-fuer-eltern/"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "La Leche Liga Deutschland e.V.",
+      "zh": "德国国际母乳会"
+     },
+     "text": {
+      "en": "Volunteer breastfeeding counsellors you can find by location or contact by email form.",
+      "zh": "可按地区查找志愿哺乳顾问，或通过邮件表单联系。"
+     },
+     "url": "https://www.lalecheliga.de/stillberatung/",
+     "phone": null,
+     "hours": null,
+     "language": "de",
+     "ages": "newborn",
+     "source": "https://www.gesund-ins-leben.de/fuer-fachkreise/gesund-leben-in-der-stillzeit/beratungsangebote-fuer-eltern/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Netzwerk Gesund ins Leben – Das 1. Lebensjahr",
+      "zh": "“健康人生起点”网络——宝宝第一年"
+     },
+     "text": {
+      "en": "Federal network (BLE) advice for families on breastfeeding, preparing bottles and starting complementary food.",
+      "zh": "联邦网络（BLE）面向家庭的母乳喂养、冲调奶瓶和添加辅食建议。"
+     },
+     "url": "https://www.gesund-ins-leben.de/fuer-familien/das-1-lebensjahr/",
+     "phone": null,
+     "hours": null,
+     "language": "de",
+     "ages": "all",
+     "source": "https://www.gesund-ins-leben.de/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "kindergesundheit-info.de – Ernährung im 1. Lebensjahr",
+      "zh": "kindergesundheit-info.de——一岁内营养"
+     },
+     "text": {
+      "en": "Federal Institute for Public Health (BIÖG) site on feeding babies in the first year, including breastfeeding.",
+      "zh": "联邦公共卫生研究所（BIÖG）关于一岁内婴儿喂养（含母乳喂养）的网站。"
+     },
+     "url": "https://www.kindergesundheit-info.de/themen/ernaehrung/0-12-monate/",
+     "phone": null,
+     "hours": null,
+     "language": "de",
+     "ages": "all",
+     "source": "https://www.kindergesundheit-info.de/themen/ernaehrung/"
+    }
+   ]
+  },
+  "DK": {
+   "name": {
+    "en": "Denmark",
+    "zh": "丹麦"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Ammenet.dk",
+      "zh": "丹麦母乳网（志愿组织）"
+     },
+     "text": {
+      "en": "Volunteer-run non-profit with a breastfeeding wiki, FAQ and Facebook support groups, plus links to certified lactation consultants.",
+      "zh": "志愿者运营的非营利组织，提供母乳喂养百科、常见问题与Facebook互助群，并链接认证哺乳顾问。"
+     },
+     "url": "https://ammenet.dk/find-hjaelp/",
+     "phone": null,
+     "hours": null,
+     "language": "da",
+     "ages": "newborn",
+     "source": "https://ammenet.dk/find-hjaelp/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "sundhed.dk – Amning",
+      "zh": "sundhed.dk：母乳喂养"
+     },
+     "text": {
+      "en": "Article in the public health portal's patient handbook on preparing for and getting started with breastfeeding.",
+      "zh": "丹麦公共卫生门户患者手册中关于准备和开始母乳喂养的文章。"
+     },
+     "url": "https://www.sundhed.dk/borger/patienthaandbogen/boern/om-boern/det-nyfoedte-barn/amning/",
+     "phone": null,
+     "hours": null,
+     "language": "da",
+     "ages": "newborn",
+     "source": "https://www.sundhed.dk/borger/patienthaandbogen/boern/om-boern/det-nyfoedte-barn/amning/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Sundhedsstyrelsen – Sunde børn (0–2 år)",
+      "zh": "丹麦卫生局《健康儿童》(0–2岁)"
+     },
+     "text": {
+      "en": "The Danish Health Authority's handbook for parents of 0–2-year-olds, covering breastfeeding, food, sleep and care.",
+      "zh": "丹麦卫生局面向0–2岁儿童家长的手册，涵盖母乳、饮食、睡眠与护理。"
+     },
+     "url": "https://www.sst.dk/da/udgivelser/2021/Sunde-boern-til-foraeldre-med-boern-i-alderen-0-2-aar",
+     "phone": null,
+     "hours": null,
+     "language": "da",
+     "ages": "all",
+     "source": "https://www.sst.dk/da/udgivelser/2021/Sunde-boern-til-foraeldre-med-boern-i-alderen-0-2-aar"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Sundhedsstyrelsen – Mad til små: fra mælk til familiens mad",
+      "zh": "丹麦卫生局《小宝宝的饮食：从奶到家庭餐》"
+     },
+     "text": {
+      "en": "Official guide on moving from milk to solid food and family meals.",
+      "zh": "官方指南：从奶类过渡到辅食和家庭饮食。"
+     },
+     "url": "https://www.sst.dk/udgivelser/2020/mad-til-smaa-fra-maelk-til-familiens-mad",
+     "phone": null,
+     "hours": null,
+     "language": "da",
+     "ages": "solids",
+     "source": "https://www.sst.dk/udgivelser/2020/mad-til-smaa-fra-maelk-til-familiens-mad"
+    }
+   ]
+  },
+  "EE": {
+   "name": {
+    "en": "Estonia",
+    "zh": "爱沙尼亚"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "Perearsti nõuandeliin 1220",
+      "zh": "爱沙尼亚家庭医生咨询热线 1220"
+     },
+     "text": {
+      "en": "Experienced health workers advise round the clock whether a problem needs urgent care or can be treated at home.",
+      "zh": "经验丰富的医护人员全天候判断问题是否需要紧急就医或可居家处理。"
+     },
+     "url": "https://www.terviseportaal.ee/arstiabi/tervisemure",
+     "phone": "1220",
+     "hours": {
+      "en": "24/7 in Estonian and Russian; English 09:00–17:00 daily; standard operator rate (from abroad +372 634 6630)",
+      "zh": "爱沙尼亚语和俄语全天候；英语每日09:00–17:00；按运营商标准资费（境外拨+372 634 6630）"
+     },
+     "language": "et",
+     "ages": "all",
+     "source": "https://www.terviseportaal.ee/arstiabi/tervisemure"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Toitumine imikueas (toitumine.ee)",
+      "zh": "婴儿期营养（爱沙尼亚国家健康发展研究所）"
+     },
+     "text": {
+      "en": "National Institute for Health Development guidance on infant nutrition, from breast milk to solids.",
+      "zh": "爱沙尼亚国家健康发展研究所关于婴儿营养的指南，从母乳到辅食。"
+     },
+     "url": "https://toitumine.ee/toitumine-erinevates-eluetappides/imikud",
+     "phone": null,
+     "hours": null,
+     "language": "et",
+     "ages": "all",
+     "source": "https://toitumine.ee/toitumine-erinevates-eluetappides/imikud"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Rinnapiimaga toitmine (toitumine.ee)",
+      "zh": "母乳喂养（toitumine.ee）"
+     },
+     "text": {
+      "en": "Official information on breastfeeding based on the Nordic nutrition recommendations.",
+      "zh": "依据北欧营养建议的官方母乳喂养信息。"
+     },
+     "url": "https://toitumine.ee/toitumine-erinevates-eluetappides/imikud/rinnapiimaga-toitmine",
+     "phone": null,
+     "hours": null,
+     "language": "et",
+     "ages": "newborn",
+     "source": "https://toitumine.ee/toitumine-erinevates-eluetappides/imikud/rinnapiimaga-toitmine"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Tahke lisatoit (toitumine.ee)",
+      "zh": "固体辅食（toitumine.ee）"
+     },
+     "text": {
+      "en": "Guidance on introducing solid complementary food from around six months.",
+      "zh": "约6个月起添加固体辅食的指南。"
+     },
+     "url": "https://toitumine.ee/toitumine-erinevates-eluetappides/imikud/piimasegu-ja-lisatoit/tahke-lisatoit",
+     "phone": null,
+     "hours": null,
+     "language": "et",
+     "ages": "solids",
+     "source": "https://toitumine.ee/toitumine-erinevates-eluetappides/imikud/piimasegu-ja-lisatoit/tahke-lisatoit"
+    }
+   ]
+  },
+  "ES": {
+   "name": {
+    "en": "Spain",
+    "zh": "西班牙"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "FEDALMA – Federación Española de Asociaciones pro Lactancia Materna",
+      "zh": "FEDALMA（西班牙母乳喂养支持协会联合会）"
+     },
+     "text": {
+      "en": "National federation of breastfeeding support associations with a finder for local mother-to-mother support groups in every region.",
+      "zh": "全国性母乳喂养支持协会联合会，可按自治区查找本地母乳互助小组。"
+     },
+     "url": "https://fedalma.org/recursos-servicios/red-apoyo-lactancia/",
+     "phone": null,
+     "hours": null,
+     "language": "es",
+     "ages": "newborn",
+     "source": "https://fedalma.org/recursos-servicios/red-apoyo-lactancia/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Guía para las madres que amamantan, sus parejas y familiares (Ministerio de Sanidad)",
+      "zh": "哺乳母亲及其伴侣和家人指南（西班牙卫生部）"
+     },
+     "text": {
+      "en": "Ministry of Health guide for families on starting and maintaining breastfeeding, based on the national clinical practice guideline.",
+      "zh": "西班牙卫生部面向家庭的指南，基于国家临床实践指南，讲解如何开始并坚持母乳喂养。"
+     },
+     "url": "https://www.sanidad.gob.es/organizacion/sns/planCalidadSNS/madresAmamantan.htm",
+     "phone": null,
+     "hours": null,
+     "language": "es",
+     "ages": "newborn",
+     "source": "https://www.sanidad.gob.es/organizacion/sns/planCalidadSNS/madresAmamantan.htm"
+    }
+   ]
+  },
+  "FI": {
+   "name": {
+    "en": "Finland",
+    "zh": "芬兰"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "Päivystysapu 116117",
+      "zh": "芬兰急诊咨询热线 116117"
+     },
+     "text": {
+      "en": "Free 24/7 advice line run by the wellbeing services counties for sudden health problems, before going to an emergency clinic.",
+      "zh": "由各福利服务区运营的免费全天候咨询热线，在前往急诊前就突发健康问题提供建议。"
+     },
+     "url": "https://www.116117.fi/",
+     "phone": "116117",
+     "hours": {
+      "en": "24/7; free (not available in Åland)",
+      "zh": "全天候，免费（奥兰群岛不适用）"
+     },
+     "language": "fi",
+     "ages": "all",
+     "source": "https://www.116117.fi/"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Imetyksen tuki ry",
+      "zh": "芬兰母乳喂养支持协会"
+     },
+     "text": {
+      "en": "Trained volunteer parents give free, confidential breastfeeding peer support online, via app, live chat and local groups.",
+      "zh": "经培训的志愿家长通过网络、应用、在线聊天和本地小组免费保密地提供母乳喂养同伴支持。"
+     },
+     "url": "https://imetys.fi/apua-imetykseen/",
+     "phone": null,
+     "hours": null,
+     "language": "fi",
+     "ages": "newborn",
+     "source": "https://imetys.fi/apua-imetykseen/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Ruokavirasto – Imeväisikäiset ja lapset",
+      "zh": "芬兰食品局：婴儿与儿童饮食"
+     },
+     "text": {
+      "en": "Finnish Food Authority guidance: exclusive breastfeeding to 4–6 months, then gradual solids, based on national family food recommendations.",
+      "zh": "芬兰食品局指南：纯母乳喂养至4–6个月，随后逐步添加辅食，依据国家家庭饮食建议。"
+     },
+     "url": "https://www.ruokavirasto.fi/elintarvikkeet/terveytta-edistava-ruokavalio/ravitsemus--ja-ruokasuositukset/imevaisikaiset-ja-lapset/",
+     "phone": null,
+     "hours": null,
+     "language": "fi",
+     "ages": "all",
+     "source": "https://www.ruokavirasto.fi/elintarvikkeet/terveytta-edistava-ruokavalio/ravitsemus--ja-ruokasuositukset/imevaisikaiset-ja-lapset/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Finnish Food Authority – Babies and children under school age",
+      "zh": "芬兰食品局：婴幼儿饮食（英文）"
+     },
+     "text": {
+      "en": "English version of the official infant and child nutrition recommendations.",
+      "zh": "官方婴幼儿营养建议的英文版。"
+     },
+     "url": "https://www.ruokavirasto.fi/en/foodstuffs/healthy-diet/nutrition-and-food-recommendations/babies-and-children-under-school-age/",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.ruokavirasto.fi/en/foodstuffs/healthy-diet/nutrition-and-food-recommendations/babies-and-children-under-school-age/"
+    }
+   ]
+  },
+  "FR": {
+   "name": {
+    "en": "France",
+    "zh": "法国"
+   },
+   "emergency": "15 / 112",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "116 117 – on-call GP (permanence des soins)",
+      "zh": "116 117 值班全科医生热线"
+     },
+     "text": {
+      "en": "Free number to reach an on-call GP when your doctor's office is closed; for life-threatening emergencies call 15.",
+      "zh": "诊所关门时可拨打的免费值班全科医生号码；危及生命的紧急情况请拨 15。"
+     },
+     "url": "https://www.sante.fr/permanence-des-soins-comment-acceder-aux-soins-en-dehors-des-horaires-classiques",
+     "phone": "116 117",
+     "hours": {
+      "en": "Evenings after 8 pm, weekends from Saturday noon, and public holidays · not yet in every region; otherwise call 15",
+      "zh": "每晚 20 点后、周六中午起的周末及法定节假日 · 并非所有大区都已开通，未开通的地方请打 15"
+     },
+     "language": "fr",
+     "ages": "all",
+     "source": "https://www.sante.fr/permanence-des-soins-comment-acceder-aux-soins-en-dehors-des-horaires-classiques"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "La Leche League France",
+      "zh": "法国国际母乳会"
+     },
+     "text": {
+      "en": "Volunteer breastfeeding counsellors answer questions by phone and email; the phone numbers of counsellors on duty are posted each morning on the website.",
+      "zh": "志愿哺乳辅导员通过电话和邮件解答问题；当天值班辅导员的电话每天早上公布在网站上。"
+     },
+     "url": "https://www.lllfrance.org/vous-informer/contacter-une-animatrice",
+     "phone": null,
+     "hours": {
+      "en": "Set phone slots that change daily; check the online schedule",
+      "zh": "电话时段每日变动，请查看网站上的值班表"
+     },
+     "language": "fr",
+     "ages": "newborn",
+     "source": "https://www.lllfrance.org/vous-informer/contacter-une-animatrice"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Santé.fr – Starting breastfeeding",
+      "zh": "Santé.fr 官方健康网——如何开始母乳喂养"
+     },
+     "text": {
+      "en": "Official public health portal advice on getting breastfeeding off to a good start.",
+      "zh": "法国官方公共健康门户网站关于顺利开始母乳喂养的建议。"
+     },
+     "url": "https://www.sante.fr/les-conseils-pour-bien-demarrer-lallaitement",
+     "phone": null,
+     "hours": null,
+     "language": "fr",
+     "ages": "newborn",
+     "source": "https://www.sante.fr/les-conseils-pour-bien-demarrer-lallaitement"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Santé.fr – Starting solid foods (diversification)",
+      "zh": "Santé.fr 官方健康网——开始添加辅食"
+     },
+     "text": {
+      "en": "Official guide on when and how to introduce solid foods to your baby.",
+      "zh": "关于何时以及如何给宝宝添加辅食的官方指南。"
+     },
+     "url": "https://www.sante.fr/commencer-la-diversification",
+     "phone": null,
+     "hours": null,
+     "language": "fr",
+     "ages": "solids",
+     "source": "https://www.sante.fr/commencer-la-diversification"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Mpedia – Alimentation 0-3 ans",
+      "zh": "Mpedia 0–3 岁喂养（法国门诊儿科协会）"
+     },
+     "text": {
+      "en": "Parent site from the French ambulatory paediatricians' association (AFPA) covering breastfeeding, bottles and solids.",
+      "zh": "法国门诊儿科协会（AFPA）面向家长的网站，涵盖母乳、奶瓶喂养和辅食。"
+     },
+     "url": "https://www.mpedia.fr/cat-alimentation-0-3-ans/",
+     "phone": null,
+     "hours": null,
+     "language": "fr",
+     "ages": "all",
+     "source": "https://www.mpedia.fr/"
+    }
+   ]
+  },
+  "GB": {
+   "name": {
+    "en": "United Kingdom",
+    "zh": "英国"
+   },
+   "emergency": "999",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "NHS 111",
+      "zh": "NHS 111（英国国民保健署非紧急医疗热线）"
+     },
+     "text": {
+      "en": "Free urgent but non-emergency medical help by phone; for a child under 5, call 111 rather than using 111 online.",
+      "zh": "免费的非紧急医疗求助电话；5岁以下儿童请直接拨打111，而不是使用111在线服务。"
+     },
+     "url": "https://111.nhs.uk/",
+     "phone": "111",
+     "hours": {
+      "en": "24 hours, 7 days",
+      "zh": "全天24小时，每周7天"
+     },
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.nhs.uk/nhs-services/urgent-and-emergency-care-services/when-to-use-111/"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "National Breastfeeding Helpline",
+      "zh": "National Breastfeeding Helpline（英国全国母乳喂养热线）"
+     },
+     "text": {
+      "en": "Free breastfeeding support by phone from trained volunteers, run by the Breastfeeding Network and the Association of Breastfeeding Mothers.",
+      "zh": "由母乳喂养网络（BfN）和母乳喂养母亲协会（ABM）运营，受训志愿者提供免费电话母乳喂养支持。"
+     },
+     "url": "https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding/help-and-support/",
+     "phone": "0300 100 0212",
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://www.nhs.uk/baby/breastfeeding-and-bottle-feeding/breastfeeding/help-and-support/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Feeding your baby – Best Start in Life (NHS)",
+      "zh": "Feeding your baby – Best Start in Life（NHS婴儿喂养指南）"
+     },
+     "text": {
+      "en": "NHS guidance on breastfeeding, bottle feeding with formula and mixed feeding.",
+      "zh": "NHS关于母乳喂养、配方奶瓶喂和混合喂养的官方指南。"
+     },
+     "url": "https://www.nhs.uk/best-start-in-life/baby/feeding-your-baby/",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://www.nhs.uk/best-start-in-life/baby/feeding-your-baby/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Weaning – Best Start in Life (NHS)",
+      "zh": "Weaning – Best Start in Life（NHS辅食添加指南）"
+     },
+     "text": {
+      "en": "NHS guidance on starting solid foods when your baby is around 6 months old.",
+      "zh": "NHS关于宝宝约6个月大时开始添加固体辅食的官方指南。"
+     },
+     "url": "https://www.nhs.uk/best-start-in-life/baby/weaning/",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "solids",
+     "source": "https://www.nhs.uk/best-start-in-life/baby/weaning/"
+    }
+   ]
+  },
+  "GI": {
+   "name": {
+    "en": "Gibraltar",
+    "zh": "直布罗陀"
+   },
+   "emergency": "999",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "GHA 111",
+      "zh": "GHA 111（直布罗陀卫生局111热线）"
+     },
+     "text": {
+      "en": "Free Gibraltar Health Authority line where a clinical advisor assesses symptoms and advises where to go.",
+      "zh": "直布罗陀卫生局（GHA）免费热线，由临床顾问评估症状并建议就医去向。"
+     },
+     "url": "https://www.gha.gi/ae-live-data",
+     "phone": "111",
+     "hours": {
+      "en": "24 hours a day, 365 days a year",
+      "zh": "全年无休，每天24小时"
+     },
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.gha.gi/ae-live-data"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "GHA Maternity Unit discharge booklet",
+      "zh": "GHA Maternity Unit discharge booklet（直布罗陀卫生局产科出院手册）"
+     },
+     "text": {
+      "en": "GHA booklet for new parents covering breastfeeding, expressing and safe formula feeding.",
+      "zh": "GHA为新手父母编写的手册，涵盖母乳喂养、吸奶及安全配方奶喂养。"
+     },
+     "url": "https://www.gha.gi/wp-content/uploads/2022/10/Discharge-booklet.pdf",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://www.gha.gi/wp-content/uploads/2022/10/Discharge-booklet.pdf"
+    }
+   ]
+  },
+  "GR": {
+   "name": {
+    "en": "Greece",
+    "zh": "希腊"
+   },
+   "emergency": "166 / 112",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Αλκυόνη – Τηλεφωνική γραμμή υποστήριξης θηλασμού 10525",
+      "zh": "Alkyoni 国家母乳喂养支持热线 10525"
+     },
+     "text": {
+      "en": "National breastfeeding programme of the Institute of Child Health; midwives and paediatricians answer breastfeeding questions by phone.",
+      "zh": "希腊儿童健康研究所国家母乳喂养计划热线，由助产士和儿科医生电话解答母乳喂养问题。"
+     },
+     "url": "https://epilegothilasmo.gr/tilefoniki-grammi-ypostirixis-thilas/",
+     "phone": "10525",
+     "hours": {
+      "en": "Working days 09:00–14:00 (local-call rate)",
+      "zh": "工作日 09:00–14:00（按市话计费）"
+     },
+     "language": "el",
+     "ages": "newborn",
+     "source": "https://epilegothilasmo.gr/tilefoniki-grammi-ypostirixis-thilas/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Μητρικός Θηλασμός: Οδηγός για Γονείς (Αλκυόνη)",
+      "zh": "母乳喂养：家长指南（Alkyoni 计划）"
+     },
+     "text": {
+      "en": "Institute of Child Health breastfeeding guide for parents, available online and as a PDF.",
+      "zh": "希腊儿童健康研究所编写的家长母乳喂养指南，可在线阅读或下载PDF。"
+     },
+     "url": "https://epilegothilasmo.gr/odigos-gia-goneis/",
+     "phone": null,
+     "hours": null,
+     "language": "el",
+     "ages": "newborn",
+     "source": "https://epilegothilasmo.gr/odigos-gia-goneis/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Εθνικοί Διατροφικοί Οδηγοί για Βρέφη",
+      "zh": "希腊国家婴儿膳食指南"
+     },
+     "text": {
+      "en": "National dietary guidelines for infants: breastfeeding, first-stage formula when needed, and introducing solids after the sixth month.",
+      "zh": "国家婴儿膳食指南：母乳喂养、必要时使用一段配方奶，以及6个月后添加辅食。"
+     },
+     "url": "https://www.diatrofikoiodigoi.gr/default.aspx?page=diatrofikoi-odigoi-vrefi-systaseis",
+     "phone": null,
+     "hours": null,
+     "language": "el",
+     "ages": "all",
+     "source": "https://www.diatrofikoiodigoi.gr/default.aspx?page=diatrofikoi-odigoi-vrefi-systaseis"
+    }
+   ]
+  },
+  "HK": {
+   "name": {
+    "en": "Hong Kong",
+    "zh": "香港"
+   },
+   "emergency": "999",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Department of Health Family Health Service Breastfeeding Hotline",
+      "zh": "衞生署家庭健康服務 母乳餵哺熱線（卫生署家庭健康服务 母乳喂哺热线）"
+     },
+     "text": {
+      "en": "Local health authority hotline answering breastfeeding questions from parents.",
+      "zh": "当地卫生部门设立的热线，为家长解答母乳喂养问题。"
+     },
+     "url": "https://www.fhs.gov.hk/tc_chi/breastfeeding/hotline.html",
+     "phone": "3618 7450",
+     "hours": {
+      "en": "Mon–Fri 9am–1pm and 2pm–5:30pm; 2nd and 4th non-holiday Saturdays 9am–12noon",
+      "zh": "周一至周五上午9时至下午1时、下午2时至5时半；每月第二及第四个非公众假期的周六上午9时至12时"
+     },
+     "language": "zh-Hant",
+     "ages": "newborn",
+     "source": "https://www.fhs.gov.hk/english/breastfeeding/hotline.html"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Hong Kong Breastfeeding Mothers' Association",
+      "zh": "香港母乳育嬰協會（香港母乳育婴协会）"
+     },
+     "text": {
+      "en": "Mother-to-mother breastfeeding support group; the line may be voicemail, so leave a message.",
+      "zh": "妈妈互助的母乳喂养支援组织；电话可能为语音信箱，请留言等候回复。"
+     },
+     "url": "https://www.breastfeeding.org.hk/",
+     "phone": "2540 3282",
+     "hours": null,
+     "language": "zh-Hant",
+     "ages": "newborn",
+     "source": "https://www31.ha.org.hk/hkch/SupportUs/HKBMB/UsefulLink?lang=eng"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Family Health Service – Breastfeeding",
+      "zh": "家庭健康服務 - 母乳餵哺（家庭健康服务 - 母乳喂哺）"
+     },
+     "text": {
+      "en": "Department of Health breastfeeding information, leaflets, FAQ and videos.",
+      "zh": "卫生署的母乳喂养资讯、单张、常见问题和影片。"
+     },
+     "url": "https://www.fhs.gov.hk/tc_chi/breastfeeding/index.html",
+     "phone": null,
+     "hours": null,
+     "language": "zh-Hant",
+     "ages": "newborn",
+     "source": "https://www.fhs.gov.hk/tc_chi/breastfeeding/index.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Family Health Service – Breastfeeding (English)",
+      "zh": "家庭健康服務 - 母乳餵哺（英文版）"
+     },
+     "text": {
+      "en": "English version of the Department of Health breastfeeding pages.",
+      "zh": "卫生署母乳喂养网页的英文版。"
+     },
+     "url": "https://www.fhs.gov.hk/english/breastfeeding/index.html",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://www.fhs.gov.hk/english/breastfeeding/index.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Family Health Service – Infancy (One to Twelve Months)",
+      "zh": "家庭健康服務 - 一至十二個月（家庭健康服务 - 一至十二个月）"
+     },
+     "text": {
+      "en": "Department of Health resources for babies aged 1–12 months, including nutrition and breastfeeding.",
+      "zh": "卫生署为1至12个月婴儿提供的资源，包括营养与母乳喂养。"
+     },
+     "url": "https://www.fhs.gov.hk/tc_chi/health_info/class_life/child/child_otm.html",
+     "phone": null,
+     "hours": null,
+     "language": "zh-Hant",
+     "ages": "solids",
+     "source": "https://www.fhs.gov.hk/tc_chi/health_info/class_life/child/child_otm.html"
+    }
+   ]
+  },
+  "HR": {
+   "name": {
+    "en": "Croatia",
+    "zh": "克罗地亚"
+   },
+   "emergency": "194 / 112",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Rodin SOS telefon za dojenje (Udruga Roda)",
+      "zh": "Roda 母乳喂养SOS热线（Roda 协会）"
+     },
+     "text": {
+      "en": "Trained volunteer breastfeeding counsellors give phone support; recommended by UNICEF Croatia, but they cannot give medical advice.",
+      "zh": "受过培训的志愿母乳顾问提供电话支持，获联合国儿基会克罗地亚办事处推荐，但不提供医疗建议。"
+     },
+     "url": "https://www.roda.hr/udruga/programi/dojenje-i-zastita-dojenja/rodin-sos-telefon-za-dojenje.html",
+     "phone": "01 61 77 520 / 091 22 77 220",
+     "hours": {
+      "en": "Weekdays 17:00–20:00; weekends 15:00–20:00",
+      "zh": "工作日 17:00–20:00；周末 15:00–20:00"
+     },
+     "language": "hr",
+     "ages": "newborn",
+     "source": "https://www.roda.hr/udruga/programi/dojenje-i-zastita-dojenja/rodin-sos-telefon-za-dojenje.html"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Hrvatska udruga grupa za potporu dojenja (HUGPD) – popis grupa",
+      "zh": "克罗地亚母乳喂养支持小组协会 – 小组名录"
+     },
+     "text": {
+      "en": "Directory of 200+ breastfeeding support groups led by community health nurses, listed by county and city.",
+      "zh": "按县市列出的200多个由社区护士带领的母乳喂养支持小组名录。"
+     },
+     "url": "https://www.hugpd.hr/o-nama/popis-grupa-za-potporu-dojenja/",
+     "phone": null,
+     "hours": null,
+     "language": "hr",
+     "ages": "newborn",
+     "source": "https://www.unicef.org/croatia/pet-uobicajenih-problema-s-dojenjem"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Pet uobičajenih problema s dojenjem – UNICEF Hrvatska",
+      "zh": "五个常见的母乳喂养问题 – 联合国儿基会克罗地亚"
+     },
+     "text": {
+      "en": "UNICEF Croatia tips on latch, low milk supply, engorgement, cracked nipples and mastitis.",
+      "zh": "联合国儿基会克罗地亚关于含乳、奶量不足、涨奶、乳头皲裂和乳腺炎的建议。"
+     },
+     "url": "https://www.unicef.org/croatia/pet-uobicajenih-problema-s-dojenjem",
+     "phone": null,
+     "hours": null,
+     "language": "hr",
+     "ages": "newborn",
+     "source": "https://www.unicef.org/croatia/pet-uobicajenih-problema-s-dojenjem"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Hranjenje bebe: Kada početi s dohranom – UNICEF Hrvatska",
+      "zh": "宝宝喂养：何时开始添加辅食 – 联合国儿基会克罗地亚"
+     },
+     "text": {
+      "en": "UNICEF Croatia guidance: only breast milk until 6 months, then start with 2–3 spoonfuls of soft food twice a day while continuing breastfeeding.",
+      "zh": "联合国儿基会克罗地亚指南：6个月前只喂母乳，之后每天两次、每次2–3勺软食开始，同时继续母乳。"
+     },
+     "url": "https://www.unicef.org/croatia/kada-poceti-s-dohranom",
+     "phone": null,
+     "hours": null,
+     "language": "hr",
+     "ages": "solids",
+     "source": "https://www.unicef.org/croatia/kada-poceti-s-dohranom"
+    }
+   ]
+  },
+  "HU": {
+   "name": {
+    "en": "Hungary",
+    "zh": "匈牙利"
+   },
+   "emergency": "112 / 104",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "1830 – egységes alapellátási ügyeleti hívószám (Országos Mentőszolgálat)",
+      "zh": "1830 全国基层医疗值班电话（国家急救服务）"
+     },
+     "text": {
+      "en": "National out-of-hours primary care number for adults and children run by the National Ambulance Service; a professional assesses the patient and may give phone advice, direct you to a care point or send an on-call doctor.",
+      "zh": "国家急救服务运营的全国成人及儿童非工作时间基层医疗电话；专业人员评估病情后可提供电话建议、指引就诊地点或派出值班医生。"
+     },
+     "url": "https://www.mentok.hu/ugyelet/",
+     "phone": "1830",
+     "hours": {
+      "en": "Weekdays 16:00–08:00; 24 hours on weekends and public holidays",
+      "zh": "工作日 16:00–次日08:00；周末及法定节假日24小时"
+     },
+     "language": "hu",
+     "ages": "all",
+     "source": "https://www.mentok.hu/ugyelet/"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Szoptatásért Magyar Egyesület (SZME)",
+      "zh": "匈牙利母乳喂养协会"
+     },
+     "text": {
+      "en": "Hungarian breastfeeding association that works with the National Breastfeeding Support Committee and the WHO/UNICEF Baby-Friendly Hospital Initiative; lists lactation consultants and hospital breastfeeding clinics nationwide.",
+      "zh": "与国家母乳喂养支持委员会及世卫组织/联合国儿童基金会爱婴医院倡议合作的匈牙利母乳喂养协会，提供全国哺乳顾问和医院母乳喂养门诊名单。"
+     },
+     "url": "https://szoptatasert.hu/tanacsadok-nevsora/",
+     "phone": null,
+     "hours": null,
+     "language": "hu",
+     "ages": "newborn",
+     "source": "https://szoptatasert.hu/egyesuletunk/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Táplálás csecsemőkorban – Egészségvonal",
+      "zh": "婴儿期喂养 – 匈牙利国家健康门户"
+     },
+     "text": {
+      "en": "Government health portal page on infant feeding: breastfeeding, formula, and when and how to start complementary foods.",
+      "zh": "政府健康门户的婴儿喂养页面：介绍母乳喂养、配方奶以及何时、如何开始添加辅食。"
+     },
+     "url": "https://egeszsegvonal.gov.hu/maradj-egeszseges/gyermekvallalas/csecsemok-egeszsege/csecsemok-taplalasa.html",
+     "phone": null,
+     "hours": null,
+     "language": "hu",
+     "ages": "all",
+     "source": "https://egeszsegvonal.gov.hu/maradj-egeszseges/gyermekvallalas/csecsemok-egeszsege/csecsemok-taplalasa.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Szoptatás – Egészségvonal",
+      "zh": "母乳喂养 – 匈牙利国家健康门户"
+     },
+     "text": {
+      "en": "Government health portal article on breastfeeding, including exclusive breastfeeding to about 6 months.",
+      "zh": "政府健康门户关于母乳喂养的文章，包括建议纯母乳喂养至约6个月。"
+     },
+     "url": "https://egeszsegvonal.gov.hu/egeszseg-a-z/s-sz/szoptatas.html",
+     "phone": null,
+     "hours": null,
+     "language": "hu",
+     "ages": "newborn",
+     "source": "https://egeszsegvonal.gov.hu/egeszseg-a-z/s-sz/szoptatas.html"
+    }
+   ]
+  },
+  "IE": {
+   "name": {
+    "en": "Ireland",
+    "zh": "爱尔兰"
+   },
+   "emergency": "112 or 999",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "HSE Live",
+      "zh": "HSE Live（爱尔兰卫生服务署咨询热线）"
+     },
+     "text": {
+      "en": "Free HSE phone line for general health service questions and help finding the right service; it is an information line, not a nurse triage service.",
+      "zh": "爱尔兰卫生服务署（HSE）的免费电话，解答一般健康服务问题并指引合适的服务；属于信息咨询热线，不是护士分诊服务。"
+     },
+     "url": "https://www2.hse.ie/contact/",
+     "phone": "1800 700 700",
+     "hours": {
+      "en": "Mon–Fri 8am–8pm, Sat 9am–5pm; closed Sundays and bank holidays",
+      "zh": "周一至周五8:00–20:00，周六9:00–17:00；周日及公共假日休息"
+     },
+     "language": "en",
+     "ages": "all",
+     "source": "https://www2.hse.ie/contact/"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Ask our breastfeeding expert (HSE)",
+      "zh": "Ask our breastfeeding expert（HSE母乳喂养专家在线咨询）"
+     },
+     "text": {
+      "en": "Free live chat or email with an HSE lactation expert; outside chat hours leave details and expect a reply within 24 hours.",
+      "zh": "免费与HSE哺乳专家在线聊天或发邮件；非在线时段可留言，24小时内回复。"
+     },
+     "url": "https://www2.hse.ie/babies-children/breastfeeding/ask-our-breastfeeding-expert/",
+     "phone": null,
+     "hours": {
+      "en": "Live chat Mon–Fri 10am–3pm",
+      "zh": "在线聊天：周一至周五10:00–15:00"
+     },
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://www2.hse.ie/babies-children/parenting-advice/caring-for-a-new-baby/help-and-support-with-feeding-a-newborn-baby/"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "La Leche League of Ireland",
+      "zh": "La Leche League of Ireland（爱尔兰国际母乳会）"
+     },
+     "text": {
+      "en": "Volunteer breastfeeding leaders offering support groups and one-to-one help; listed by the HSE as a support option.",
+      "zh": "志愿哺乳辅导员提供互助小组和一对一帮助；HSE将其列为母乳喂养支持渠道之一。"
+     },
+     "url": "https://www.lalecheleagueireland.com/",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://www2.hse.ie/babies-children/parenting-advice/caring-for-a-new-baby/help-and-support-with-feeding-a-newborn-baby/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Breastfeeding – HSE",
+      "zh": "Breastfeeding – HSE（HSE母乳喂养指南）"
+     },
+     "text": {
+      "en": "HSE guidance on getting started with breastfeeding, common problems and finding local support groups.",
+      "zh": "HSE关于开始母乳喂养、常见问题及寻找本地支持小组的官方指南。"
+     },
+     "url": "https://www2.hse.ie/babies-children/breastfeeding/",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://www2.hse.ie/babies-children/breastfeeding/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Bottle feeding – HSE",
+      "zh": "Bottle feeding – HSE（HSE奶瓶喂养指南）"
+     },
+     "text": {
+      "en": "HSE guidance on bottle feeding and preparing infant formula safely.",
+      "zh": "HSE关于奶瓶喂养及安全冲调婴儿配方奶的官方指南。"
+     },
+     "url": "https://www2.hse.ie/babies-children/bottle-feeding/",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://www2.hse.ie/babies-children/bottle-feeding/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Starting your baby on solid foods (weaning) – HSE",
+      "zh": "Starting your baby on solid foods – HSE（HSE辅食添加指南）"
+     },
+     "text": {
+      "en": "HSE guidance on starting solids at around 6 months and never before 17 weeks.",
+      "zh": "HSE关于约6个月开始添加辅食、且不早于17周的官方指南。"
+     },
+     "url": "https://www2.hse.ie/babies-children/weaning-eating/weaning/solid-foods/",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "solids",
+     "source": "https://www2.hse.ie/babies-children/weaning-eating/weaning/solid-foods/"
+    }
+   ]
+  },
+  "IS": {
+   "name": {
+    "en": "Iceland",
+    "zh": "冰岛"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "Heilsuvera / Vaktsími heilsugæslunnar 1700",
+      "zh": "冰岛初级医疗值班电话 1700"
+     },
+     "text": {
+      "en": "The primary health care on-call line gives health advice around the clock; Heilsuvera also offers a weekday web chat.",
+      "zh": "初级医疗值班电话全天候提供健康建议；Heilsuvera 还在工作日提供在线聊天。"
+     },
+     "url": "https://www.heilsuvera.is/",
+     "phone": "1700",
+     "hours": {
+      "en": "24 hours a day (from abroad +354 513 1700); web chat 08:00–15:30 weekdays",
+      "zh": "全天24小时（境外拨+354 513 1700）；在线聊天工作日08:00–15:30"
+     },
+     "language": "is",
+     "ages": "all",
+     "source": "https://www.heilsuvera.is/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Heilsuvera – Farsæl brjóstagjöf",
+      "zh": "Heilsuvera：成功母乳喂养"
+     },
+     "text": {
+      "en": "Official advice on latching, benefits of breastfeeding and getting started.",
+      "zh": "官方建议：含乳姿势、母乳喂养益处及如何开始。"
+     },
+     "url": "https://www.heilsuvera.is/efnisflokkar/naering/naering-og-uppeldi/farsael-brjostagjof/",
+     "phone": null,
+     "hours": null,
+     "language": "is",
+     "ages": "newborn",
+     "source": "https://www.heilsuvera.is/efnisflokkar/naering/naering-og-uppeldi/farsael-brjostagjof/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Heilsuvera – Næring 0–6 mánaða",
+      "zh": "Heilsuvera：0–6个月营养"
+     },
+     "text": {
+      "en": "National nutrition advice for babies aged 0–6 months.",
+      "zh": "0–6个月婴儿的国家营养建议。"
+     },
+     "url": "https://www.heilsuvera.is/efnisflokkar/naering/radleggingar-um-mataraedi/naering-0-6-manada/",
+     "phone": null,
+     "hours": null,
+     "language": "is",
+     "ages": "newborn",
+     "source": "https://www.heilsuvera.is/efnisflokkar/naering/radleggingar-um-mataraedi/naering-0-6-manada/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Heilsuvera – Næring 6–12 mánaða",
+      "zh": "Heilsuvera：6–12个月营养"
+     },
+     "text": {
+      "en": "National nutrition advice for babies aged 6–12 months, including introducing solid food.",
+      "zh": "6–12个月婴儿的国家营养建议，包括添加辅食。"
+     },
+     "url": "https://www.heilsuvera.is/efnisflokkar/naering/radleggingar-um-mataraedi/naering-6-12-manada/",
+     "phone": null,
+     "hours": null,
+     "language": "is",
+     "ages": "solids",
+     "source": "https://www.heilsuvera.is/efnisflokkar/naering/radleggingar-um-mataraedi/naering-6-12-manada/"
+    }
+   ]
+  },
+  "IT": {
+   "name": {
+    "en": "Italy",
+    "zh": "意大利"
+   },
+   "emergency": "118 / 112",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "La Leche League Italia – Numero unico",
+      "zh": "国际母乳会意大利分会 – 全国统一号码"
+     },
+     "text": {
+      "en": "Volunteer La Leche League consultants answer breastfeeding questions by phone in two-hour shifts; email consultation is also offered.",
+      "zh": "国际母乳会意大利志愿顾问轮班接听母乳喂养咨询电话，也提供邮件咨询。"
+     },
+     "url": "https://www.lllitalia.org/",
+     "phone": "199 432 326",
+     "hours": {
+      "en": "Every day 8am–8pm · paid call (premium-rate number)",
+      "zh": "每天 8:00–20:00 · 收费电话（按分钟计费）"
+     },
+     "language": "it",
+     "ages": "newborn",
+     "source": "http://www.lllitalia.org/10001-notizie/584-vuoi-parlare-con-una-consulente-de-la-leche-league-ed-ottenere-il-suo-recapito.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Allattamento – EpiCentro (Istituto Superiore di Sanità)",
+      "zh": "母乳喂养 – EpiCentro（意大利国家卫生研究院）"
+     },
+     "text": {
+      "en": "National Institute of Health portal on breastfeeding: recommendations (exclusive to 6 months), definitions, and Baby Friendly initiatives.",
+      "zh": "意大利国家卫生研究院的母乳喂养专题：建议（纯母乳至6个月）、定义及爱婴行动。"
+     },
+     "url": "https://www.epicentro.iss.it/allattamento/",
+     "phone": null,
+     "hours": null,
+     "language": "it",
+     "ages": "newborn",
+     "source": "https://www.epicentro.iss.it/allattamento/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Alimentazione complementare infantile: la linea guida OMS 6-23 mesi – EpiCentro (ISS)",
+      "zh": "婴幼儿辅食：世卫组织6-23月龄指南 – EpiCentro（意大利国家卫生研究院）"
+     },
+     "text": {
+      "en": "Italian summary of the 2023 WHO guideline: start complementary foods at 6 months while continuing breastfeeding up to 2 years or beyond.",
+      "zh": "2023年世卫组织指南的意大利语摘要：6个月开始添加辅食，同时继续母乳喂养至2岁或更久。"
+     },
+     "url": "https://www.epicentro.iss.it/allattamento/alimentazione-complementare-infantile-linea-guida-oms-2023",
+     "phone": null,
+     "hours": null,
+     "language": "it",
+     "ages": "solids",
+     "source": "https://www.epicentro.iss.it/allattamento/alimentazione-complementare-infantile-linea-guida-oms-2023"
+    }
+   ]
+  },
+  "JP": {
+   "name": {
+    "en": "Japan",
+    "zh": "日本"
+   },
+   "emergency": "119",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "Children's Medical Telephone Consultation (#8000)",
+      "zh": "子ども医療電話相談（#8000）（儿童医疗电话咨询）"
+     },
+     "text": {
+      "en": "Pediatricians and nurses advise parents by phone on a child's symptoms at night and on holidays; calls route to your prefecture.",
+      "zh": "夜间和节假日由儿科医生和护士通过电话为家长提供孩子症状的建议，电话自动转接所在都道府县。"
+     },
+     "url": "https://kakarikata.mhlw.go.jp/kakaritsuke/8000.html",
+     "phone": "#8000",
+     "hours": {
+      "en": "Nights and holidays; exact hours vary by prefecture",
+      "zh": "夜间及节假日；具体时间因都道府县而异"
+     },
+     "language": "ja",
+     "ages": "all",
+     "source": "https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/newpage_55223.html"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "La Leche League Japan",
+      "zh": "NPO法人ラ・レーチェ・リーグ日本（国际母乳会日本）"
+     },
+     "text": {
+      "en": "Free peer breastfeeding support by phone, Zoom, LINE or in person, arranged via online form or LINE.",
+      "zh": "通过在线表单或LINE预约，免费提供电话、Zoom、LINE或面对面的母乳喂养互助支持。"
+     },
+     "url": "https://llljapan.org/",
+     "phone": null,
+     "hours": null,
+     "language": "ja",
+     "ages": "newborn",
+     "source": "https://llljapan.org/tel/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Children and Families Agency: Breastfeeding and Weaning",
+      "zh": "授乳や離乳について｜こども家庭庁（儿童家庭厅：关于哺乳与断奶）"
+     },
+     "text": {
+      "en": "Official page with the national breastfeeding and weaning support guide and parent leaflets.",
+      "zh": "官方页面，提供国家《授乳・離乳の支援ガイド》及家长手册。"
+     },
+     "url": "https://www.cfa.go.jp/policies/boshihoken/junyuu",
+     "phone": null,
+     "hours": null,
+     "language": "ja",
+     "ages": "all",
+     "source": "https://www.cfa.go.jp/policies/boshihoken/junyuu"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Weaning Start Guide (from 5 months)",
+      "zh": "生後5か月からの「離乳スタートガイド」（5个月起的辅食入门指南）"
+     },
+     "text": {
+      "en": "Government parent leaflet on starting solid foods from about 5 months.",
+      "zh": "政府面向家长的手册，介绍约5个月起如何开始添加辅食。"
+     },
+     "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/6790a829-15c7-49d3-9156-9e40e8d9c20c/20921f30/20230401_policies_boshihoken_junyuu_05.pdf",
+     "phone": null,
+     "hours": null,
+     "language": "ja",
+     "ages": "solids",
+     "source": "https://www.cfa.go.jp/policies/boshihoken/junyuu"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Breastfeeding Questions Guide (for mothers 2+ weeks postpartum)",
+      "zh": "産後2週間を過ぎたママのための「授乳のギモン解消ガイド」（产后两周后的哺乳疑问解答指南）"
+     },
+     "text": {
+      "en": "Government parent leaflet answering common breastfeeding questions after the first two weeks.",
+      "zh": "政府面向家长的手册，解答产后两周后常见的哺乳疑问。"
+     },
+     "url": "https://www.cfa.go.jp/assets/contents/node/basic_page/field_ref_resources/6790a829-15c7-49d3-9156-9e40e8d9c20c/ad4f456d/20230401_policies_boshihoken_junyuu_04.pdf",
+     "phone": null,
+     "hours": null,
+     "language": "ja",
+     "ages": "newborn",
+     "source": "https://www.cfa.go.jp/policies/boshihoken/junyuu"
+    }
+   ]
+  },
+  "LI": {
+   "name": {
+    "en": "Liechtenstein",
+    "zh": "列支敦士登"
+   },
+   "emergency": "144 / 112",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Mütter- und Väterberatung – Liechtensteinisches Rotes Kreuz",
+      "zh": "列支敦士登红十字会母亲与父亲咨询服务"
+     },
+     "text": {
+      "en": "Government-funded parent counselling by midwives and paediatric nurses covering breastfeeding, nutrition and early development.",
+      "zh": "政府资助、由助产士和儿科护士提供的家长咨询，涵盖母乳喂养、营养和早期发育。"
+     },
+     "url": "https://www.roteskreuz.li/kontakt/muetter-und-vaeterberatung",
+     "phone": "+423 787 37 21",
+     "hours": {
+      "en": "Mon–Fri 8:00–12:00 and 13:30–17:30",
+      "zh": "周一至周五 8:00–12:00、13:30–17:30"
+     },
+     "language": "de",
+     "ages": "all",
+     "source": "https://www.llv.li/serviceportal2/amtsstellen/stabstelle-regierungskanzlei/rb_2025_ii-05-gesellschaft-justiz-mg-2025.pdf"
+    }
+   ]
+  },
+  "LT": {
+   "name": {
+    "en": "Lithuania",
+    "zh": "立陶宛"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Sveikatos apsaugos ministerija – Vaikų mityba",
+      "zh": "立陶宛卫生部：儿童营养"
+     },
+     "text": {
+      "en": "Ministry of Health page recommending exclusive breastfeeding for six months, then complementary food with breastfeeding to two years or beyond.",
+      "zh": "卫生部页面：建议纯母乳喂养6个月，之后添加辅食并继续母乳至2岁或更久。"
+     },
+     "url": "https://sam.lrv.lt/lt/veiklos-sritys/visuomenes-sveikatos-prieziura/mityba-ir-fizinis-aktyvumas-2/vaiku/",
+     "phone": null,
+     "hours": null,
+     "language": "lt",
+     "ages": "all",
+     "source": "https://sam.lrv.lt/lt/veiklos-sritys/visuomenes-sveikatos-prieziura/mityba-ir-fizinis-aktyvumas-2/vaiku/"
+    }
+   ]
+  },
+  "LU": {
+   "name": {
+    "en": "Luxembourg",
+    "zh": "卢森堡"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Initiativ Liewensufank – Baby Hotline",
+      "zh": "Initiativ Liewensufank 婴儿热线"
+     },
+     "text": {
+      "en": "Free multilingual phone line on pregnancy, birth, breastfeeding and daily life with a baby, listed in the government's breastfeeding 'who does what' leaflet.",
+      "zh": "免费多语种热线，解答孕期、分娩、母乳喂养及育儿日常问题；列于政府母乳喂养机构指南中。"
+     },
+     "url": "https://www.liewensufank.lu/de/consultation/de-baby-hotline/",
+     "phone": "36 05 98",
+     "hours": {
+      "en": "Mon–Fri 9:00–11:30 (school holidays: Mon, Wed, Fri 9:00–11:30)",
+      "zh": "周一至周五 9:00–11:30（学校假期：周一、三、五 9:00–11:30）"
+     },
+     "language": "de",
+     "ages": "newborn",
+     "source": "https://gimb.public.lu/dam-assets/publications/2022/depliant-quifaitquoi.pdf"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Portail Santé – Allaitement",
+      "zh": "卢森堡卫生部健康门户——母乳喂养"
+     },
+     "text": {
+      "en": "Ministry of Health portal on breastfeeding, types of milk and starting solids (also in German and English).",
+      "zh": "卫生部门户网站关于母乳喂养、奶的种类和添加辅食的信息（另有德语和英语版）。"
+     },
+     "url": "https://santesecu.public.lu/fr/espace-citoyen/departement-sante/grossesse-maternite/allaitement.html",
+     "phone": null,
+     "hours": null,
+     "language": "fr",
+     "ages": "newborn",
+     "source": "https://santesecu.public.lu/fr/espace-citoyen/departement-sante/grossesse-maternite/allaitement.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Gesond iessen, méi bewegen – Bébé",
+      "zh": "“健康饮食、多运动”国家计划——婴儿"
+     },
+     "text": {
+      "en": "National nutrition programme pages on milk feeds, taste education and starting solids (FR/DE/EN).",
+      "zh": "国家营养计划关于奶类喂养、味觉培养和添加辅食的页面（法/德/英）。"
+     },
+     "url": "https://gimb.public.lu/fr/gesond-iessen/besoins-nutritionnels/bebe.html",
+     "phone": null,
+     "hours": null,
+     "language": "fr",
+     "ages": "all",
+     "source": "https://gimb.public.lu/fr/gesond-iessen/besoins-nutritionnels/bebe.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Gesond iessen, méi bewegen – La diversification alimentaire",
+      "zh": "“健康饮食、多运动”——添加辅食"
+     },
+     "text": {
+      "en": "Official advice on when and how to start solids, recommending a start between 17 and 26 weeks.",
+      "zh": "关于何时及如何添加辅食的官方建议，推荐在 17 至 26 周之间开始。"
+     },
+     "url": "https://gimb.public.lu/fr/gesond-iessen/besoins-nutritionnels/bebe/diversification-22.html",
+     "phone": null,
+     "hours": null,
+     "language": "fr",
+     "ages": "solids",
+     "source": "https://gimb.public.lu/fr/gesond-iessen/besoins-nutritionnels/bebe/diversification-22.html"
+    }
+   ]
+  },
+  "LV": {
+   "name": {
+    "en": "Latvia",
+    "zh": "拉脱维亚"
+   },
+   "emergency": "113 / 112",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "Ģimenes ārstu konsultatīvais tālrunis",
+      "zh": "拉脱维亚家庭医生咨询电话"
+     },
+     "text": {
+      "en": "State-run medical advice line for simple illnesses when your family doctor's practice is closed.",
+      "zh": "国家运营的医疗咨询电话，在家庭医生诊所下班时就一般疾病提供建议。"
+     },
+     "url": "https://www.vmnvd.gov.lv/lv/gimenes-arstu-konsultativais-talrunis",
+     "phone": "66016001",
+     "hours": {
+      "en": "Weekdays 17:00–08:00; weekends and public holidays 24 hours",
+      "zh": "工作日17:00至次日08:00；周末和节假日全天24小时"
+     },
+     "language": "lv",
+     "ages": "all",
+     "source": "https://www.vmnvd.gov.lv/lv/gimenes-arstu-konsultativais-talrunis"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Latvijas Zīdīšanas veicināšanas konsultantu asociācija (ZIDIT)",
+      "zh": "拉脱维亚母乳喂养促进顾问协会"
+     },
+     "text": {
+      "en": "Association of certified breastfeeding consultants listing consultants and free breastfeeding classes and lectures.",
+      "zh": "认证哺乳顾问协会，提供顾问名录及免费母乳喂养课程和讲座信息。"
+     },
+     "url": "https://zidit.lv/bezmaksas-palidziba/",
+     "phone": null,
+     "hours": null,
+     "language": "lv",
+     "ages": "newborn",
+     "source": "https://zidit.lv/kontakti/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "SPKC – Zīdaiņi (0–12 mēneši)",
+      "zh": "拉脱维亚疾控中心：婴儿（0–12个月）"
+     },
+     "text": {
+      "en": "Centre for Disease Prevention and Control materials for parents, including breastfeeding guides and nutrition advice for children under two.",
+      "zh": "拉脱维亚疾控中心面向家长的资料，包括母乳喂养手册和2岁以下儿童营养建议。"
+     },
+     "url": "https://www.spkc.gov.lv/lv/zidaini-0-12-menesi",
+     "phone": null,
+     "hours": null,
+     "language": "lv",
+     "ages": "all",
+     "source": "https://www.spkc.gov.lv/lv/zidaini-0-12-menesi"
+    }
+   ]
+  },
+  "MT": {
+   "name": {
+    "en": "Malta",
+    "zh": "马耳他"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "Primary HealthCare Telemedicine",
+      "zh": "Primary HealthCare Telemedicine（马耳他基层医疗远程咨询热线）"
+     },
+     "text": {
+      "en": "Government Primary HealthCare line for non-urgent medical advice and appointments for minor problems; not for emergencies.",
+      "zh": "马耳他政府基层医疗热线，提供非紧急医疗建议和小病预约；不用于紧急情况。"
+     },
+     "url": "https://hpdp.gov.mt/hpu/services/navigating_your_health",
+     "phone": "21231231 / 21222444",
+     "hours": {
+      "en": "Any time",
+      "zh": "随时可拨打"
+     },
+     "language": "en",
+     "ages": "all",
+     "source": "https://hpdp.gov.mt/hpu/services/navigating_your_health"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Breastfeeding Walk-in Clinic, Mater Dei Hospital",
+      "zh": "Breastfeeding Walk-in Clinic（马特德伊医院母乳喂养免预约门诊）"
+     },
+     "text": {
+      "en": "Walk-in breastfeeding support clinic at Mater Dei Hospital's Outpatients Department.",
+      "zh": "位于马特德伊医院门诊部的母乳喂养免预约支持门诊。"
+     },
+     "url": "https://materdeihospital.gov.mt/en/?p=5646",
+     "phone": "2545 4445",
+     "hours": {
+      "en": "Sun–Fri 08:00–13:00 and 15:30–17:30 (from search snippet)",
+      "zh": "周日至周五8:00–13:00及15:30–17:30（来自搜索摘要）"
+     },
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://hpdp.gov.mt/hpu/pregnancy_and_lactation"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Parentcraft Services helpline",
+      "zh": "Parentcraft Services helpline（马耳他育儿准备服务热线）"
+     },
+     "text": {
+      "en": "Government Parentcraft telephone helpline at Mater Dei Hospital, open to all parents and relatives, including those who never attended classes.",
+      "zh": "位于马特德伊医院的政府育儿准备服务电话热线，向所有父母和亲属开放，包括未参加过课程的人。"
+     },
+     "url": "https://hpdp.gov.mt/hpu/pregnancy_and_lactation",
+     "phone": "2545 5124",
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://hpdp.gov.mt/hpu/pregnancy_and_lactation"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Infants and Young Child Health – HPDP",
+      "zh": "Infants and Young Child Health – HPDP（马耳他卫生促进局婴幼儿健康）"
+     },
+     "text": {
+      "en": "Malta health promotion directorate page on breastfeeding, bottle feeding and weaning, with downloadable booklets.",
+      "zh": "马耳他卫生促进与疾病预防局关于母乳喂养、奶瓶喂养和辅食的页面，附可下载手册。"
+     },
+     "url": "https://hpdp.gov.mt/hpu/infants_and_young_child_health",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "all",
+     "source": "https://hpdp.gov.mt/hpu/infants_and_young_child_health"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Dietary Guidelines for Maltese Infants and Young Children (English)",
+      "zh": "Dietary Guidelines for Maltese Infants and Young Children（马耳他婴幼儿膳食指南·英文版）"
+     },
+     "text": {
+      "en": "Government guide for parents on weaning and feeding children aged 6 months to 3 years.",
+      "zh": "面向家长的政府指南，介绍6个月至3岁儿童的辅食添加与喂养。"
+     },
+     "url": "https://hpdp.gov.mt/sites/default/files/2023-07/Dietery_Guidelines_for_Infants_and_Young_Children_en.pdf",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "solids",
+     "source": "https://hpdp.gov.mt/sites/default/files/2023-07/Dietery_Guidelines_for_Infants_and_Young_Children_en.pdf"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Dietary Guidelines for Maltese Infants and Young Children (Maltese)",
+      "zh": "Dietary Guidelines for Maltese Infants and Young Children（马耳他婴幼儿膳食指南·马耳他语版）"
+     },
+     "text": {
+      "en": "Maltese-language edition of the government weaning guide for children aged 6 months to 3 years.",
+      "zh": "政府辅食指南的马耳他语版本，适用于6个月至3岁儿童。"
+     },
+     "url": "https://hpdp.gov.mt/sites/default/files/2023-07/Dietery_Guidelines_for_Infants_and_Young_Children_mt.pdf",
+     "phone": null,
+     "hours": null,
+     "language": "mt",
+     "ages": "solids",
+     "source": "https://hpdp.gov.mt/sites/default/files/2023-07/Dietery_Guidelines_for_Infants_and_Young_Children_mt.pdf"
+    }
+   ]
+  },
+  "NL": {
+   "name": {
+    "en": "Netherlands",
+    "zh": "荷兰"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Borstvoedingorganisatie La Leche League",
+      "zh": "荷兰国际母乳会"
+     },
+     "text": {
+      "en": "Unpaid experienced volunteers support breastfeeding by phone and in groups; recommended by the Voedingscentrum.",
+      "zh": "由有经验的无偿志愿者通过电话和小组提供母乳喂养支持；荷兰营养中心推荐。"
+     },
+     "url": "https://www.borstvoeding.nl/",
+     "phone": null,
+     "hours": null,
+     "language": "nl",
+     "ages": "newborn",
+     "source": "https://www.voedingscentrum.nl/hulpbijborstvoeding"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Nederlandse Vereniging van Lactatiekundigen (NVL)",
+      "zh": "荷兰泌乳顾问协会（NVL）"
+     },
+     "text": {
+      "en": "Professional association where you can find a certified lactation consultant (usually paid).",
+      "zh": "可查找认证泌乳顾问的专业协会（通常需付费）。"
+     },
+     "url": "https://www.nvlborstvoeding.nl/",
+     "phone": null,
+     "hours": null,
+     "language": "nl",
+     "ages": "newborn",
+     "source": "https://www.voedingscentrum.nl/hulpbijborstvoeding"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Voedingscentrum – Borst- en flesvoeding",
+      "zh": "荷兰营养中心——母乳与奶瓶喂养"
+     },
+     "text": {
+      "en": "Government-funded nutrition centre guide to breastfeeding and bottle feeding.",
+      "zh": "政府资助的营养中心关于母乳和奶瓶喂养的指南。"
+     },
+     "url": "https://www.voedingscentrum.nl/nl/zwanger-en-kind/borstvoeding-en-flesvoeding.aspx",
+     "phone": null,
+     "hours": null,
+     "language": "nl",
+     "ages": "newborn",
+     "source": "https://www.voedingscentrum.nl/nl/zwanger-en-kind.aspx"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Voedingscentrum – Eerste hapjes",
+      "zh": "荷兰营养中心——第一口辅食"
+     },
+     "text": {
+      "en": "Step-by-step guide to first solids, from practice bites at 4–6 months to family meals by 8–12 months.",
+      "zh": "辅食分步指南：4–6 个月尝试性小口，8–12 个月过渡到家庭餐。"
+     },
+     "url": "https://www.voedingscentrum.nl/nl/zwanger-en-kind/eerste-hapjes.aspx",
+     "phone": null,
+     "hours": null,
+     "language": "nl",
+     "ages": "solids",
+     "source": "https://www.voedingscentrum.nl/nl/zwanger-en-kind.aspx"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Thuisarts – Borstvoeding",
+      "zh": "Thuisarts（荷兰全科医生协会）——母乳喂养"
+     },
+     "text": {
+      "en": "Doctor-written breastfeeding advice from the Dutch College of GPs (NHG) and partners.",
+      "zh": "由荷兰全科医生协会（NHG）等机构医生撰写的母乳喂养建议。"
+     },
+     "url": "https://www.thuisarts.nl/borstvoeding",
+     "phone": null,
+     "hours": null,
+     "language": "nl",
+     "ages": "newborn",
+     "source": "https://www.thuisarts.nl/borstvoeding"
+    }
+   ]
+  },
+  "NO": {
+   "name": {
+    "en": "Norway",
+    "zh": "挪威"
+   },
+   "emergency": "113 / 112",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "Legevakt 116117",
+      "zh": "挪威急诊值班医生电话 116117"
+     },
+     "text": {
+      "en": "Free 24/7 number that connects you to the nearest out-of-hours medical service (legevakt) for urgent but not life-threatening problems.",
+      "zh": "免费24小时号码，可接通最近的急诊值班医疗服务，适用于紧急但不危及生命的情况。"
+     },
+     "url": "https://www.helsenorge.no/legevakt/",
+     "phone": "116117",
+     "hours": {
+      "en": "24 hours a day; free to call",
+      "zh": "全天24小时，免费拨打"
+     },
+     "language": "nb",
+     "ages": "all",
+     "source": "https://www.helsenorge.no/legevakt/"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Ammehjelpen",
+      "zh": "挪威母乳互助协会"
+     },
+     "text": {
+      "en": "Volunteer organisation since 1968 offering free mother-to-mother breastfeeding support by phone, email and Facebook group.",
+      "zh": "自1968年起的志愿组织，通过电话、邮件和Facebook群组免费提供母亲间的母乳喂养支持。"
+     },
+     "url": "https://ammehjelpen.no/ring-en-ammehjelper/",
+     "phone": null,
+     "hours": null,
+     "language": "nb",
+     "ages": "newborn",
+     "source": "https://www.helsenorge.no/spedbarnsmat"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Helsenorge – Amming og mat til spedbarn",
+      "zh": "Helsenorge：母乳喂养与婴儿饮食"
+     },
+     "text": {
+      "en": "Official guidance and films on breastfeeding, infant formula, bottle feeding, starting solids and vitamins.",
+      "zh": "官方指南和视频，涵盖母乳喂养、配方奶、奶瓶喂养、添加辅食与维生素。"
+     },
+     "url": "https://www.helsenorge.no/spedbarnsmat",
+     "phone": null,
+     "hours": null,
+     "language": "nb",
+     "ages": "all",
+     "source": "https://www.helsenorge.no/spedbarnsmat"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Helsenorge – Infant food and breastfeeding",
+      "zh": "Helsenorge：婴儿饮食与母乳喂养（英文）"
+     },
+     "text": {
+      "en": "English version of the national guidance on breastfeeding, formula and weaning onto solid food.",
+      "zh": "国家婴儿喂养指南英文版，涵盖母乳、配方奶和添加辅食。"
+     },
+     "url": "https://www.helsenorge.no/en/barn/infant-food-and-breastfeeding",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.helsenorge.no/en/barn/infant-food-and-breastfeeding"
+    }
+   ]
+  },
+  "NZ": {
+   "name": {
+    "en": "New Zealand",
+    "zh": "新西兰"
+   },
+   "emergency": "111",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "Healthline",
+      "zh": "Healthline（新西兰健康热线）"
+     },
+     "text": {
+      "en": "Free 24/7 health advice from nurses and paramedics, run by Health New Zealand.",
+      "zh": "由新西兰卫生局运营、由护士和急救员提供的免费全天候健康咨询。"
+     },
+     "url": "https://info.health.nz/services-support/healthline",
+     "phone": "0800 611 116",
+     "hours": {
+      "en": "24 hours, 7 days",
+      "zh": "全天24小时，每周7天"
+     },
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.govt.nz/browse/health/public-health-services/free-health-advice"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "PlunketLine (Whānau Āwhina Plunket)",
+      "zh": "PlunketLine（新西兰Plunket育儿热线）"
+     },
+     "text": {
+      "en": "Free 24/7 parenting and child health line that supports breastfeeding and can book free video consults with Plunket lactation consultants.",
+      "zh": "免费全天候育儿与儿童健康热线，提供母乳喂养支持，并可预约免费的视频哺乳顾问咨询。"
+     },
+     "url": "https://plunket.org.nz/plunket/what-we-offer/plunketline",
+     "phone": "0800 933 922",
+     "hours": {
+      "en": "24 hours, 7 days",
+      "zh": "全天24小时，每周7天"
+     },
+     "language": "en",
+     "ages": "all",
+     "source": "https://plunket.org.nz/plunket/what-we-offer/plunketline"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Whānau Āwhina Plunket – Feeding",
+      "zh": "Whānau Āwhina Plunket（新西兰Plunket）– 喂养"
+     },
+     "text": {
+      "en": "Guidance on breastfeeding, expressing, formula and bottle-feeding, and introducing solids from around six months.",
+      "zh": "涵盖母乳喂养、吸奶、配方奶与奶瓶喂养，以及约6个月起添加辅食的指导。"
+     },
+     "url": "https://www.plunket.org.nz/caring-for-your-child/feeding/",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.plunket.org.nz/caring-for-your-child/feeding/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "KidsHealth NZ – Starting solids",
+      "zh": "KidsHealth NZ（新西兰儿童健康网）– 添加辅食"
+     },
+     "text": {
+      "en": "Articles on when and how to start solids, iron, finger foods, meal plans and choking prevention, supported by Health New Zealand.",
+      "zh": "由新西兰卫生局支持，介绍辅食添加时机与方法、补铁、手指食物、餐单及防噎。"
+     },
+     "url": "https://www.kidshealth.org.nz/topics/starting-solids",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "solids",
+     "source": "https://www.kidshealth.org.nz/topics/starting-solids"
+    }
+   ]
+  },
+  "PL": {
+   "name": {
+    "en": "Poland",
+    "zh": "波兰"
+   },
+   "emergency": "112 / 999",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "Telefoniczna Informacja Pacjenta (NFZ)",
+      "zh": "国家健康基金患者电话信息服务"
+     },
+     "text": {
+      "en": "Free 24/7 National Health Fund line that tells you where to find night/holiday doctors, the nearest emergency department or an on-duty pharmacy (information and navigation, not clinical advice); English spoken.",
+      "zh": "国家健康基金（NFZ）免费24小时热线，告知夜间/节假日医生、最近急诊室和值班药房（提供就医指引，非临床诊疗建议），可用英语沟通。"
+     },
+     "url": "https://www.nfz.gov.pl/kontakt/telefoniczna-informacja-pacjenta/",
+     "phone": "800 190 590",
+     "hours": {
+      "en": "24 hours a day, 7 days a week",
+      "zh": "全年无休，24小时"
+     },
+     "language": "pl",
+     "ages": "all",
+     "source": "https://www.nfz.gov.pl/kontakt/telefoniczna-informacja-pacjenta/"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Komitet Upowszechniania Karmienia Piersią (KUKP)",
+      "zh": "波兰母乳喂养推广委员会"
+     },
+     "text": {
+      "en": "National breastfeeding association founded in 1992 with the Ministry of Health, UNICEF Poland and the Institute of Mother and Child; runs Baby-Friendly Hospital certification and publishes breastfeeding information (contact by e-mail, no helpline).",
+      "zh": "1992年与卫生部、联合国儿童基金会波兰委员会及母婴研究所共同成立的全国母乳喂养协会，负责爱婴医院认证并发布母乳喂养资讯（仅限电子邮件联系，无热线）。"
+     },
+     "url": "https://laktacja.pl/",
+     "phone": null,
+     "hours": null,
+     "language": "pl",
+     "ages": "newborn",
+     "source": "https://laktacja.pl/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Karmienie piersią – Ministerstwo Zdrowia",
+      "zh": "母乳喂养 – 波兰卫生部"
+     },
+     "text": {
+      "en": "Ministry of Health page on breastfeeding: exclusive breastfeeding to 6 months, feeding frequency for newborns, and continuing alongside solids to age 2 and beyond.",
+      "zh": "卫生部母乳喂养页面：建议纯母乳喂养至6个月，介绍新生儿喂养频率，并建议添加辅食后继续母乳喂养至2岁及以上。"
+     },
+     "url": "https://www.gov.pl/web/zdrowie/karmienie-piersia",
+     "phone": null,
+     "hours": null,
+     "language": "pl",
+     "ages": "newborn",
+     "source": "https://www.gov.pl/web/zdrowie/karmienie-piersia"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Rozszerzanie diety niemowląt – Narodowe Centrum Edukacji Żywieniowej",
+      "zh": "婴儿辅食添加 – 国家营养教育中心"
+     },
+     "text": {
+      "en": "National Centre for Nutrition Education (National Institute of Public Health) guide to starting solids between weeks 17 and 26, introducing allergens and avoiding salt, sugar and honey.",
+      "zh": "国家公共卫生研究院下属国家营养教育中心的辅食指南：在第17至26周之间开始添加辅食，介绍过敏原引入，并避免盐、糖和蜂蜜。"
+     },
+     "url": "https://ncez.pzh.gov.pl/dzieci-i-mlodziez/rozszerzanie-diety-niemowlat/",
+     "phone": null,
+     "hours": null,
+     "language": "pl",
+     "ages": "solids",
+     "source": "https://ncez.pzh.gov.pl/dzieci-i-mlodziez/rozszerzanie-diety-niemowlat/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Żywienie zdrowych niemowląt – Narodowe Centrum Edukacji Żywieniowej",
+      "zh": "健康婴儿喂养 – 国家营养教育中心"
+     },
+     "text": {
+      "en": "National Centre for Nutrition Education summary of updated Polish recommendations for feeding healthy infants in the first year (breast milk, formula and complementary foods).",
+      "zh": "国家营养教育中心对波兰最新健康婴儿喂养建议的总结，涵盖第一年的母乳、配方奶和辅食。"
+     },
+     "url": "https://ncez.pzh.gov.pl/dzieci-i-mlodziez/zywienie-zdrowych-niemowlat-zaktualizowane-wytyczne/",
+     "phone": null,
+     "hours": null,
+     "language": "pl",
+     "ages": "all",
+     "source": "https://ncez.pzh.gov.pl/dzieci-i-mlodziez/zywienie-zdrowych-niemowlat-zaktualizowane-wytyczne/"
+    }
+   ]
+  },
+  "PT": {
+   "name": {
+    "en": "Portugal",
+    "zh": "葡萄牙"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "SNS 24 (Linha SNS 24)",
+      "zh": "SNS 24 国家卫生服务热线"
+     },
+     "text": {
+      "en": "National Health Service line giving clinical advice and triage by phone, including for babies and children; it transfers emergencies to INEM.",
+      "zh": "葡萄牙国家卫生服务热线，提供电话健康咨询和分诊（含婴幼儿），紧急情况转接国家急救中心。"
+     },
+     "url": "https://www.sns24.gov.pt/",
+     "phone": "808 24 24 24",
+     "hours": {
+      "en": "24/7 (call charges may apply)",
+      "zh": "24 小时（可能产生话费）"
+     },
+     "language": "pt",
+     "ages": "all",
+     "source": "https://www.gov.pt/guias/contactos-de-emergencia-em-portugal"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Linha SOS Amamentação",
+      "zh": "SOS 母乳喂养热线"
+     },
+     "text": {
+      "en": "Breastfeeding support phone line listed by the public hospital ULS Santa Maria (Lisbon) in its 2026 breastfeeding leaflet.",
+      "zh": "里斯本公立医院 ULS Santa Maria 在其2026年母乳喂养手册中推荐的母乳喂养支持热线。"
+     },
+     "url": "https://www.ulssm.min-saude.pt/wp-content/uploads/2026/05/Aleitamento-materno.pdf",
+     "phone": "21 388 09 15",
+     "hours": {
+      "en": "Weekdays 10:00–18:00",
+      "zh": "工作日 10:00–18:00"
+     },
+     "language": "pt",
+     "ages": "newborn",
+     "source": "https://www.ulssm.min-saude.pt/wp-content/uploads/2026/05/Aleitamento-materno.pdf"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Amamentação – SNS 24",
+      "zh": "母乳喂养 – SNS 24"
+     },
+     "text": {
+      "en": "SNS 24 guidance on exclusive breastfeeding to 6 months, latch and positions, common breast problems, and expressing and storing milk.",
+      "zh": "SNS 24 关于前6个月纯母乳喂养、含乳与姿势、常见乳房问题以及吸奶与储奶的指导。"
+     },
+     "url": "https://www.sns24.gov.pt/pt/tema/saude-da-mulher/amamentacao/",
+     "phone": null,
+     "hours": null,
+     "language": "pt",
+     "ages": "newborn",
+     "source": "https://www.sns24.gov.pt/pt/tema/saude-da-mulher/amamentacao/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Guia para pais – SNS 24",
+      "zh": "家长指南 – SNS 24"
+     },
+     "text": {
+      "en": "SNS 24 parents' guide to caring for a baby, covering breastfeeding, formula when needed, and when to call SNS 24.",
+      "zh": "SNS 24 家长育儿指南，涵盖母乳喂养、必要时的配方奶以及何时拨打 SNS 24。"
+     },
+     "url": "https://www.sns24.gov.pt/pt/tema/prevencao-e-cuidados-de-saude/guia-para-pais/",
+     "phone": null,
+     "hours": null,
+     "language": "pt",
+     "ages": "all",
+     "source": "https://www.sns24.gov.pt/pt/tema/prevencao-e-cuidados-de-saude/guia-para-pais/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Alimentação Saudável dos 0 aos 6 anos (DGS – PNPAS)",
+      "zh": "0至6岁健康饮食（葡萄牙卫生总局国家健康饮食计划）"
+     },
+     "text": {
+      "en": "Directorate-General of Health page on feeding from birth to 6 years: milk feeding, starting solids from 6 months, and foods to avoid in the first year.",
+      "zh": "葡萄牙卫生总局关于0至6岁喂养的页面：奶类喂养、6个月起添加辅食及一岁内应避免的食物。"
+     },
+     "url": "https://alimentacaosaudavel.dgs.pt/alimentacao-saudavel-dos-0-aos-6-anos/",
+     "phone": null,
+     "hours": null,
+     "language": "pt",
+     "ages": "solids",
+     "source": "https://alimentacaosaudavel.dgs.pt/alimentacao-saudavel-dos-0-aos-6-anos/"
+    }
+   ]
+  },
+  "RO": {
+   "name": {
+    "en": "Romania",
+    "zh": "罗马尼亚"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Asociația Consultanților în Lactație din România (ACLR)",
+      "zh": "罗马尼亚哺乳顾问协会"
+     },
+     "text": {
+      "en": "National association of IBCLC lactation consultants (an ELACTA member); runs the project 'Nicio mamă fără sprijin', which offers free breastfeeding consultations to vulnerable mothers.",
+      "zh": "全国性国际认证哺乳顾问（IBCLC）协会（欧洲哺乳顾问协会成员），通过“不让一位母亲孤立无援”项目为弱势母亲提供免费哺乳咨询。"
+     },
+     "url": "https://aclr.eu/",
+     "phone": null,
+     "hours": null,
+     "language": "ro",
+     "ages": "newborn",
+     "source": "https://www.elacta.eu/links/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Alăptarea – UNICEF România",
+      "zh": "母乳喂养 – 联合国儿童基金会罗马尼亚"
+     },
+     "text": {
+      "en": "UNICEF Romania topic page on breastfeeding: exclusive breastfeeding for 6 months, then continued with solids to 2 years or beyond.",
+      "zh": "联合国儿童基金会罗马尼亚办事处母乳喂养专题页：纯母乳喂养6个月，之后添加辅食并继续母乳喂养至2岁或更久。"
+     },
+     "url": "https://www.unicef.org/romania/ro/topics/al%C4%83ptarea",
+     "phone": null,
+     "hours": null,
+     "language": "ro",
+     "ages": "newborn",
+     "source": "https://www.unicef.org/romania/ro/topics/al%C4%83ptarea"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "5 common breastfeeding problems – UNICEF Romania",
+      "zh": "五个常见母乳喂养问题 – 联合国儿童基金会罗马尼亚"
+     },
+     "text": {
+      "en": "UNICEF Romania guide to latch, low milk supply, engorgement, cracked nipples and mastitis, and when to seek help.",
+      "zh": "联合国儿童基金会罗马尼亚关于含乳、奶量不足、乳房胀痛、乳头皲裂和乳腺炎的指南，并说明何时求助。"
+     },
+     "url": "https://www.unicef.org/romania/stories/5-common-breastfeeding-problems",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://www.unicef.org/romania/stories/5-common-breastfeeding-problems"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Feeding your baby: 6–12 months – UNICEF Parenting",
+      "zh": "6–12个月宝宝喂养 – 联合国儿童基金会育儿"
+     },
+     "text": {
+      "en": "UNICEF guide to starting solids alongside breastmilk from 6 months: amounts, textures and food variety.",
+      "zh": "联合国儿童基金会关于从6个月起在母乳之外添加辅食的指南，涵盖分量、性状和食物多样性。"
+     },
+     "url": "https://www.unicef.org/parenting/food-nutrition/feeding-your-baby-6-12-months",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "solids",
+     "source": "https://www.unicef.org/parenting/food-nutrition/feeding-your-baby-6-12-months"
+    }
+   ]
+  },
+  "SE": {
+   "name": {
+    "en": "Sweden",
+    "zh": "瑞典"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "1177",
+      "zh": "1177 瑞典全国医疗咨询热线"
+     },
+     "text": {
+      "en": "Nurses give round-the-clock medical advice and direct you to the right care; call 112 if life-threatening.",
+      "zh": "护士全天候提供医疗建议并指引就医；危及生命时请拨112。"
+     },
+     "url": "https://www.1177.se/hitta-vard/kontaktkort/1177-Pa-telefon/",
+     "phone": "1177",
+     "hours": {
+      "en": "24 hours a day, every day",
+      "zh": "每天24小时"
+     },
+     "language": "sv",
+     "ages": "all",
+     "source": "https://www.1177.se/hitta-vard/kontaktkort/1177-Pa-telefon/"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Amningshjälpen",
+      "zh": "母乳喂养互助协会"
+     },
+     "text": {
+      "en": "Volunteer 'Hjälpmammor' give free breastfeeding advice by phone, SMS and email; the site lists each helper's own number by county.",
+      "zh": "志愿“帮助妈妈”通过电话、短信和邮件免费提供母乳喂养建议，网站按地区列出各志愿者的电话。"
+     },
+     "url": "https://www.amningshjalpen.se/radgivning/ring-en-hjalpmamma",
+     "phone": null,
+     "hours": {
+      "en": "Call volunteers only between 09:00 and 21:00",
+      "zh": "仅限09:00–21:00致电志愿者"
+     },
+     "language": "sv",
+     "ages": "newborn",
+     "source": "https://www.amningshjalpen.se/radgivning/ring-en-hjalpmamma"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "1177 – Amning och flaskmatning",
+      "zh": "1177：母乳喂养与奶瓶喂养"
+     },
+     "text": {
+      "en": "Articles and films on breastfeeding, infant formula and bottle feeding.",
+      "zh": "关于母乳喂养、配方奶和奶瓶喂养的文章与视频。"
+     },
+     "url": "https://www.1177.se/barn--gravid/att-skota-ett-nyfott-barn/amning-och-flaskmatning/",
+     "phone": null,
+     "hours": null,
+     "language": "sv",
+     "ages": "newborn",
+     "source": "https://www.1177.se/barn--gravid/att-skota-ett-nyfott-barn/amning-och-flaskmatning/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "1177 – Mat och dryck för barn",
+      "zh": "1177：儿童饮食"
+     },
+     "text": {
+      "en": "Advice on starting solids with small tasting portions around six months and on children's food and drink.",
+      "zh": "介绍约6个月起以少量尝味份量开始添加辅食及儿童饮食建议。"
+     },
+     "url": "https://www.1177.se/barn--gravid/att-ta-hand-om-barn/mat-och-dryck-for-barn/",
+     "phone": null,
+     "hours": null,
+     "language": "sv",
+     "ages": "solids",
+     "source": "https://www.1177.se/barn--gravid/att-ta-hand-om-barn/mat-och-dryck-for-barn/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Livsmedelsverket – Spädbarn",
+      "zh": "瑞典食品局：婴儿饮食"
+     },
+     "text": {
+      "en": "The Swedish Food Agency's official dietary advice for infants under one year.",
+      "zh": "瑞典食品局针对1岁以下婴儿的官方饮食建议。"
+     },
+     "url": "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/barn-och-ungdomar/spadbarn/",
+     "phone": null,
+     "hours": null,
+     "language": "sv",
+     "ages": "all",
+     "source": "https://www.livsmedelsverket.se/matvanor-halsa--miljo/kostrad/barn-och-ungdomar/spadbarn/"
+    }
+   ]
+  },
+  "SG": {
+   "name": {
+    "en": "Singapore",
+    "zh": "新加坡"
+   },
+   "emergency": "995",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "NurseFirst Helpline",
+      "zh": "NurseFirst 护士咨询热线"
+     },
+     "text": {
+      "en": "Free advice from trained nurses on the right care option for non-life-threatening conditions.",
+      "zh": "由受训护士免费就非危及生命的状况提供就医建议。"
+     },
+     "url": "https://www.moh.gov.sg/newsroom/nation-wide-trial-to-refer-non-life-threatening-995-calls-to-the-nursefirst-helpline/",
+     "phone": "6262 6262",
+     "hours": {
+      "en": "8am–11pm daily",
+      "zh": "每日上午8点至晚上11点"
+     },
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.moh.gov.sg/newsroom/nation-wide-trial-to-refer-non-life-threatening-995-calls-to-the-nursefirst-helpline/"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Breastfeeding Mothers' Support Group (Singapore)",
+      "zh": "新加坡母乳妈妈支援团体（BMSG）"
+     },
+     "text": {
+      "en": "Volunteer counsellors offer breastfeeding support by phone and WhatsApp.",
+      "zh": "志愿辅导员通过电话和WhatsApp提供母乳喂养支持。"
+     },
+     "url": "https://www.breastfeeding.org.sg/",
+     "phone": "+65 6339 3558",
+     "hours": null,
+     "language": "en",
+     "ages": "newborn",
+     "source": "https://www.healthhub.sg/live-healthy/baby-services-support-groups-and-helplines-for-baby-care"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "HealthHub Parent Hub: 0-2 Years - Healthy Diet",
+      "zh": "HealthHub 家长中心：0-2岁健康饮食"
+     },
+     "text": {
+      "en": "Health Promotion Board guidance on breastfeeding, formula milk and starting solids.",
+      "zh": "保健促进局关于母乳喂养、配方奶和添加辅食的指南。"
+     },
+     "url": "https://www.healthhub.sg/programmes/early-nutrition-for-babies",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.healthhub.sg/programmes/early-nutrition-for-babies"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "HealthHub: Getting Baby Started on Solids",
+      "zh": "HealthHub：开始给宝宝添加辅食"
+     },
+     "text": {
+      "en": "Practical tips on when and how to introduce your baby's first solid foods.",
+      "zh": "关于何时及如何为宝宝添加第一口辅食的实用建议。"
+     },
+     "url": "https://www.healthhub.sg/live-healthy/getting-baby-started-on-solids",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "solids",
+     "source": "https://www.healthhub.sg/live-healthy/getting-baby-started-on-solids"
+    }
+   ]
+  },
+  "SI": {
+   "name": {
+    "en": "Slovenia",
+    "zh": "斯洛文尼亚"
+   },
+   "emergency": "112",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "La Leche League Slovenija",
+      "zh": "国际母乳会斯洛文尼亚分会"
+     },
+     "text": {
+      "en": "Volunteer breastfeeding counsellors recommended by the national public health institute; contact them by phone or message via the contacts page.",
+      "zh": "由国家公共卫生研究所推荐的志愿母乳喂养顾问组织，可通过联系页面电话或留言联系。"
+     },
+     "url": "https://www.dojenje.net/kontakti",
+     "phone": null,
+     "hours": null,
+     "language": "sl",
+     "ages": "newborn",
+     "source": "https://zdaj.net/poporodno-obdobje/dojenje/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Prehrana zdravega dojenčka – Zdaj.net (NIJZ)",
+      "zh": "健康婴儿的营养 – Zdaj.net（斯洛文尼亚国家公共卫生研究所）"
+     },
+     "text": {
+      "en": "National Institute of Public Health guidance: exclusive breastfeeding for 6 months, formula when needed, and starting solids from the sixth month (not before week 17).",
+      "zh": "国家公共卫生研究所指南：前6个月纯母乳，必要时配方奶，第6个月起添加辅食（不早于第17周）。"
+     },
+     "url": "https://zdaj.net/novorojencek-in-dojencek/skrb-za-zdravje/prehrana-zdravega-dojencka/",
+     "phone": null,
+     "hours": null,
+     "language": "sl",
+     "ages": "all",
+     "source": "https://zdaj.net/novorojencek-in-dojencek/skrb-za-zdravje/prehrana-zdravega-dojencka/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Dojenje – Zdaj.net (NIJZ)",
+      "zh": "母乳喂养 – Zdaj.net（斯洛文尼亚国家公共卫生研究所）"
+     },
+     "text": {
+      "en": "NIJZ article on breastfeeding basics, common problems like cracked nipples and mastitis, and where to get support.",
+      "zh": "国家公共卫生研究所关于母乳喂养基础、乳头皲裂和乳腺炎等常见问题以及求助渠道的文章。"
+     },
+     "url": "https://zdaj.net/poporodno-obdobje/dojenje/",
+     "phone": null,
+     "hours": null,
+     "language": "sl",
+     "ages": "newborn",
+     "source": "https://zdaj.net/poporodno-obdobje/dojenje/"
+    }
+   ]
+  },
+  "SK": {
+   "name": {
+    "en": "Slovakia",
+    "zh": "斯洛伐克"
+   },
+   "emergency": "112 / 155",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "Zdravotnícka poradenská linka 116 117",
+      "zh": "116 117 健康咨询热线"
+     },
+     "text": {
+      "en": "Free national non-emergency health advice line (since 1 Jan 2026) run by the Emergency Medical Service Operations Centre; health workers advise on minor illness and say where to find open emergency departments for children and adults and on-duty pharmacies.",
+      "zh": "由急救医疗服务调度中心运营的全国免费非紧急健康咨询热线（2026年1月1日起），医护人员就轻症提供建议，并告知开放的儿童及成人急诊和值班药房。"
+     },
+     "url": "https://www.teleoff.gov.sk/urad/aktuality/tlacove-spravy/nova-linka-zdravotnicku-poradensku-sluzbu-urad-pridelil-cislo-116117-operacnemu-stredisku-zachrannej-zdravotnej-sluzby-sr.html",
+     "phone": "116 117",
+     "hours": {
+      "en": "24 hours a day, 7 days a week",
+      "zh": "全年无休，24小时"
+     },
+     "language": "sk",
+     "ages": "all",
+     "source": "https://www.teleoff.gov.sk/urad/aktuality/tlacove-spravy/nova-linka-zdravotnicku-poradensku-sluzbu-urad-pridelil-cislo-116117-operacnemu-stredisku-zachrannej-zdravotnej-sluzby-sr.html"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "MAMILA, o. z.",
+      "zh": "MAMILA 母乳喂养协会"
+     },
+     "text": {
+      "en": "National breastfeeding support association with an online breastfeeding counselling service and a nationwide list of lactation counsellors.",
+      "zh": "全国性母乳喂养支持协会，提供在线哺乳咨询以及全国哺乳顾问名单。"
+     },
+     "url": "https://www.mamila.sk/sk/pre-matky/poradna-dojcenia/",
+     "phone": null,
+     "hours": null,
+     "language": "sk",
+     "ages": "newborn",
+     "source": "https://www.mamila.sk/sk/kontakt/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Pomoc pri dojčení (najčastejšie problémy) – MAMILA",
+      "zh": "母乳喂养常见问题帮助 – MAMILA"
+     },
+     "text": {
+      "en": "MAMILA's parent guide to common breastfeeding problems such as latch, milk supply and sore nipples.",
+      "zh": "MAMILA 面向家长的母乳喂养常见问题指南，涵盖含乳、奶量和乳头疼痛等。"
+     },
+     "url": "https://www.mamila.sk/sk/pre-matky/pomoc-pri-dojceni/",
+     "phone": null,
+     "hours": null,
+     "language": "sk",
+     "ages": "newborn",
+     "source": "https://www.mamila.sk/sk/pre-matky/pomoc-pri-dojceni/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "Počiatočná dojčenská výživa – Úrad verejného zdravotníctva SR",
+      "zh": "婴儿起始配方奶 – 斯洛伐克公共卫生局"
+     },
+     "text": {
+      "en": "Public Health Authority page explaining infant formula (stage 1) as the food for the first months until complementary foods are introduced.",
+      "zh": "公共卫生局页面，说明婴儿起始配方奶（1段）是添加辅食前最初几个月的食物。"
+     },
+     "url": "https://www.uvzsr.sk/web/uvz/pociatocna-dojcenska-vyziva",
+     "phone": null,
+     "hours": null,
+     "language": "sk",
+     "ages": "newborn",
+     "source": "https://www.uvzsr.sk/web/uvz/pociatocna-dojcenska-vyziva"
+    }
+   ]
+  },
+  "TW": {
+   "name": {
+    "en": "Taiwan",
+    "zh": "台湾"
+   },
+   "emergency": "119",
+   "resources": [
+    {
+     "kind": "health_line",
+     "name": {
+      "en": "Health Promotion Administration Maternal and Infant Care Hotline",
+      "zh": "國民健康署 孕產兒關懷專線（国民健康署 孕产儿关怀专线）"
+     },
+     "text": {
+      "en": "Free local health authority line for pregnancy, postpartum, breastfeeding and baby-care questions, in Mandarin, Taiwanese, Indonesian and Vietnamese.",
+      "zh": "当地卫生部门的免费专线，解答孕期、产后、母乳喂养和育婴问题，提供华语、台语、印尼语和越南语服务。"
+     },
+     "url": "https://mammy.hpa.gov.tw/",
+     "phone": "0800-870-870",
+     "hours": {
+      "en": "Mon–Fri 9am–5pm (except public holidays); leave a message outside hours for a callback",
+      "zh": "周一至周五上午9时至下午5时（法定假日除外）；非服务时间可留言，工作日回电"
+     },
+     "language": "zh-Hant",
+     "ages": "all",
+     "source": "https://mohw.gov.tw/cp-16-85766-1.html"
+    },
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Taiwan Breastfeeding Association",
+      "zh": "社團法人台灣母乳協會（台湾母乳协会）"
+     },
+     "text": {
+      "en": "Non-profit mother-support association offering breastfeeding consultation by email.",
+      "zh": "非营利母亲支援协会，可通过电子邮件提供母乳喂养咨询。"
+     },
+     "url": "https://www.breastfeeding.org.tw/",
+     "phone": null,
+     "hours": null,
+     "language": "zh-Hant",
+     "ages": "newborn",
+     "source": "https://www.breastfeeding.org.tw/"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "HPA Maternal and Infant Care Website",
+      "zh": "國民健康署 孕產兒關懷網站（国民健康署 孕产儿关怀网站）"
+     },
+     "text": {
+      "en": "Local health authority site on pregnancy, breastfeeding and infant care, with local breastfeeding clinics and nursing-room maps.",
+      "zh": "当地卫生部门网站，涵盖孕期、母乳喂养和婴儿照护，并提供各地母乳门诊与哺乳室地图。"
+     },
+     "url": "https://mammy.hpa.gov.tw/",
+     "phone": null,
+     "hours": null,
+     "language": "zh-Hant",
+     "ages": "all",
+     "source": "https://www.mohw.gov.tw/fp-3803-45783-1.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "HPA Breastfeeding",
+      "zh": "衛生福利部國民健康署 - 母乳哺育（国民健康署 - 母乳哺育）"
+     },
+     "text": {
+      "en": "Official breastfeeding section with latching, positioning and milk-expression videos.",
+      "zh": "官方母乳哺育专区，含含乳、哺喂姿势和挤奶教学影片。"
+     },
+     "url": "https://www.hpa.gov.tw/Pages/List.aspx?nodeid=389",
+     "phone": null,
+     "hours": null,
+     "language": "zh-Hant",
+     "ages": "newborn",
+     "source": "https://www.hpa.gov.tw/Pages/List.aspx?nodeid=389"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "HPA Infant Nutrition Handbook (0–12 months)",
+      "zh": "國民健康署 嬰兒期營養手冊（婴儿期营养手册）"
+     },
+     "text": {
+      "en": "Local health authority handbook on feeding from birth to 12 months, including adding complementary foods.",
+      "zh": "当地卫生部门出版的0至12个月喂养手册，包括添加辅食。"
+     },
+     "url": "https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=485&pid=8338",
+     "phone": null,
+     "hours": null,
+     "language": "zh-Hant",
+     "ages": "all",
+     "source": "https://www.hpa.gov.tw/Pages/Detail.aspx?nodeid=485&pid=8338"
+    }
+   ]
+  },
+  "US": {
+   "name": {
+    "en": "United States",
+    "zh": "美国"
+   },
+   "emergency": "911",
+   "resources": [
+    {
+     "kind": "breastfeeding",
+     "name": {
+      "en": "Office on Women's Health (OWH) Helpline",
+      "zh": "Office on Women's Health Helpline（美国卫生部妇女健康办公室热线）"
+     },
+     "text": {
+      "en": "Federal helpline staffed by breastfeeding peer counselors who answer breastfeeding questions and refer to other resources.",
+      "zh": "联邦政府热线，由母乳喂养同伴咨询员解答哺乳问题并转介其他资源。"
+     },
+     "url": "https://womenshealth.gov/breastfeeding/learning-breastfeed/finding-breastfeeding-support-and-information",
+     "phone": "1-800-994-9662",
+     "hours": {
+      "en": "Monday–Friday, 9am–6pm ET (closed federal holidays)",
+      "zh": "周一至周五，美东时间上午9点至下午6点（联邦假日休息）"
+     },
+     "language": "en",
+     "ages": "all",
+     "source": "https://womenshealth.gov/breastfeeding/learning-breastfeed/finding-breastfeeding-support-and-information"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "CDC – Infant and Toddler Nutrition",
+      "zh": "CDC（美国疾病控制与预防中心）– 婴幼儿营养"
+     },
+     "text": {
+      "en": "CDC guidance on breastfeeding, formula and bottle feeding, and when, what and how to introduce solids.",
+      "zh": "CDC关于母乳喂养、配方奶与奶瓶喂养以及辅食添加时机和方法的指导。"
+     },
+     "url": "https://www.cdc.gov/infant-toddler-nutrition/index.html",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.cdc.gov/infant-toddler-nutrition/index.html"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "HealthyChildren.org (American Academy of Pediatrics) – Baby nutrition",
+      "zh": "HealthyChildren.org（美国儿科学会）– 婴儿营养"
+     },
+     "text": {
+      "en": "AAP parent site covering bottle feeding, feeding amounts and schedules, supplements and starting solids.",
+      "zh": "美国儿科学会家长网站，涵盖奶瓶喂养、喂养量与频率、营养补充及添加辅食。"
+     },
+     "url": "https://www.healthychildren.org/English/ages-stages/baby/feeding-nutrition/Pages/default.aspx",
+     "phone": null,
+     "hours": null,
+     "language": "en",
+     "ages": "all",
+     "source": "https://www.healthychildren.org/English/ages-stages/baby/feeding-nutrition/Pages/default.aspx"
+    },
+    {
+     "kind": "guide",
+     "name": {
+      "en": "HealthyChildren.org – Nutrición (Spanish)",
+      "zh": "HealthyChildren.org（美国儿科学会）– 婴儿营养（西班牙语版）"
+     },
+     "text": {
+      "en": "Spanish-language version of the AAP baby nutrition section.",
+      "zh": "美国儿科学会婴儿营养栏目的西班牙语版本。"
+     },
+     "url": "https://www.healthychildren.org/Spanish/ages-stages/baby/feeding-nutrition/Paginas/default.aspx",
+     "phone": null,
+     "hours": null,
+     "language": "es",
+     "ages": "all",
+     "source": "https://www.healthychildren.org/Spanish/ages-stages/baby/feeding-nutrition/Paginas/default.aspx"
+    }
+   ]
+  }
+ }
+}

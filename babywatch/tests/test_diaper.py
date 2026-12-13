@@ -242,3 +242,16 @@ def test_no_peek_during_a_change():
     run(v, 0, 20, 0.0)
     v.changing = True
     assert run(v, 20, 1300, 0.0, step=5) == []
+
+
+
+def test_bath_claims_nearby_out_of_cot_segment():
+    """A logged bath keeps the out-of-cot segment around it from being written as a feed (app.drop_bath_segments)."""
+    import pytest
+    app = pytest.importorskip("app")
+    segs = [(0, 600), (4000, 6000)]
+    assert app.drop_bath_segments(segs, []) == segs
+    assert app.drop_bath_segments(segs, [300]) == [(4000, 6000)]           # bath inside the first segment
+    assert app.drop_bath_segments(segs, [600 + 14 * 60]) == [(4000, 6000)]  # just after it, within the margin
+    assert app.drop_bath_segments(segs, [2500]) == segs                     # in the gap, > 15 min from both
+    assert app.drop_bath_segments(segs, [5000]) == [(0, 600)]

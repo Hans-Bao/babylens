@@ -19,7 +19,7 @@ Built on Frigate, MQTT and Home Assistant. Runs on your own server — video nev
 - **Automatic feed windows** — neither in the cot nor on the changing table = feeding / burping. The time window
   is logged when the baby is put back down; a parent fills in the amount.
 - **Cry detection and logging** — Frigate's YAMNet hears when crying starts and stops; the optional [babycry](https://github.com/Hans-Bao/babycry) add-on confirms it is really a baby crying and suggests likely reasons from the care log (time since last feed, awake time, nappy). Each episode becomes a "crying" note in Baby Buddy.
-- **Quick-log phone page** (`quicklog`) — one tap to log feeds, nappies, pumping and sleep; Chinese / English;
+- **Quick-log phone page** (`quicklog`) — one tap to log feeds, nappies, pumping, sleep and baths; Chinese / English;
   merges with camera records instead of duplicating them.
 - **Daily report** — sleep, feeds and nappies compared with reference ranges for the baby's age, a 7-day sleep
   trend, and age-based tips with sources.
@@ -98,6 +98,8 @@ babywatch. Home Assistant and Zigbee are optional.
 | Storage | Continuous recording ≈ 5 GB/day (2.8K main stream); size for your retention | External SSD / NAS |
 | Network | Camera and server on the same LAN, camera on a fixed IP | DHCP reservation |
 | Remote access (optional) | Tailscale or another VPN. **Do not** port-forward to the internet | Tailscale |
+
+What to buy, with a floor-stand placement guide and an optional spare-Mac-mini setup: [`docs/HARDWARE.md`](docs/HARDWARE.md).
 
 ## Quick start
 
@@ -222,7 +224,7 @@ switches (baby in cot, camera on changing table). Entity names are in Chinese by
 [Adapting](#adapting-it-to-your-setup).
 
 **quicklog API** — `GET /api/state`, `GET /api/report?day=YYYY-MM-DD`, plus write endpoints for feeds, nappies,
-pumping and sleep (see `quicklog/app.py`). With a PIN set, send an `X-Pin` header; `X-Lang: en` returns English
+pumping, sleep and baths (see `quicklog/app.py`). With a PIN set, send an `X-Pin` header; `X-Lang: en` returns English
 error messages.
 
 ## How it works
@@ -303,7 +305,7 @@ raising an alarm; an unfinished day isn't judged on totals.
 | **Fixed camera (no PTZ)** | `TABLE_VISIT=0`. Sleep and in-cot detection work; nappy changes and feed windows aren't logged automatically |
 | **Two cameras** (cot + changing table) | Code change needed: babywatch assumes one camera switching between presets (`TableVisit` in `babywatch/diaper.py`). Read the table from a second stream and drop the turning logic |
 | **Camera not called `nursery`** | Camera and go2rtc stream names in `frigate/config.yml.template`; `STREAM_URL` and `FRIGATE_CAMERA` for babywatch in `docker-compose.yml` |
-| **Outside Australia** | `quicklog/guide.py`: reference ranges, tips, the vaccine schedule (`MILESTONES`) and helplines (`HELP`) follow Australian official sources. Replace them with local authoritative sources and **keep a source link on every item** |
+| **Outside Australia** | Pick your region on the phone page (or `REGION=` in `.env`): the report then shows that region's feeding guides, helplines and emergency number from `quicklog/regions.json` (42 regions, each item with the page it was verified on). Reference ranges and tips in `quicklog/guide.py` follow Australian sources and are labelled as such; the vaccine schedule is shown for Australia only. Add or correct a region for your own install in `data/babylens/regions.local.json` (same shape; kept across updates), or upstream in `regions.json`, **keeping a source link on every item** |
 | **Language** | quicklog ships Chinese / English (`I18N` in `quicklog/static/app.js`). babywatch logs, Home Assistant entity names and Baby Buddy notes are Chinese — change them in `babywatch/app.py` |
 | **Not using Baby Buddy** | babywatch writes records in the `log_*` functions of `babywatch/app.py`; quicklog uses Baby Buddy's REST API. Swap in your record system's API |
 | **Server isn't a Mac** | No change needed; on Linux you can enable hardware decoding in Frigate |
@@ -354,7 +356,8 @@ Usage is documented at the top of each file.
 ## Known limitations
 
 - The camera can't tell wet from dirty: changes are logged as "wet" until a parent confirms.
-- It can't tell soothing from feeding: all time out of the cot is logged as a feed window — delete it if it wasn't.
+- It can't tell soothing from feeding: time out of the cot is logged as a feed window — delete it if it wasn't. A
+  bath logged in quicklog (before the baby goes back in the cot) keeps that stretch from being logged as a feed.
 - YOLOX-X also detects adults: an adult leaning over the cot for a long time may be taken for the baby.
 - The changing-table view only shows part of the cot: a put-down on the hidden side is found by the 20-minute peek.
 - The daily report's advice is general information, **not medical advice**.

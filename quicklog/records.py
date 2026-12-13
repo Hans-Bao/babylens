@@ -27,6 +27,7 @@ MILKS = {"breast milk": "breast_milk", "formula": "formula", "fortified breast m
 COLORS = ["black", "brown", "gray", "green", "orange", "red", "white", "yellow"]
 CRY_LABELS = ["hungry", "burping", "belly_pain", "discomfort", "tired", "diaper", "other", "not_crying"]
 CRY_MARK = "babywatch 哭声"
+BATH_MARK = "quicklog 洗澡"   # bath notes written by quicklog
 
 
 class _Rec(BaseModel):
@@ -78,7 +79,12 @@ class Cry(_Rec):
     probability: float | None = Field(None, ge=0, le=1)   # babycry's highest probability that it is crying
 
 
-Record = Annotated[Union[Sleep, Feed, Diaper, Pump, Cry], Field(discriminator="type")]
+class Bath(_Rec):
+    type: Literal["bath"]
+    time: datetime
+
+
+Record = Annotated[Union[Sleep, Feed, Diaper, Pump, Cry, Bath], Field(discriminator="type")]
 
 
 class Child(BaseModel):
@@ -128,6 +134,8 @@ def from_babybuddy(kind: str, row: dict, tz) -> dict | None:
                 "amount_ml": row.get("amount"), "source": _source(notes), "note": notes, **base}
     if kind == "notes":
         text = row.get("note") or ""
+        if BATH_MARK in text:
+            return {"type": "bath", "time": _local(row["time"], tz), "source": "manual", "note": text, **base}
         if CRY_MARK not in text:
             return None
         field = lambda k, p=r"[\w.,:-]+": (m.group(1) if (m := re.search(rf"\b{k}=({p})", text)) else None)  # noqa: E731
@@ -172,6 +180,14 @@ def cry_note_text(rec: Cry) -> str:
     return f"{head}\n{CRY_MARK} · {' '.join(parts)} · 导入"
 
 
+BATH_TAG = "洗澡"
+
+
+def bath_note_text() -> str:
+    """Note text for a bath: a readable first line, then the marker quicklog and the report look for."""
+    return f"洗澡 Bath\n{BATH_MARK}"
+
+
 def to_babybuddy(rec, child_id: int) -> tuple[str, dict]:
     """BabyLens record -> (Baby Buddy endpoint, request body)."""
     iso = lambda t: t.isoformat()  # noqa: E731
@@ -195,10 +211,13 @@ def to_babybuddy(rec, child_id: int) -> tuple[str, dict]:
     if rec.type == "cry":
         text = rec.note if CRY_MARK in rec.note else cry_note_text(rec)
         return "/api/notes/", {"child": child_id, "time": iso(rec.start), "note": text, "tags": ["哭闹"]}
+    if rec.type == "bath":
+        text = rec.note if BATH_MARK in rec.note else bath_note_text()
+        return "/api/notes/", {"child": child_id, "time": iso(rec.time), "note": text, "tags": [BATH_TAG]}
     raise ValueError(rec.type)
 
 
 def key(rec) -> tuple[str, str]:
     """For de-duplication: same type and same start time (to the minute) count as the same record."""
-    t = rec.time if rec.type == "diaper" else rec.start
+    t = rec.time if rec.type in ("diaper", "bath") else rec.start
     return rec.type, t.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M")

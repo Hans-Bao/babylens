@@ -238,6 +238,8 @@ def log_diaper_to_babybuddy(start: float, end: float) -> None:
 
 
 FEED_NOTE = "，时长按摄像头（离床/换完尿布 → 放回婴儿床）"
+BATH_MARK = "quicklog 洗澡"   # bath notes written by quicklog: time out of the cot around a bath isn't a feed
+BATH_MARGIN_S = 15 * 60       # a bath logged within this margin of an out-of-cot segment claims that segment
 FEED_AUTO_NOTE = "babywatch 自动记录（喂奶时间按摄像头：离床/换完尿布 → 放回婴儿床），奶量待补"
 # Automatic feed logging (when off, only fill in durations for manually logged bottle feeds; no new records)
 LOG_FEED = os.environ.get("BABYWATCH_LOG_FEED", "1").lower() not in ("0", "false", "no", "off", "")
@@ -248,6 +250,12 @@ def pick_segment(segments: list[tuple[float, float]], at: float | None) -> tuple
     if at is None:
         return max(segments, key=lambda seg: seg[1] - seg[0])
     return min(segments, key=lambda seg: 0 if seg[0] <= at <= seg[1] else min(abs(at - seg[0]), abs(at - seg[1])))
+
+
+def drop_bath_segments(segments: list[tuple[float, float]], baths: list[float]) -> list[tuple[float, float]]:
+    """Remove out-of-cot segments that contain (or are within BATH_MARGIN_S of) a logged bath."""
+    return [(s, e) for s, e in segments
+            if not any(s - BATH_MARGIN_S <= b <= e + BATH_MARGIN_S for b in baths)]
 
 
 def log_feed_window(segments: list[tuple[float, float]]) -> None:
@@ -266,6 +274,21 @@ def log_feed_window(segments: list[tuple[float, float]]) -> None:
     hm = lambda t: datetime.fromtimestamp(t).strftime("%H:%M")
     first, last = segments[0][0], segments[-1][1]
     try:
+        resp = requests.get(f"{BABYBUDDY_URL}/api/notes/", headers=headers, timeout=10, params={
+            "child": BABYBUDDY_CHILD_ID, "limit": 50,
+            "date_min": utc(first - BATH_MARGIN_S), "date_max": utc(last + BATH_MARGIN_S)})
+        resp.raise_for_status()
+        baths = [datetime.fromisoformat(n["time"]).timestamp() for n in resp.json().get("results", [])
+                 if BATH_MARK in (n.get("note") or "")]
+        if baths:
+            kept = drop_bath_segments(segments, baths)
+            if not kept:
+                log.info("这段离床时间记了洗澡，不记为喂奶")
+                return
+            if len(kept) < len(segments):
+                log.info("离床期间有 %d 段挨着洗澡记录，不算喂奶", len(segments) - len(kept))
+            segments = kept
+            first, last = segments[0][0], segments[-1][1]
         resp = requests.get(f"{BABYBUDDY_URL}/api/feedings/", headers=headers, timeout=10, params={
             "child": BABYBUDDY_CHILD_ID, "limit": 50, "end_min": utc(first - 600), "start_max": utc(last)})
         resp.raise_for_status()

@@ -22,3 +22,6 @@ __pycache__/
 .DS_Store
 .vscode/
 .idea/
+
+# Agent skill packages (kept outside this repo)
+skill/

@@ -100,6 +100,7 @@ services:
       BABYBUDDY_API_KEY: ${BABYBUDDY_API_KEY}
       BABYBUDDY_CHILD_ID: ${BABYBUDDY_CHILD_ID:-1}
       QUICKLOG_PIN: ${QUICKLOG_PIN:-}
+      REGION: ${REGION:-}
     volumes:
       # where.json written by babywatch (baby in cot / on changing table / feeding & burping), shown at page top
       # Reads babywatch's where.json and cry clips; when a parent confirms a crying cause the clip is saved to
@@ -107,6 +108,8 @@ services:
       - ./data/babywatch:/babywatch
       # Exports the previous day's records daily at 00:10 (babylens.records v1 JSON)
       - ./data/exports:/exports
+      # quicklog settings (the family's region) and regions.local.json (regions the family adds or corrects)
+      - ./data/babylens:/data
     ports:
       - "8090:8090"
 

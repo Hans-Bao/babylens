@@ -93,6 +93,10 @@ const I18N = {
     feed_cam: "摄像头记录", ask_feed_ml: "这次喝了多少 ml？", feed_amount_set: (ml) => `已补奶量 ${ml} ml`,
     cam_unconfirmed: "摄像头记录 · 大小便待确认", cam_confirmed: "摄像头记录",
     color_set: (c) => `颜色：${c}`, sleep_started: (w) => `开始记录睡眠${w}`, undone: "已撤销",
+    region_title: "你们在哪个国家或地区？", region_hint: "日报里的喂养资料和求助电话按这里显示，以后可以在日报页面改。列表里没有的话请选“其他地区”，不要选邻近的国家：各地的急救和热线号码不一样。",
+    region_other: "其他地区", save: "保存", region_set: (x) => `地区：${x}`,
+    h_bath: "洗澡 <span>Bath</span>", bath_btn: "洗澡<small>Bath</small>", bath: "洗澡",
+    bath_logged: (w) => `已记录洗澡${w}`, today_bath: (n) => `洗澡 ${n} 次`,
   },
   en: {
     app: "Baby Log", conn: "Connection", bb_link: "Full records ›", report_link: "Report ›", status: "Current status",
@@ -171,6 +175,10 @@ const I18N = {
     feed_cam: "Camera", ask_feed_ml: "How many ml did he drink?", feed_amount_set: (ml) => `Amount added: ${ml} ml`,
     cam_unconfirmed: "Camera · wet/solid not confirmed", cam_confirmed: "Camera",
     color_set: (c) => `Colour: ${c}`, sleep_started: (w) => `Sleep started${w}`, undone: "Undone",
+    region_title: "Which country or region are you in?", region_hint: "The report shows feeding guides and helplines for it. You can change it on the report page. Not listed? Pick “Somewhere else” rather than a neighbouring country: emergency and helpline numbers differ.",
+    region_other: "Somewhere else", save: "Save", region_set: (x) => `Region: ${x}`,
+    h_bath: "Bath", bath_btn: "Bath", bath: "Bath",
+    bath_logged: (w) => `Bath logged${w}`, today_bath: (n) => `${n} ${n === 1 ? "bath" : "baths"}`,
   },
 };
 
@@ -322,7 +330,8 @@ function render() {
 
   const d = S.today;
   setCard("#st-today", t.today_feeds(d.feedings), [t.today_wet(d.wet), t.today_solid(d.solid), t.today_sleep(hm(d.sleep_seconds)),
-    d.pumps ? t.today_pump(d.pumps, d.pump_ml) : "", d.cries ? t.today_cry(d.cries, cryDur(d.cry_seconds)) : ""].filter(Boolean).join(" · "));
+    d.pumps ? t.today_pump(d.pumps, d.pump_ml) : "", d.cries ? t.today_cry(d.cries, cryDur(d.cry_seconds)) : "",
+    d.baths ? t.today_bath(d.baths) : ""].filter(Boolean).join(" · "));
 
   // Suggested side for the next feed
   $$("#breast-buttons .badge").forEach((b) => b.remove());
@@ -417,6 +426,9 @@ function renderRecent() {
       what = t.cry;
       sub = t.cry_sub(cryDur(r.duration), r.reason ? t.reasons[r.reason] || r.reason : "",
                       r.actual ? t.reasons[r.actual] || r.actual : "");
+    } else if (r.kind === "notes" && r.bath) {
+      ico = "🛁";
+      what = t.bath;
     } else if (r.kind === "pumping") {
       ico = "🥛";
       what = t.pumping;
@@ -613,6 +625,11 @@ function bind() {
     act(() => api("PATCH", `/api/diaper/${lastPoopId}/color`, { color }), T().color_set(colorName(color)));
   }));
 
+  $("#bath").addEventListener("click", () => {
+    act(() => api("POST", "/api/bath", { minutes_ago: mins() }), T().bath_logged(whenText()),
+      (r) => api("DELETE", `/api/entry/notes/${r.id}`));
+  });
+
   $("#sleep-start").addEventListener("click", () => {
     act(() => api("POST", "/api/sleep/start", { minutes_ago: mins() }), T().sleep_started(whenText()),
       (r) => api("DELETE", `/api/timer/${r.id}`));
@@ -668,7 +685,30 @@ function hideToast() {
 
 bind();
 applyLang();
-refresh();
+refresh().then(askRegion);
+
+// Region: picked once and kept on the server (all carers' phones share it); it decides the report's feeding
+// guides and helplines
+async function askRegion() {
+  let st;
+  try { st = await api("GET", "/api/settings"); } catch { return; }
+  if (st.region) return;
+  const t = T();
+  const dlg = document.createElement("dialog");
+  dlg.className = "sheet";
+  dlg.innerHTML = `<h2>${t.region_title}</h2><p class="sub">${t.region_hint}</p>
+    <select id="region-pick" class="region-select">${st.regions.map((r) => `<option value="${r.code}">${r.name}</option>`).join("")}
+      <option value="OTHER">${t.region_other}</option></select>
+    <div class="sheet-acts"><button type="button" class="primary" data-save>${t.save}</button></div>`;
+  document.body.appendChild(dlg);
+  dlg.querySelector("[data-save]").addEventListener("click", () => {
+    const sel = dlg.querySelector("#region-pick");
+    const name = sel.options[sel.selectedIndex].text;
+    dlg.close();
+    act(() => api("POST", "/api/settings", { region: sel.value }), T().region_set(name));
+  });
+  dlg.showModal();
+}
 
 // Crying episode: parent confirms the actual cause (written back to Baby Buddy; the audio clip is saved
 // as training data)
