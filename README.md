@@ -99,6 +99,8 @@ babywatch. Home Assistant and Zigbee are optional.
 | Network | Camera and server on the same LAN, camera on a fixed IP | DHCP reservation |
 | Remote access (optional) | Tailscale or another VPN. **Do not** port-forward to the internet | Tailscale |
 
+What to buy, with a floor-stand placement guide and an optional spare-Mac-mini setup: [`docs/HARDWARE.md`](docs/HARDWARE.md).
+
 ## Quick start
 
 ### 1. Try the logging app (no camera needed)

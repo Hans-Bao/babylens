@@ -88,6 +88,8 @@ Home Assistant 和 Zigbee 都是可选的。
 | 网络 | 摄像头和服务器在同一局域网，摄像头 IP 固定 | 路由器 DHCP 保留 |
 | 远程访问（可选） | Tailscale 等 VPN，**不要**把端口直接暴露到公网 | Tailscale |
 
+具体买什么、落地支架怎么摆、闲置 Mac mini 的扩展方案，见 [`docs/HARDWARE.zh-CN.md`](docs/HARDWARE.zh-CN.md)。
+
 ---
 
 ## 三、快速开始
