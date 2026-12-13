@@ -1,16 +1,16 @@
-"""生成 Baby Buddy 的中英双语简体中文语言包。
+"""Build Baby Buddy's bilingual (Chinese/English) Simplified Chinese locale.
 
-用法（在项目根目录）：
+Usage (from the project root):
     docker compose cp babybuddy:/app/www/public/locale/zh_HANS/LC_MESSAGES/django.po \
         babybuddy-locale/upstream/zh_HANS.django.po
     uv run --no-project --with polib python3 babybuddy-locale/build.py
     docker compose restart babybuddy
 
-规则：
-- 先用 translations_zh.py 补全缺失翻译、统一术语
-- 短标签（菜单、卡片标题、字段名、按钮）显示为 "中文 English"
-- 句子、提示文字、带占位符或 HTML 的条目、小写片段只显示中文
-- Baby Buddy 升级后重新执行即可；新增的条目在补译前会显示英文
+Rules:
+- translations_zh.py first fills in missing translations and unifies terminology
+- Short labels (menus, card titles, field names, buttons) are shown as "<Chinese> English"
+- Sentences, hint text, entries with placeholders or HTML, and lowercase fragments are shown in Chinese only
+- Just rerun after upgrading Baby Buddy; new entries show in English until translated
 """
 
 import re
@@ -30,7 +30,7 @@ CJK = re.compile(r"[一-鿿]")
 
 
 def is_label(msgid: str) -> bool:
-    """短标签才做双语：大写开头、不含占位符/HTML、不是句子、不超过 5 个词。"""
+    """Only short labels go bilingual: capitalised, no placeholders/HTML, not a sentence, at most 5 words."""
     return (
         msgid[:1].isupper()
         and len(msgid) <= 32
@@ -58,7 +58,7 @@ def main() -> None:
         if e.msgid in ZH:
             zh = ZH[e.msgid]
         elif "fuzzy" in e.flags:
-            zh = ""          # 模糊翻译不可靠，且不在补译表里：留空，显示英文
+            zh = ""          # fuzzy translation is unreliable and not in the supplement table: leave empty -> English
         else:
             zh = e.msgstr_plural.get(0, "") if e.msgid_plural else e.msgstr
             for old, new in REPLACE:
@@ -84,7 +84,7 @@ def main() -> None:
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     po_path, mo_path = OUT_DIR / "django.po", OUT_DIR / "django.mo"
     po.save(str(po_path))
-    # -c 会校验占位符是否与原文一致，有错误直接失败
+    # -c checks that placeholders match the original; fails outright on errors
     subprocess.run(["msgfmt", "-c", "-o", str(mo_path), str(po_path)], check=True)
 
     print(f"条目 {stats['total']}，已翻译 {stats['translated']}，"

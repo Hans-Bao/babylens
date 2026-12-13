@@ -1,7 +1,8 @@
 "use strict";
 
-// 宝宝日报：某一天的睡眠 / 喂奶 / 尿布，和这个月龄的参考范围比较，加上按月龄的提示。
-// 数据来自 /api/report；语言和首页共用（localStorage ql_lang）。
+// Daily report: one day's sleep / feeds / nappies compared with reference ranges for the baby's age,
+// plus age-based tips.
+// Data comes from /api/report; language is shared with the home page (localStorage ql_lang).
 
 const $ = (s) => document.querySelector(s);
 let lang = localStorage.getItem("ql_lang") === "en" ? "en" : "zh";
@@ -18,6 +19,9 @@ const L = {
     feeds_v: (n) => `${n} 次`, feeds_m: (d) => [d.bottle_ml ? `瓶喂共 ${d.bottle_ml} ml` : "", d.avg_gap_s ? `平均隔 ${(d.avg_gap_s / 3600).toFixed(1)} 小时` : ""].filter(Boolean).join(" · "),
     diapers_v: (d) => `湿 ${d.wet} · 便 ${d.solid}`, diapers_m: (d) => `共换 ${d.changes} 次`,
     pump_v: (d) => `${d.pump_ml} ml`, pump_m: (d) => `${d.pumps} 次`,
+    cry: "哭闹", cry_v: (d) => `${d.cries} 次`,
+    ms: (s) => (s < 60 ? `${s} 秒` : s < 3600 ? `${Math.round(s / 60)} 分钟` : L.zh.hm(s)),
+    cry_m: (d) => `共 ${L.zh.ms(d.cry_s)} · 最长 ${L.zh.ms(d.longest_cry_s)} · 夜里 ${d.cry_night} 次`,
     h_assess: "今天怎么样", h_trend: "近 7 天睡眠", h_advice: "这个月龄的提示",
     band: (a, b) => `参考 ${a}–${b} 小时`, nodata: "无数据",
     table: "看表格", cols: ["日期", "睡眠", "最长一觉", "喂奶", "瓶喂 ml", "湿", "便"],
@@ -36,6 +40,9 @@ const L = {
     feeds_v: (n) => `${n}`, feeds_m: (d) => [d.bottle_ml ? `${d.bottle_ml} ml by bottle` : "", d.avg_gap_s ? `every ${(d.avg_gap_s / 3600).toFixed(1)} h` : ""].filter(Boolean).join(" · "),
     diapers_v: (d) => `${d.wet} wet · ${d.solid} solid`, diapers_m: (d) => `${d.changes} changes`,
     pump_v: (d) => `${d.pump_ml} ml`, pump_m: (d) => `${d.pumps} sessions`,
+    cry: "Crying", cry_v: (d) => `${d.cries}×`,
+    ms: (s) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : L.en.hm(s)),
+    cry_m: (d) => `${L.en.ms(d.cry_s)} total · longest ${L.en.ms(d.longest_cry_s)} · ${d.cry_night} at night`,
     h_assess: "How the day went", h_trend: "Sleep, last 7 days", h_advice: "Tips for this age",
     band: (a, b) => `usual ${a}–${b} h`, nodata: "no data",
     table: "Show as table", cols: ["Date", "Sleep", "Longest", "Feeds", "Bottle ml", "Wet", "Solid"],
@@ -79,6 +86,7 @@ function hasData(d) {
 }
 
 function render() {
+  renderData();
   const t = T(), d = R.day;
   document.documentElement.lang = lang === "en" ? "en" : "zh-CN";
   $("#title").textContent = t.title(R.child.name);
@@ -91,7 +99,8 @@ function render() {
 
   const tile = (k, v, m) => `<div class="card"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="m">${esc(m)}</div></div>`;
   $("#tiles").innerHTML = tile(t.sleep, t.hm(d.sleep_s), t.sleep_m(d)) + tile(t.feeds, t.feeds_v(d.feeds), t.feeds_m(d)) +
-    tile(t.diapers, t.diapers_v(d), t.diapers_m(d)) + tile(t.pump, t.pump_v(d), t.pump_m(d));
+    tile(t.diapers, t.diapers_v(d), t.diapers_m(d)) + tile(t.pump, t.pump_v(d), t.pump_m(d)) +
+    (d.cries ? tile(t.cry, t.cry_v(d), t.cry_m(d)) : "");
 
   $("#h-assess").textContent = t.h_assess;
   $("#assess").innerHTML = R.assessment.map((a) =>
@@ -113,10 +122,11 @@ function render() {
   $("#disclaimer").textContent = t.disclaimer;
 }
 
-// 7 天睡眠柱状图：单一序列（不需要图例），参考范围是一条浅色带，选中的那天直接标数字，悬停/点按看明细
+// 7-day sleep bar chart: single series (no legend), reference range as a light band, selected day labelled
+// directly, hover/tap for details
 function renderChart() {
   const t = T();
-  const W = 360, H = 190, padL = 26, padB = 24, padT = 18;   // 按手机宽度画，字不会被缩小
+  const W = 360, H = 190, padL = 26, padB = 24, padT = 18;   // drawn at phone width so text isn't scaled down
   const [lo, hi] = R.ranges.sleep_h;
   const maxH = Math.max(hi + 2, ...R.days.map((x) => x.sleep_s / 3600));
   const y = (h) => padT + (H - padT - padB) * (1 - h / maxH);
@@ -162,3 +172,63 @@ $("#lang").addEventListener("click", () => {
   load(R ? R.date : undefined);
 });
 load(new URLSearchParams(location.search).get("day") || undefined);
+
+// ---- Data import / export (babylens.records v1, format in docs/records-format.md)
+const DL = {
+  zh: { h: "数据 · 导入导出", exp: "导出当天 JSON", imp: "导入 JSON…",
+        preview: (c, s) => `将新增 ${c} 条，跳过 ${s} 条（已经有了）。确定导入？`,
+        done: (c, s, e) => `已导入 ${c} 条，跳过 ${s} 条` + (e ? `，${e} 条失败（见控制台）` : ""),
+        nothing: "文件里的记录都已经有了，没有需要导入的。", bad: "不是 BabyLens 导出的 JSON 文件",
+        hint: "格式：babylens.records v1。每天 00:10 也会自动导出前一天到 data/exports/。" },
+  en: { h: "Data · import / export", exp: "Export this day (JSON)", imp: "Import JSON…",
+        preview: (c, s) => `${c} new records, ${s} already exist and will be skipped. Import?`,
+        done: (c, s, e) => `Imported ${c}, skipped ${s}` + (e ? `, ${e} failed (see console)` : ""),
+        nothing: "Everything in this file is already here; nothing to import.", bad: "Not a BabyLens JSON export",
+        hint: "Format: babylens.records v1. The previous day is also exported to data/exports/ every night at 00:10." },
+};
+
+function dataHeaders(json) {
+  const h = { "X-Lang": lang };
+  if (json) h["Content-Type"] = "application/json";
+  const pin = localStorage.getItem("ql_pin");
+  if (pin) h["X-PIN"] = pin;
+  return h;
+}
+
+function renderData() {
+  const d = DL[lang];
+  $("#h-data").textContent = d.h;
+  $("#export").textContent = d.exp;
+  $("#import-label").textContent = d.imp;
+  if (!$("#data-msg").dataset.busy) $("#data-msg").textContent = d.hint;
+}
+
+$("#export").addEventListener("click", async () => {
+  const day = R && R.date;
+  const resp = await fetch(`/api/export?day=${day}`, { headers: dataHeaders() });
+  if (!resp.ok) { $("#data-msg").textContent = (await resp.json()).detail || resp.statusText; return; }
+  const url = URL.createObjectURL(await resp.blob());
+  const a = Object.assign(document.createElement("a"), { href: url, download: `babylens-${day}.json` });
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+});
+
+$("#import").addEventListener("change", async (ev) => {
+  const d = DL[lang], msg = $("#data-msg"), file = ev.target.files[0];
+  ev.target.value = "";
+  if (!file) return;
+  let bundle;
+  try { bundle = JSON.parse(await file.text()); } catch { msg.textContent = d.bad; return; }
+  if (bundle.format !== "babylens.records") { msg.textContent = d.bad; return; }
+  const post = (dry) => fetch(`/api/import${dry ? "?dry_run=true" : ""}`, { method: "POST", headers: dataHeaders(true), body: JSON.stringify(bundle) });
+  const pre = await post(true);
+  const p = await pre.json();
+  if (!pre.ok) { msg.textContent = typeof p.detail === "string" ? p.detail : d.bad; console.warn(p); return; }
+  if (!p.created) { msg.textContent = d.nothing; return; }
+  if (!confirm(d.preview(p.created, p.skipped))) return;
+  const res = await (await post(false)).json();
+  if (res.errors && res.errors.length) console.warn("import errors", res.errors);
+  msg.dataset.busy = "1";
+  msg.textContent = d.done(res.created, res.skipped, (res.errors || []).length);
+  load(R.date);
+});

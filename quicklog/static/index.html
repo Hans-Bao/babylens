@@ -11,10 +11,10 @@
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon-180.png">
-  <link rel="stylesheet" href="/static/style.css?v=4">
+  <link rel="stylesheet" href="/static/style.css?v=5">
 </head>
 <body>
-  <!-- 带 data-i18n 的元素，文字由 app.js 按当前语言（中文 / English）填入；这里的中文是脚本加载前的默认内容 -->
+  <!-- data-i18n text is set by app.js for the current language (Chinese / English); Chinese shows until it loads -->
   <header class="top">
     <div>
       <h1 id="child-name" data-i18n="app">宝宝记录</h1>
@@ -47,7 +47,7 @@
         <button data-min="30" data-i18n="m30">30 分钟前</button>
         <button data-min="60" data-i18n="h1">1 小时前</button>
         <button data-min="120" data-i18n="h2">2 小时前</button>
-        <!-- 透明的原生时间选择器盖在按钮上：iOS 上点按钮即弹出滚轮选择 -->
+        <!-- Transparent native time picker over the button: on iOS a tap opens the wheel picker -->
         <label class="custom-when" id="when-custom">
           <span id="when-custom-text">自定义…</span>
           <input type="datetime-local" id="when-input" data-i18n-aria="custom_aria" aria-label="自定义时间">
@@ -127,6 +127,6 @@
 
   <div id="toast" class="toast" hidden><span id="toast-msg"></span><button id="toast-undo" data-i18n="undo">撤销 Undo</button></div>
 
-  <script src="/static/app.js?v=8"></script>
+  <script src="/static/app.js?v=11"></script>
 </body>
 </html>

@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#14161c">
   <title>宝宝日报 Daily report</title>
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css?v=4">
+  <link rel="stylesheet" href="/static/style.css?v=5">
 </head>
 <body class="report">
   <header class="top">
@@ -51,8 +51,17 @@
       <p class="sub" id="help"></p>
       <p class="sub" id="disclaimer"></p>
     </section>
+
+    <section class="block">
+      <h2 id="h-data"></h2>
+      <div class="data-acts">
+        <button id="export" type="button"></button>
+        <label class="filebtn"><span id="import-label"></span><input id="import" type="file" accept="application/json,.json"></label>
+      </div>
+      <p class="sub" id="data-msg"></p>
+    </section>
   </main>
 
-  <script src="/static/report.js?v=2"></script>
+  <script src="/static/report.js?v=4"></script>
 </body>
 </html>

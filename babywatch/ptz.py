@@ -1,8 +1,8 @@
-"""读摄像头（Tapo C230）当前朝向和预置位，判断现在对着婴儿床还是尿布台。
+"""Read the camera's (Tapo C230) current position and presets to tell whether it faces the cot or the changing table.
 
-大人有时在 Tapo App 里手动把镜头转向尿布台；babywatch 要知道，才不会把尿布台当成婴儿床来判断，
-并且照样识别换尿布。用 ONVIF（Frigate 控制云台用的同一个接口）的 GetStatus / GetPresets，
-只发两种 SOAP 请求，不额外装库。
+Adults sometimes turn the lens to the changing table by hand in the Tapo app; babywatch needs to know so it doesn't
+judge the changing table as if it were the cot, and can still detect nappy changes. Uses ONVIF GetStatus / GetPresets
+(the same interface Frigate uses to control PTZ), sending just two kinds of SOAP request with no extra libraries.
 """
 
 from __future__ import annotations
@@ -26,7 +26,7 @@ class Ptz:
                  tolerance: float = 0.05):
         self.url = f"http://{host}:{port}/onvif/service"
         self.user, self.password, self.profile = user, password, profile
-        self.tolerance = tolerance       # 和预置位坐标相差多少以内算"在这个预置位"
+        self.tolerance = tolerance       # max distance from a preset's coordinates to count as "at that preset"
         self.presets: dict[str, tuple[float, float]] = {}
 
     def _call(self, body: str) -> str:
@@ -67,7 +67,7 @@ class Ptz:
         return pos[0]
 
     def where(self, pos: tuple[float, float] | None = None) -> str | None:
-        """当前离哪个预置位最近（在容差内）；都不近则 None（转动中或手动对着别处）。"""
+        """The nearest preset (within tolerance); None if none is close (moving, or manually pointed elsewhere)."""
         pos = pos or self.position()
         best, dist = None, 1e9
         for name, (x, y) in self.presets.items():

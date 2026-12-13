@@ -1,0 +1,576 @@
+{
+  "$defs": {
+    "Child": {
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "birth_date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Birth Date"
+        }
+      },
+      "title": "Child",
+      "type": "object"
+    },
+    "Cry": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "camera",
+            "backfill",
+            "import"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
+        "type": {
+          "const": "cry",
+          "title": "Type",
+          "type": "string"
+        },
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        },
+        "duration_s": {
+          "minimum": 0,
+          "title": "Duration S",
+          "type": "integer"
+        },
+        "predicted": {
+          "anyOf": [
+            {
+              "enum": [
+                "hungry",
+                "burping",
+                "belly_pain",
+                "discomfort",
+                "tired",
+                "diaper",
+                "other",
+                "not_crying"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Predicted"
+        },
+        "actual": {
+          "anyOf": [
+            {
+              "enum": [
+                "hungry",
+                "burping",
+                "belly_pain",
+                "discomfort",
+                "tired",
+                "diaper",
+                "other",
+                "not_crying"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Actual"
+        },
+        "clips": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Clips",
+          "type": "array"
+        },
+        "context": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "default": {},
+          "title": "Context",
+          "type": "object"
+        },
+        "probability": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Probability"
+        }
+      },
+      "required": [
+        "type",
+        "start",
+        "duration_s"
+      ],
+      "title": "Cry",
+      "type": "object"
+    },
+    "Diaper": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "camera",
+            "backfill",
+            "import"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
+        "type": {
+          "const": "diaper",
+          "title": "Type",
+          "type": "string"
+        },
+        "time": {
+          "format": "date-time",
+          "title": "Time",
+          "type": "string"
+        },
+        "wet": {
+          "title": "Wet",
+          "type": "boolean"
+        },
+        "solid": {
+          "title": "Solid",
+          "type": "boolean"
+        },
+        "color": {
+          "anyOf": [
+            {
+              "enum": [
+                "black",
+                "brown",
+                "gray",
+                "green",
+                "orange",
+                "red",
+                "white",
+                "yellow"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Color"
+        }
+      },
+      "required": [
+        "type",
+        "time",
+        "wet",
+        "solid"
+      ],
+      "title": "Diaper",
+      "type": "object"
+    },
+    "Feed": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "camera",
+            "backfill",
+            "import"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
+        "type": {
+          "const": "feed",
+          "title": "Type",
+          "type": "string"
+        },
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date-time",
+          "title": "End",
+          "type": "string"
+        },
+        "method": {
+          "enum": [
+            "bottle",
+            "left_breast",
+            "right_breast",
+            "both_breasts",
+            "parent_fed",
+            "self_fed"
+          ],
+          "title": "Method",
+          "type": "string"
+        },
+        "milk": {
+          "enum": [
+            "breast_milk",
+            "formula",
+            "fortified_breast_milk",
+            "solid_food"
+          ],
+          "title": "Milk",
+          "type": "string"
+        },
+        "amount_ml": {
+          "anyOf": [
+            {
+              "maximum": 1000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount Ml"
+        }
+      },
+      "required": [
+        "type",
+        "start",
+        "end",
+        "method",
+        "milk"
+      ],
+      "title": "Feed",
+      "type": "object"
+    },
+    "Pump": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "camera",
+            "backfill",
+            "import"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
+        "type": {
+          "const": "pump",
+          "title": "Type",
+          "type": "string"
+        },
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date-time",
+          "title": "End",
+          "type": "string"
+        },
+        "amount_ml": {
+          "anyOf": [
+            {
+              "maximum": 2000,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Amount Ml"
+        }
+      },
+      "required": [
+        "type",
+        "start",
+        "end"
+      ],
+      "title": "Pump",
+      "type": "object"
+    },
+    "Sleep": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "camera",
+            "backfill",
+            "import"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
+        "type": {
+          "const": "sleep",
+          "title": "Type",
+          "type": "string"
+        },
+        "start": {
+          "format": "date-time",
+          "title": "Start",
+          "type": "string"
+        },
+        "end": {
+          "format": "date-time",
+          "title": "End",
+          "type": "string"
+        },
+        "nap": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Nap"
+        }
+      },
+      "required": [
+        "type",
+        "start",
+        "end"
+      ],
+      "title": "Sleep",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "babylens.records",
+      "default": "babylens.records",
+      "title": "Format",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "default": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "exported_at": {
+      "anyOf": [
+        {
+          "format": "date-time",
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Exported At"
+    },
+    "timezone": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Timezone"
+    },
+    "child": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Child"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "range": {
+      "anyOf": [
+        {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "type": "object"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Range"
+    },
+    "records": {
+      "default": [],
+      "items": {
+        "discriminator": {
+          "mapping": {
+            "cry": "#/$defs/Cry",
+            "diaper": "#/$defs/Diaper",
+            "feed": "#/$defs/Feed",
+            "pump": "#/$defs/Pump",
+            "sleep": "#/$defs/Sleep"
+          },
+          "propertyName": "type"
+        },
+        "oneOf": [
+          {
+            "$ref": "#/$defs/Sleep"
+          },
+          {
+            "$ref": "#/$defs/Feed"
+          },
+          {
+            "$ref": "#/$defs/Diaper"
+          },
+          {
+            "$ref": "#/$defs/Pump"
+          },
+          {
+            "$ref": "#/$defs/Cry"
+          }
+        ]
+      },
+      "title": "Records",
+      "type": "array"
+    }
+  },
+  "title": "BabyLens records v1",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

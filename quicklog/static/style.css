@@ -15,7 +15,7 @@
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-/* 让 hidden 属性始终生效（否则会被 .big / .toast 的 display 覆盖） */
+/* Make the hidden attribute always win (otherwise .big / .toast display overrides it) */
 [hidden] { display: none !important; }
 html, body { margin: 0; background: var(--bg); color: var(--text); }
 body {
@@ -79,7 +79,7 @@ h2 span, .k span, .label span { color: var(--muted); font-weight: 400; font-size
 .custom-when.on { background: var(--text); color: var(--bg); font-weight: 600; border-style: solid; }
 .custom-when input {
   position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; border: 0; padding: 0;
-  font-size: 16px; /* 小于 16px 时 iOS 会自动放大页面 */
+  font-size: 16px; /* iOS zooms the page in below 16px */
 }
 .chips button.on, .seg button.on { background: var(--text) !important; color: var(--bg); font-weight: 600; }
 
@@ -138,7 +138,7 @@ h2 span, .k span, .label span { color: var(--muted); font-weight: 400; font-size
 .toast.err { background: #ffd7d4; }
 .toast button { background: #111; color: #fff; padding: 8px 12px; border-radius: 8px; font-size: 14px; white-space: nowrap; }
 
-/* 日报 */
+/* Daily report */
 .daynav { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; text-align: center; }
 .daynav button { background: var(--panel); color: var(--text); border: 0; border-radius: 999px; width: 40px; height: 40px; font-size: 20px; }
 .daynav button:disabled { opacity: .3; }
@@ -164,3 +164,17 @@ h2 span, .k span, .label span { color: var(--muted); font-weight: 400; font-size
 .table-view th, .table-view td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--line); }
 .table-view th:first-child, .table-view td:first-child { text-align: left; }
 .table-view tr.sel td { color: var(--text); font-weight: 600; }
+
+/* Crying cause picker */
+dialog.sheet { border: 0; border-radius: var(--radius); background: var(--panel); color: var(--text);
+  width: min(92vw, 480px); padding: 16px; }
+dialog.sheet::backdrop { background: #000a; }
+dialog.sheet .chips button { background: var(--panel2); }
+.sheet-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.sheet-acts button { background: none; color: var(--muted); padding: 8px 10px; }
+
+/* Daily report: import / export */
+.data-acts { display: flex; flex-wrap: wrap; gap: 10px; }
+.data-acts button, .filebtn { background: var(--panel2); color: var(--text); border-radius: 999px; padding: 10px 14px;
+  font-size: 15px; cursor: pointer; position: relative; overflow: hidden; }
+.filebtn input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }

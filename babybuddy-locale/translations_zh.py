@@ -1,10 +1,10 @@
-"""Baby Buddy 简体中文翻译补全与术语统一。
+"""Completed Simplified Chinese translations for Baby Buddy, with unified terminology.
 
-ZH：msgid → 中文。覆盖上游缺失/模糊（fuzzy）的条目，以及需要统一术语的条目。
-复数条目（msgid_plural）只写一种形式：中文没有单复数，nplurals=1。
-占位符（%(name)s 等）和 HTML 标签必须原样保留，build.py 会用 msgfmt 校验。
+ZH: msgid -> Chinese. Covers entries missing or fuzzy upstream, plus entries whose terminology is unified.
+Plural entries (msgid_plural) have a single form: Chinese has no plural forms, nplurals=1.
+Placeholders (%(name)s etc.) and HTML tags must be kept as is; build.py checks them with msgfmt.
 
-REPLACE：对上游所有已有译文做的全局词替换，统一术语。
+REPLACE: global word replacements applied to every existing upstream translation, to unify terminology.
 """
 
 REPLACE = [
@@ -18,7 +18,7 @@ REPLACE = [
 ]
 
 ZH = {
-    # ---------- 术语统一（覆盖上游已有译文）----------
+    # ---------- Unified terminology (overrides existing upstream translations) ----------
     "Dashboard": "看板",
     "Feeding": "喂养",
     "Feedings": "喂养",
@@ -69,7 +69,7 @@ ZH = {
     "Total Tummy Time Durations": "趴卧总时长",
     "Tummy Time Durations (Sum)": "趴卧时长（合计）",
 
-    # ---------- 上游缺失或模糊的条目 ----------
+    # ---------- Entries missing or fuzzy upstream ----------
     "Read only": "只读",
     "Restricts user to viewing data only.": "该用户只能查看数据，不能修改。",
     "%(minutes)d minute": "%(minutes)d 分钟",
@@ -199,7 +199,7 @@ ZH = {
     "%(child)s's %(medication)s dose wore off.": "%(child)s 的 %(medication)s 药效已过。",
     "%(child)s had a temperature measurement.": "%(child)s 测量了一次体温。",
     "Breastfeeding": "亲喂",
-    # 以下小写条目是看板卡片里拼进句子的片段，只显示中文
+    # The lowercase entries below are fragments joined into dashboard-card sentences; they show Chinese only
     "left": "左侧",
     "right": "右侧",
     "feedings in": "次喂养，共",

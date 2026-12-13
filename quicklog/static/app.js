@@ -3,16 +3,18 @@
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => Array.from(document.querySelectorAll(sel));
 
-let S = null;          // 最近一次 /api/state
-let skew = 0;          // 服务器时间 - 本机时间（毫秒）
+let S = null;          // latest /api/state
+let skew = 0;          // server time - local time (ms)
 let milk = "breast milk";
 let minutesAgo = 0;
 let lastPoopId = null;
 let busy = false;
 
-// ------------------------------------------------------------ 语言
-// 右上角按钮切换，选择存在本机。中文界面保留英文小字；English 界面只显示英文。
-// 写进 Baby Buddy 的备注（如 "quicklog 左→右"）不随界面变，显示时再翻译。
+// ------------------------------------------------------------ Language
+// Toggled by the top-right button; the choice is stored on this device. The Chinese UI keeps small English
+// captions; the English UI shows English only.
+// Notes written to Baby Buddy (e.g. "quicklog" + Chinese left→right) don't follow the UI language;
+// they're translated on display.
 
 let lang = localStorage.getItem("ql_lang") === "en" ? "en" : "zh";
 
@@ -65,6 +67,13 @@ const I18N = {
     sleeping: "睡眠中 Sleeping", woke: "醒了 Woke up",
     empty: "还没有记录。点上面的按钮开始。",
     pumping: "泵奶", pump_missing: "量未记 · 点这里补",
+    cry: "哭闹",
+    cry_sub: (dur, why, actual) => `${dur} · ` + (actual ? `原因：${actual}（已确认）` : `${why ? `可能：${why} · ` : ""}点这里确认原因`),
+    cry_pick_title: "这次哭闹实际是因为？", cry_pick_hint: (why) => (why ? `系统猜的是「${why}」。` : "") + "选实际原因，用来训练哭声识别；不是宝宝在哭就选最后一个。",
+    cry_clear: "清除确认", cry_labeled: (x, n) => `已确认：${x}${n ? `（存了 ${n} 段声音用于训练）` : ""}`, cry_unlabeled: "已清除确认",
+    today_cry: (n, dur) => `哭 ${n} 次 ${dur}`, secs: (n) => `${n} 秒`,
+    reasons: { hungry: "饿了", burping: "需要拍嗝", belly_pain: "肚子不舒服", discomfort: "需要安抚", tired: "困了", diaper: "要换尿布",
+               other: "其他原因", not_crying: "不是宝宝在哭" },
     nap: "小睡", sleep: "睡眠", auto: " · 自动", del: "删除",
     ask_pump: "泵出多少 ml？", pump_updated: (ml) => `已更新泵奶量 ${ml} ml`,
     confirm_del: (x) => `删除这条记录？\n${x}`, deleted: "已删除",
@@ -136,6 +145,13 @@ const I18N = {
     sleeping: "Sleeping", woke: "Woke up",
     empty: "No records yet. Tap a button above to start.",
     pumping: "Pumping", pump_missing: "No amount · tap to add",
+    cry: "Crying",
+    cry_sub: (dur, why, actual) => `${dur} · ` + (actual ? `Reason: ${actual} (confirmed)` : `${why ? `maybe ${why} · ` : ""}tap to confirm the reason`),
+    cry_pick_title: "What was this crying really about?", cry_pick_hint: (why) => (why ? `The system guessed "${why}". ` : "") + "Pick the real reason to train the cry model; choose the last one if it wasn't the baby crying.",
+    cry_clear: "Clear", cry_labeled: (x, n) => `Confirmed: ${x}${n ? ` (${n} audio clips saved for training)` : ""}`, cry_unlabeled: "Confirmation cleared",
+    today_cry: (n, dur) => `Cried ${n}× ${dur}`, secs: (n) => `${n} s`,
+    reasons: { hungry: "hungry", burping: "needs burping", belly_pain: "tummy pain", discomfort: "needs settling", tired: "tired", diaper: "needs a nappy change",
+               other: "something else", not_crying: "not the baby crying" },
     nap: "Nap", sleep: "Sleep", auto: " · auto", del: "Delete",
     ask_pump: "How many ml pumped?", pump_updated: (ml) => `Pumping updated: ${ml} ml`,
     confirm_del: (x) => `Delete this entry?\n${x}`, deleted: "Deleted",
@@ -181,7 +197,7 @@ function setLang(l) {
   applyLang();
 }
 
-// ------------------------------------------------------------ 网络
+// ------------------------------------------------------------ Network
 
 async function api(method, path, body) {
   const headers = { "Content-Type": "application/json", "X-Lang": lang };
@@ -209,7 +225,7 @@ async function refresh() {
   }
 }
 
-// 写操作：防连点，成功后提示（可撤销）并刷新
+// Write actions: guard against double taps; on success show a toast (with undo) and refresh
 async function act(fn, msg, undo) {
   if (busy) return;
   busy = true;
@@ -233,7 +249,7 @@ function setButtons(disabled) {
   $$("main button").forEach((b) => (b.disabled = disabled));
 }
 
-// ------------------------------------------------------------ 时间格式
+// ------------------------------------------------------------ Time formatting
 
 const serverNow = () => Date.now() + skew;
 
@@ -241,7 +257,7 @@ function minutesSince(iso) {
   return Math.max(0, Math.floor((serverNow() - new Date(iso)) / 60000));
 }
 
-// 不带"前"的时长：5 分钟 / 2 小时 5 分
+// Duration without "ago": 5 min / 2 h 5 min
 function since(iso) {
   const min = minutesSince(iso);
   if (min < 1) return T().just_now;
@@ -264,6 +280,10 @@ function dur(sec) {
   return h ? `${h}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
 }
 
+function cryDur(sec) {
+  return sec < 60 ? T().secs(sec) : hm(sec);
+}
+
 function hm(sec) {
   return T().hm(Math.floor(sec / 3600), Math.round((sec % 3600) / 60));
 }
@@ -279,12 +299,12 @@ const sideName = (s) => T().side[s] || s;
 const methodName = (m) => T().method[m] || m;
 const milkName = (m) => T().milk[m] || m;
 
-// ------------------------------------------------------------ 渲染
+// ------------------------------------------------------------ Rendering
 
 function render() {
   const t = T();
   $("#child-name").textContent = t.child_title(S.child.name);
-  // 摄像头判断的位置：婴儿床 / 尿布台 / 两处都不在 = 喂奶拍嗝
+  // Location as judged by the camera: cot / changing table / neither = feeding & burping
   const w = S.where;
   const whereText = !w || !w.where ? "" : (w.since ? `${t.where[w.where]} · ${since(w.since)}` : t.where_away);
   $("#child-age").textContent = [age(S.child.birth_date), whereText].filter(Boolean).join(" · ");
@@ -302,9 +322,9 @@ function render() {
 
   const d = S.today;
   setCard("#st-today", t.today_feeds(d.feedings), [t.today_wet(d.wet), t.today_solid(d.solid), t.today_sleep(hm(d.sleep_seconds)),
-    d.pumps ? t.today_pump(d.pumps, d.pump_ml) : ""].filter(Boolean).join(" · "));
+    d.pumps ? t.today_pump(d.pumps, d.pump_ml) : "", d.cries ? t.today_cry(d.cries, cryDur(d.cry_seconds)) : ""].filter(Boolean).join(" · "));
 
-  // 建议下次的侧别
+  // Suggested side for the next feed
   $$("#breast-buttons .badge").forEach((b) => b.remove());
   if (S.next_side) {
     const btn = $(`#breast-buttons [data-side="${S.next_side}"]`);
@@ -331,7 +351,7 @@ function diaperText(c) {
   return parts.join(" + ");
 }
 
-// 亲喂备注 "quicklog 左→右→左" 里的侧别顺序，按当前语言显示
+// Side sequence in breastfeed notes ("quicklog" + Chinese left→right→left), shown in the current language
 function sidesFromNotes(notes) {
   const zh = { "左": "left", "右": "right" };
   return notes.slice(9).split("→").map((s) => sideName(zh[s] || s)).join(" → ");
@@ -392,6 +412,11 @@ function renderRecent() {
       what = diaperText(r);
       const notes = r.notes || "";
       if (notes.includes("尿布台摄像头")) sub = notes.includes("quicklog") ? t.cam_confirmed : t.cam_unconfirmed;
+    } else if (r.kind === "notes" && r.cry) {
+      ico = "😭";
+      what = t.cry;
+      sub = t.cry_sub(cryDur(r.duration), r.reason ? t.reasons[r.reason] || r.reason : "",
+                      r.actual ? t.reasons[r.actual] || r.actual : "");
     } else if (r.kind === "pumping") {
       ico = "🥛";
       what = t.pumping;
@@ -403,12 +428,15 @@ function renderRecent() {
     }
     const li = document.createElement("li");
     li.innerHTML = `<span class="ico">${ico}</span><span class="what">${what}<small>${sub}</small></span><span class="t">${clock(r.kind === "feedings" ? r.start : r.time)}</span><button class="del" title="${t.del}">✕</button>`;
-    if (r.kind === "feedings" && r.method === "bottle") {   // 点瓶喂记录可以补 / 改奶量
+    if (r.kind === "feedings" && r.method === "bottle") {   // tapping a bottle feed lets you add / edit the amount
       li.querySelector(".what").addEventListener("click", () => {
         const ml = prompt(T().ask_feed_ml, r.amount || "");
         if (!ml || isNaN(Number(ml)) || Number(ml) <= 0) return;
         act(() => api("PATCH", `/api/feed/${r.id}/amount`, { amount: Number(ml) }), T().feed_amount_set(Number(ml)));
       });
+    }
+    if (r.kind === "notes" && r.cry) {
+      li.querySelector(".what").addEventListener("click", () => pickCryReason(r));
     }
     if (r.kind === "pumping") {
       li.querySelector(".what").addEventListener("click", () => {
@@ -429,7 +457,7 @@ function tick() {
   $$(".clock[data-start]").forEach((el) => (el.textContent = dur((serverNow() - new Date(el.dataset.start)) / 1000)));
 }
 
-// ------------------------------------------------------------ 操作
+// ------------------------------------------------------------ Actions
 
 function timerAction(tm, btn) {
   const t = T();
@@ -453,7 +481,8 @@ function timerAction(tm, btn) {
   }
 }
 
-// 自定义时间存绝对时刻，提交时再换算成“几分钟前”，这样选完停一会儿再点也不会偏
+// Custom time is stored as an absolute instant and converted to "minutes ago" on submit,
+// so it stays accurate even if you wait a while after picking it
 let customAt = null;
 const MAX_DAYS = 7;
 
@@ -464,7 +493,7 @@ function mins() {
 function fmtAt(d) {
   const p = (n) => String(n).padStart(2, "0");
   const today = new Date().toDateString() === d.toDateString();
-  // 中文 月/日，英文按澳洲习惯 日/月
+  // Chinese: month/day; English: day/month (Australian style)
   const date = lang === "en" ? `${d.getDate()}/${d.getMonth() + 1} ` : `${d.getMonth() + 1}/${d.getDate()} `;
   return `${today ? "" : date}${p(d.getHours())}:${p(d.getMinutes())}`;
 }
@@ -503,7 +532,7 @@ function bind() {
   }));
 
   const input = $("#when-input");
-  const prime = () => {             // 每次打开前把范围和默认值更新到当前时刻
+  const prime = () => {             // before each open, update range and default to now
     const now = new Date();
     input.max = localInputValue(now);
     input.min = localInputValue(new Date(now - MAX_DAYS * 864e5));
@@ -513,7 +542,7 @@ function bind() {
   input.addEventListener("click", prime);
   input.addEventListener("change", () => {
     if (!input.value) return resetWhen();
-    const d = new Date(input.value);   // datetime-local 按手机本地时区解析
+    const d = new Date(input.value);   // datetime-local is parsed in the phone's local time zone
     if (d > Date.now() + 60000) { toast(T().future, null, true); return resetWhen(); }
     if (Date.now() - d > MAX_DAYS * 864e5) { toast(T().too_old(MAX_DAYS), null, true); return resetWhen(); }
     customAt = d;
@@ -538,7 +567,7 @@ function bind() {
       ml = prompt(T().ask_ml);
       if (!ml || isNaN(Number(ml)) || Number(ml) <= 0) return;
     }
-    const amount = Number(ml);   // 0 = 未记量，喂完再点奶量补进这一条
+    const amount = Number(ml);   // 0 = no amount yet; tap an amount after the feed to fill it in
     const label = amount ? `${milkName(milk)} ${amount} ml${whenText()}` : `${milkName(milk)}${whenText()}`;
     act(() => api("POST", "/api/feed/bottle", { milk, amount, minutes_ago: mins() }),
       (r) => (!r.merged ? (amount ? T().bottle_logged(label) : T().bottle_pending(label))
@@ -565,7 +594,7 @@ function bind() {
     const t = T();
     const label = `${wet && solid ? `${t.wet} + ${t.solid}` : wet ? t.wet : t.solid}`;
     const when = whenText();
-    // 摄像头已经记过这次换尿布时，服务端会更新那条记录（merged），撤销就改回原样
+    // If the camera already logged this nappy change, the server updates that entry (merged); undo restores it
     const res = await act(() => api("POST", "/api/diaper", { wet, solid, minutes_ago: mins() }),
       (r) => (r.merged ? T().diaper_merged(label, clock(r.time)) : T().diaper_logged(label + when)),
       (r) => {
@@ -603,7 +632,7 @@ function bind() {
   document.addEventListener("visibilitychange", () => { if (!document.hidden) refresh(); });
   setInterval(tick, 1000);
   setInterval(() => { if (!document.hidden && !busy) refresh(); }, 30000);
-  setInterval(() => { if (S) render(); }, 60000);   // 刷新“x 分钟前”
+  setInterval(() => { if (S) render(); }, 60000);   // refresh "x min ago"
 }
 
 let colorTimer = null;
@@ -620,7 +649,7 @@ function hideColors() {
   $("#color-panel").hidden = true;
 }
 
-// ------------------------------------------------------------ 提示
+// ------------------------------------------------------------ Toast
 
 let toastUndo = null, toastTimer = null;
 function toast(msg, undo = null, err = false) {
@@ -640,3 +669,32 @@ function hideToast() {
 bind();
 applyLang();
 refresh();
+
+// Crying episode: parent confirms the actual cause (written back to Baby Buddy; the audio clip is saved
+// as training data)
+const CRY_LABELS = ["hungry", "burping", "belly_pain", "discomfort", "tired", "diaper", "other", "not_crying"];
+
+function pickCryReason(r) {
+  const t = T();
+  let dlg = document.getElementById("cry-dlg");
+  if (!dlg) {
+    dlg = document.createElement("dialog");
+    dlg.id = "cry-dlg";
+    dlg.className = "sheet";
+    document.body.appendChild(dlg);
+  }
+  const guess = r.reason ? t.reasons[r.reason] || r.reason : "";
+  dlg.innerHTML = `<h2>${t.cry_pick_title}</h2><p class="sub">${t.cry_pick_hint(guess)}</p>
+    <div class="chips">${CRY_LABELS.map((l) => `<button type="button" data-l="${l}" class="${r.actual === l ? "on" : ""}">${t.reasons[l]}</button>`).join("")}</div>
+    <div class="sheet-acts">${r.actual ? `<button type="button" data-l="">${t.cry_clear}</button>` : ""}<button type="button" data-close>${t.cancel}</button></div>`;
+  dlg.querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => {
+    dlg.close();
+    const label = b.dataset.l || null;
+    const before = r.actual || null;
+    act(() => api("POST", `/api/cry/${r.id}/reason`, { label }),
+      (res) => (label ? T().cry_labeled(T().reasons[label], res.saved_clips) : T().cry_unlabeled),
+      () => api("POST", `/api/cry/${r.id}/reason`, { label: before }).then(refresh));
+  }));
+  dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+  dlg.showModal();
+}

@@ -9,6 +9,7 @@
 - **睡眠自动记录**：识别宝宝在不在婴儿床上，再根据画面活动和哭声判断入睡、醒来，写进 [Baby Buddy](https://github.com/babybuddy/babybuddy)
 - **换尿布自动记录**：宝宝被抱出床后，云台摄像头转到尿布台，识别到换尿布就记一笔（大小便由家长在手机上一键确认）
 - **喂奶时段自动记录**：既不在床上也不在尿布台 = 喂奶 / 拍嗝，放回床上时记下这段时间（奶量由家长补）
+- **哭声识别和记录**：Frigate 的 YAMNet 判断什么时候开始哭、什么时候停；可选的增值组件 [babycry](https://github.com/Hans-Bao/babycry) 确认是不是宝宝在哭，并结合照护记录（距上次喂奶、醒了多久、换尿布）给出可能原因。每次哭闹在 Baby Buddy 记一条「哭闹」笔记
 - **手机快速录入页面**（quicklog）：一下记好喂奶、换尿布、泵奶、睡眠；中英文切换；自动合并摄像头记录，不会重复
 - **每日日报**：睡眠、喂奶、尿布对照月龄参考范围的评估，近 7 天趋势，按月龄给出带来源的育儿提示
 - **直播、录像、哭声检测**（Frigate），**Home Assistant** 传感器和开关
@@ -67,7 +68,7 @@
 | `mosquitto` | MQTT 消息总线 | 官方镜像 |
 | `babywatch` | 本项目：画面推断（在床、睡眠、换尿布、喂奶时段），写记录 | `babywatch/` 自建 |
 | `babybuddy` | 记录数据库和 Web 界面 | linuxserver 镜像 + `babybuddy-locale/` 中英双语语言包 |
-| `quicklog` | 本项目：手机快速录入页面、日报 | `quicklog/` 自建 |
+| `quicklog` | 本项目：手机快速录入页面、日报、JSON 导入导出 | `quicklog/` 自建 |
 | `homeassistant` | 看板、自动化（可选） | 官方镜像 |
 | `zigbee2mqtt` | Zigbee 按钮、温湿度计（可选，`COMPOSE_PROFILES=zigbee` 才启动） | 官方镜像 |
 
@@ -153,6 +154,8 @@ python3 scripts/check_secrets.py . --deny "宝宝名字" "你的主机名"
 | `TABLE_ROI` | | `0.38,0.2,0.4,0.8` | 尿布台视角里换尿布垫的区域 |
 | `TABLE_CRIB_ROI` | | `0,0,0.25,1` | 尿布台视角边上露出的婴儿床（识别"放回床上"） |
 | `BABYWATCH_LOG_DIAPER` / `BABYWATCH_LOG_FEED` | | `1` | 自动写换尿布 / 喂奶时段 |
+| `BABYWATCH_LOG_CRY` | | `1` | 把每次哭闹写成 Baby Buddy 笔记 |
+| `BABYCRY_SRC` | | （空） | 可选组件 babycry 的源码目录；留空 = 不安装 |
 | `QUICKLOG_PIN` | | 空 | 快速录入页面的 PIN |
 | `COMPOSE_PROFILES` / `ZIGBEE_*` | | — | 启用 Zigbee2MQTT |
 
@@ -239,6 +242,21 @@ Home Assistant 通过 MQTT Discovery 自动创建：宝宝状态、婴儿床活�
 - 放回床上时，把离床时间按换尿布切成几段，选包含手动瓶喂记录的那段（没有就选最长的），10 分钟～1.5 小时才算：
   已有一条只有时刻的瓶喂 → 补上开始 / 结束；已有带时长的喂奶 → 不动；都没有 → 新建一条奶量空着的瓶喂。
 - 之后在 quicklog 点奶量会补进那一条。
+
+### 哭声
+
+- Frigate 的声音模型决定什么时候开始哭、什么时候停（一直在听、误报少）。开始 4 秒后、之后每 30 秒，babywatch 把最近
+  6 秒声音交给 **babycry** 确认是不是宝宝在哭，并给可能原因排序。babycry 自己的验证：是否在哭 AUC 0.98；仅凭声音判断
+  **为什么哭**和随机猜没有差别，所以原因主要来自照护记录，只作提示，不是诊断。
+- 停了不到 2 分钟又哭算同一次。结束后在 Baby Buddy 写一条带「哭闹」标签的笔记；babycry 全程都没确认的（大人说话、电视）不记。
+  快速录入页面列出（😭），日报统计次数、总时长、最长一次和夜里次数；Home Assistant 有「宝宝在哭」传感器。
+- **修正原因（训练数据）**：在快速录入页面点哭闹记录，选实际原因（饿了、拍嗝、肚子不舒服、需要安抚、困了、其他，或**不是宝宝在哭**）。原因写回 Baby Buddy 笔记（`actual=…`），这次分析过的片段复制到 `data/babywatch/cry_dataset/`，`labels.jsonl` 记一行（实际 vs 预测原因、照护记录、片段名），用于重新训练 babycry。确认过的片段永久保留；日报会提示还有几次没确认。
+- **babycry 是可选的增值组件。** 不装（默认）时哭闹照常按 Frigate 的检测记录，只是没有确认和原因提示（修正原因照样能用）。
+  要启用：`git clone https://github.com/Hans-Bao/babycry ../babycry`，在 `.env` 里设 `BABYCRY_SRC=../babycry`，
+  然后 `docker compose build babywatch && docker compose up -d babywatch`。
+  分析过的片段在 `data/babywatch/cry/` 保留 14 天。
+- Frigate 的声音检测可以在运行中被关掉，而且**重启后保持关闭**——如果一直没有哭声记录，先确认 MQTT
+  `frigate/<camera>/audio/state` 是 `ON`。
 
 ### 日报
 
