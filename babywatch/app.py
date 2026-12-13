@@ -10,6 +10,7 @@ import json
 import logging
 import os
 import queue
+import signal
 import threading
 import time
 from datetime import datetime, timedelta, timezone
@@ -66,6 +67,9 @@ LOG_CRY = os.environ.get("BABYWATCH_LOG_CRY", "1").lower() not in ("0", "false",
 AUDIO_URL = os.environ.get("AUDIO_URL", "rtsp://frigate:8554/nursery?audio")
 CRY_DIR = os.environ.get("CRY_DIR", "/data/cry")   # 分析过的片段（保留 14 天，方便复核）
 CRY_TAG = "哭闹"
+EMPTY_STREAK = int(os.environ.get("EMPTY_STREAK", "5"))
+# 摄像头不在任何预置位超过这么久，自动转回婴儿床（0 = 不自动转回）
+OFF_PRESET_RETURN_S = float(os.environ.get("OFF_PRESET_RETURN_S", "300")) or float("inf")   # 没看到伸手时，大模型连续几次 < 0.05 判空床
 CRY_NOTE_MARK = "babywatch 哭声"   # quicklog 靠它识别哭声笔记；"cry N s" 给统计用
 
 T_STATUS = "babywatch/status"
@@ -364,6 +368,7 @@ def main() -> None:
     tracker = SleepTracker()
     crying = False
     last_activity_pub = 0.0
+    last_sleep_save = 0.0
 
     detector = None
     if PRESENCE_INTERVAL > 0:
@@ -376,6 +381,7 @@ def main() -> None:
     presence = PresenceTracker()
     crib_change = CribChange(roi=CRIB_ROI)
     max_motion = 0.0   # 上次在床检测以来最大的画面变化
+    empty_streak = 0   # 大模型连续几次几乎为 0（见 can_leave）
     last_presence = 0.0
 
     visit = TableVisit()
@@ -501,6 +507,7 @@ def main() -> None:
             camera = None
     last_cam_check = 0.0
     cam_elsewhere = False   # 摄像头被手动转到了预置位以外的地方
+    off_preset_since = None   # 摄像头不在任何预置位的开始时刻（超过 OFF_PRESET_RETURN_S 自动转回婴儿床）
 
     where = Whereabouts()
     where_file = os.path.join(os.path.dirname(VISIT_DIR), "where.json")
@@ -602,7 +609,33 @@ def main() -> None:
     except (OSError, ValueError, KeyError):
         pass
 
+    def flush_cry() -> None:
+        """停止时（docker stop / 重新部署）把正在进行或等着合并的那次哭闹立即记下，不然就丢了（12-13 06:31）。"""
+        ep = cries.current
+        if ep is None:
+            return
+        cries.current = None
+        if ep.closed_at is None:
+            ep.end = max(ep.start + 1, time.time())
+        if ep.confirmed is False:
+            return
+        log.info("停止前记下进行中的哭闹")
+        log_cry_to_babybuddy(ep)
+
+    def on_sigterm(signum, frame_):
+        # 容器里 python 是 1 号进程，默认不处理 SIGTERM：docker stop 会等 10 秒再强杀，什么都来不及做
+        log.info("收到停止信号")
+        try:
+            flush_cry()
+            save_sleep()
+            client.publish(T_STATUS, "offline", retain=True)
+        finally:
+            raise SystemExit(0)
+
+    signal.signal(signal.SIGTERM, on_sigterm)
+
     for frame in frames(STREAM_URL, SAMPLE_INTERVAL):
+
         now = time.time()
         if restored_out:
             restored_out = False
@@ -659,6 +692,16 @@ def main() -> None:
                 cam = camera.where()
             except Exception:   # noqa: BLE001
                 cam = PRESET_CRIB if visit.state == AT_CRIB else PRESET_TABLE
+            # 不在任何预置位太久（有人在 App 里转了忘了转回、或被碰歪）：自动转回婴儿床。
+            # 宝宝其实不在床上的话，转回来后会照常确认空床、再回尿布台守着
+            if cam is None:
+                off_preset_since = off_preset_since or now
+                if now - off_preset_since >= OFF_PRESET_RETURN_S:
+                    log.info("摄像头离开预置位已 %.0f 分钟，自动转回「%s」", (now - off_preset_since) / 60, PRESET_CRIB)
+                    ptz(PRESET_CRIB)
+                    off_preset_since = now     # 没转成功的话 5 分钟后再试
+            else:
+                off_preset_since = None
             if visit.state == AT_CRIB and cam == PRESET_TABLE:
                 log.info("发现摄像头被手动转到了尿布台，开始看换尿布")
                 if presence.state == PRESENT:
@@ -805,14 +848,24 @@ def main() -> None:
                 score = max(score, detector.verify(frame))   # 刚启动：小模型没认出来，大模型再看一次
 
             def can_leave() -> bool:
-                """要判成空床了：床里得有人伸过手、而且大模型也认不出宝宝（包被里的宝宝小模型常漏）。"""
-                if not crib_change.allows_leave(now):
-                    return False
+                """要判成空床了：床里得有人伸过手、而且大模型也认不出宝宝（包被里的宝宝小模型常漏）。
+
+                兜底：没看到伸手（开灯时画面整体变化被当成光线变化忽略，12-13 00:36 就这样漏了），
+                但大模型连续 EMPTY_STREAK 次都几乎为 0 → 也判空床。床里有宝宝时大模型最低 0.49
+                （12-13 夜里红外、包被），空床 0.00–0.02，所以 < 0.05 连续 5 次足够保险。
+                """
+                nonlocal empty_streak
                 big = detector.verify(frame)
+                empty_streak = empty_streak + 1 if big < 0.05 else 0
                 if big >= 0.3:
                     log.info("小模型认不出，大模型认出宝宝还在床上（%.2f），不判空床", big)
                     return False
-                return True
+                if crib_change.allows_leave(now):
+                    return True
+                if empty_streak >= EMPTY_STREAK:
+                    log.info("没看到有人伸手，但大模型连续 %d 次认不出宝宝（%.2f），按空床算", empty_streak, big)
+                    return True
+                return False
 
             before = presence.state
             change = presence.update(score, can_leave=can_leave)
@@ -843,6 +896,10 @@ def main() -> None:
         if now - last_activity_pub >= 5:
             client.publish(T_ACTIVITY, round(tracker.activity * 100))
             last_activity_pub = now
+        if now - last_sleep_save >= 60:
+            # 每分钟存一次：重启时只接受 10 分钟内的存档，只在状态变化时存的话，睡了很久再重启这段睡眠就丢了（12-13 06:04）
+            save_sleep()
+            last_sleep_save = now
 
 
 if __name__ == "__main__":
