@@ -18,7 +18,7 @@ Built on Frigate, MQTT and Home Assistant. Runs on your own server — video nev
   and logs each change it sees (a parent confirms wet / dirty with one tap).
 - **Automatic feed windows** — neither in the cot nor on the changing table = feeding / burping. The time window
   is logged when the baby is put back down; a parent fills in the amount.
-- **Cry detection and logging** — Frigate's YAMNet hears when crying starts and stops; the optional **babycry** add-on confirms it is really a baby crying and suggests likely reasons from the care log (time since last feed, awake time, nappy). Each episode becomes a "crying" note in Baby Buddy.
+- **Cry detection and logging** — Frigate's YAMNet hears when crying starts and stops; the optional [babycry](https://github.com/Hans-Bao/babycry) add-on confirms it is really a baby crying and suggests likely reasons from the care log (time since last feed, awake time, nappy). Each episode becomes a "crying" note in Baby Buddy.
 - **Quick-log phone page** (`quicklog`) — one tap to log feeds, nappies, pumping and sleep; Chinese / English;
   merges with camera records instead of duplicating them.
 - **Daily report** — sleep, feeds and nappies compared with reference ranges for the baby's age, a 7-day sleep
@@ -282,8 +282,9 @@ stay:  person on the mat (score ≥ 0.5) for ≥ 60 s = one nappy change (checke
   counts episodes, total / longest duration and night-time crying. Home Assistant gets a "baby crying" binary sensor.
 - **Correct the reason (training data)** — tap a crying entry in quicklog and pick what it really was (hungry, burping, tummy pain, settling, tired, other, or *not the baby crying*). The label is written back to the Baby Buddy note (`actual=…`) and that episode's analysed clips are copied to `data/babywatch/cry_dataset/` with a `labels.jsonl` line (actual vs predicted reason, care context, clip names) for retraining babycry. Labelled clips are kept; the daily report reminds you of unlabelled episodes.
 - **babycry is an optional add-on.** Without it (the default), crying is still logged from Frigate's detection, but
-  without confirmation or reason hints (correcting the reason still works). To enable it, set `BABYCRY_SRC` in `.env`
-  to the babycry source directory and rebuild babywatch (`docker compose build babywatch`). Analysed clips are kept
+  without confirmation or reason hints (correcting the reason still works). To enable it:
+  `git clone https://github.com/Hans-Bao/babycry ../babycry`, set `BABYCRY_SRC=../babycry` in `.env`, then
+  `docker compose build babywatch && docker compose up -d babywatch`. Analysed clips are kept
   14 days in `data/babywatch/cry/`.
 - Frigate's audio detection can be switched off at runtime and **stays off across restarts** — if no crying is ever
   logged, check that MQTT `frigate/<camera>/audio/state` is `ON`.
