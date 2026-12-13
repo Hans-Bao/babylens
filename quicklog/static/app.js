@@ -65,6 +65,13 @@ const I18N = {
     sleeping: "睡眠中 Sleeping", woke: "醒了 Woke up",
     empty: "还没有记录。点上面的按钮开始。",
     pumping: "泵奶", pump_missing: "量未记 · 点这里补",
+    cry: "哭闹",
+    cry_sub: (dur, why, actual) => `${dur} · ` + (actual ? `原因：${actual}（已确认）` : `${why ? `可能：${why} · ` : ""}点这里确认原因`),
+    cry_pick_title: "这次哭闹实际是因为？", cry_pick_hint: (why) => (why ? `系统猜的是「${why}」。` : "") + "选实际原因，用来训练哭声识别；不是宝宝在哭就选最后一个。",
+    cry_clear: "清除确认", cry_labeled: (x, n) => `已确认：${x}${n ? `（存了 ${n} 段声音用于训练）` : ""}`, cry_unlabeled: "已清除确认",
+    today_cry: (n, dur) => `哭 ${n} 次 ${dur}`, secs: (n) => `${n} 秒`,
+    reasons: { hungry: "饿了", burping: "需要拍嗝", belly_pain: "肚子不舒服", discomfort: "需要安抚", tired: "困了", diaper: "要换尿布",
+               other: "其他原因", not_crying: "不是宝宝在哭" },
     nap: "小睡", sleep: "睡眠", auto: " · 自动", del: "删除",
     ask_pump: "泵出多少 ml？", pump_updated: (ml) => `已更新泵奶量 ${ml} ml`,
     confirm_del: (x) => `删除这条记录？\n${x}`, deleted: "已删除",
@@ -136,6 +143,13 @@ const I18N = {
     sleeping: "Sleeping", woke: "Woke up",
     empty: "No records yet. Tap a button above to start.",
     pumping: "Pumping", pump_missing: "No amount · tap to add",
+    cry: "Crying",
+    cry_sub: (dur, why, actual) => `${dur} · ` + (actual ? `Reason: ${actual} (confirmed)` : `${why ? `maybe ${why} · ` : ""}tap to confirm the reason`),
+    cry_pick_title: "What was this crying really about?", cry_pick_hint: (why) => (why ? `The system guessed "${why}". ` : "") + "Pick the real reason to train the cry model; choose the last one if it wasn't the baby crying.",
+    cry_clear: "Clear", cry_labeled: (x, n) => `Confirmed: ${x}${n ? ` (${n} audio clips saved for training)` : ""}`, cry_unlabeled: "Confirmation cleared",
+    today_cry: (n, dur) => `Cried ${n}× ${dur}`, secs: (n) => `${n} s`,
+    reasons: { hungry: "hungry", burping: "needs burping", belly_pain: "tummy pain", discomfort: "needs settling", tired: "tired", diaper: "needs a nappy change",
+               other: "something else", not_crying: "not the baby crying" },
     nap: "Nap", sleep: "Sleep", auto: " · auto", del: "Delete",
     ask_pump: "How many ml pumped?", pump_updated: (ml) => `Pumping updated: ${ml} ml`,
     confirm_del: (x) => `Delete this entry?\n${x}`, deleted: "Deleted",
@@ -264,6 +278,10 @@ function dur(sec) {
   return h ? `${h}:${p(m)}:${p(s)}` : `${p(m)}:${p(s)}`;
 }
 
+function cryDur(sec) {
+  return sec < 60 ? T().secs(sec) : hm(sec);
+}
+
 function hm(sec) {
   return T().hm(Math.floor(sec / 3600), Math.round((sec % 3600) / 60));
 }
@@ -302,7 +320,7 @@ function render() {
 
   const d = S.today;
   setCard("#st-today", t.today_feeds(d.feedings), [t.today_wet(d.wet), t.today_solid(d.solid), t.today_sleep(hm(d.sleep_seconds)),
-    d.pumps ? t.today_pump(d.pumps, d.pump_ml) : ""].filter(Boolean).join(" · "));
+    d.pumps ? t.today_pump(d.pumps, d.pump_ml) : "", d.cries ? t.today_cry(d.cries, cryDur(d.cry_seconds)) : ""].filter(Boolean).join(" · "));
 
   // 建议下次的侧别
   $$("#breast-buttons .badge").forEach((b) => b.remove());
@@ -392,6 +410,11 @@ function renderRecent() {
       what = diaperText(r);
       const notes = r.notes || "";
       if (notes.includes("尿布台摄像头")) sub = notes.includes("quicklog") ? t.cam_confirmed : t.cam_unconfirmed;
+    } else if (r.kind === "notes" && r.cry) {
+      ico = "😭";
+      what = t.cry;
+      sub = t.cry_sub(cryDur(r.duration), r.reason ? t.reasons[r.reason] || r.reason : "",
+                      r.actual ? t.reasons[r.actual] || r.actual : "");
     } else if (r.kind === "pumping") {
       ico = "🥛";
       what = t.pumping;
@@ -409,6 +432,9 @@ function renderRecent() {
         if (!ml || isNaN(Number(ml)) || Number(ml) <= 0) return;
         act(() => api("PATCH", `/api/feed/${r.id}/amount`, { amount: Number(ml) }), T().feed_amount_set(Number(ml)));
       });
+    }
+    if (r.kind === "notes" && r.cry) {
+      li.querySelector(".what").addEventListener("click", () => pickCryReason(r));
     }
     if (r.kind === "pumping") {
       li.querySelector(".what").addEventListener("click", () => {
@@ -640,3 +666,31 @@ function hideToast() {
 bind();
 applyLang();
 refresh();
+
+// 哭闹：家长确认实际原因（写回 Baby Buddy，并把这次的声音片段存进训练数据）
+const CRY_LABELS = ["hungry", "burping", "belly_pain", "discomfort", "tired", "diaper", "other", "not_crying"];
+
+function pickCryReason(r) {
+  const t = T();
+  let dlg = document.getElementById("cry-dlg");
+  if (!dlg) {
+    dlg = document.createElement("dialog");
+    dlg.id = "cry-dlg";
+    dlg.className = "sheet";
+    document.body.appendChild(dlg);
+  }
+  const guess = r.reason ? t.reasons[r.reason] || r.reason : "";
+  dlg.innerHTML = `<h2>${t.cry_pick_title}</h2><p class="sub">${t.cry_pick_hint(guess)}</p>
+    <div class="chips">${CRY_LABELS.map((l) => `<button type="button" data-l="${l}" class="${r.actual === l ? "on" : ""}">${t.reasons[l]}</button>`).join("")}</div>
+    <div class="sheet-acts">${r.actual ? `<button type="button" data-l="">${t.cry_clear}</button>` : ""}<button type="button" data-close>${t.cancel}</button></div>`;
+  dlg.querySelectorAll("[data-l]").forEach((b) => b.addEventListener("click", () => {
+    dlg.close();
+    const label = b.dataset.l || null;
+    const before = r.actual || null;
+    act(() => api("POST", `/api/cry/${r.id}/reason`, { label }),
+      (res) => (label ? T().cry_labeled(T().reasons[label], res.saved_clips) : T().cry_unlabeled),
+      () => api("POST", `/api/cry/${r.id}/reason`, { label: before }).then(refresh));
+  }));
+  dlg.querySelector("[data-close]").addEventListener("click", () => dlg.close());
+  dlg.showModal();
+}

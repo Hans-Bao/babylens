@@ -10,6 +10,7 @@ import hmac
 import json
 import os
 import re
+import shutil
 from contextvars import ContextVar
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -33,7 +34,7 @@ PREFIX = "quicklog:"          # 本页面创建的计时器都以此开头
 FEED_TIMER = PREFIX + "feed"  # 名称形如 quicklog:feed:left,right
 SLEEP_TIMER = PREFIX + "sleep"
 SIDE_ZH = {"left": "左", "right": "右"}
-KINDS = {"feedings", "changes", "sleep", "pumping"}
+KINDS = {"feedings", "changes", "sleep", "pumping", "notes"}
 COLORS = {"black", "brown", "gray", "green", "orange", "red", "white", "yellow"}
 MILKS = {"breast milk", "formula", "fortified breast milk"}
 AUTO_TAG = "尿布台摄像头"   # babywatch 自动记录的换尿布备注里带这几个字
@@ -41,6 +42,42 @@ AUTO_MERGE_MIN = 20
 FEED_AUTO_TAG = "babywatch 自动记录（喂奶"   # babywatch 自动记的喂奶备注开头
 FEED_CONFIRMED = "babywatch 自动记录（喂奶时间按摄像头），quicklog 补了奶量"
 FEED_PENDING = "quicklog 瓶喂，奶量待补"   # 先点"未记量"，喂完再补
+CRY_MARK = "babywatch 哭声"   # babywatch 记的哭闹笔记（见 babywatch/cry.py），最后一行带 "cry 200s reason=hungry"
+CRY_LABELS = ["hungry", "burping", "belly_pain", "discomfort", "tired", "diaper", "other", "not_crying"]
+# 旧笔记没有 reason=，从"可能：饿了"这样的中文标题反推（babycry 的标题）
+CRY_TITLE_PREFIX = {"饿了": "hungry", "胀气": "burping", "肚子": "belly_pain", "不舒服": "discomfort", "困了": "tired"}
+CRY_DATASET = Path(os.environ.get("CRY_DATASET", "/babywatch/cry_dataset"))   # 家长确认过原因的片段（训练用）
+CRY_CLIPS = Path(os.environ.get("CRY_CLIPS", "/babywatch/cry"))               # babywatch 分析过的片段（保留 14 天）
+
+
+def _field(text: str, key: str, pattern: str = r"[\w.,:-]+") -> str | None:
+    m = re.search(rf"\b{key}=({pattern})", text)
+    return m.group(1) if m else None
+
+
+def cry_rows(notes: list[dict]) -> list[dict]:
+    """从笔记里挑出 babywatch 记的哭闹：[{id, time, duration, reason, actual, clips, context}]。"""
+    out = []
+    for n in notes:
+        text = n.get("note") or ""
+        if CRY_MARK not in text:
+            continue
+        m = re.search(r"\bcry (\d+)s", text)
+        reason = _field(text, "reason", r"\w+")
+        if not reason and (t := re.search(r"可能：(\S+)", text)):
+            reason = next((v for k, v in CRY_TITLE_PREFIX.items() if t.group(1).startswith(k)), None)
+        ctx = {}
+        for part in (_field(text, "ctx") or "").split(","):
+            if ":" in part:
+                k, v = part.split(":", 1)
+                try:
+                    ctx[k] = float(v)
+                except ValueError:
+                    pass
+        out.append({"id": n["id"], "time": n["time"], "duration": int(m.group(1)) if m else 0,
+                    "reason": reason, "actual": _field(text, "actual", r"\w+"),
+                    "clips": [c for c in (_field(text, "clips") or "").split(",") if c], "context": ctx})
+    return out
 
 STATIC = Path(__file__).parent / "static"
 # babywatch 写的"宝宝在哪"（婴儿床 / 尿布台 / 喂奶拍嗝），docker-compose 里只读挂载
@@ -162,6 +199,7 @@ async def state():
     changes = await results("/api/changes/", date_min=iso(since), limit=100)
     sleeps = await results("/api/sleep/", end_min=iso(since), limit=100)
     pumps = await results("/api/pumping/", end_min=iso(since), limit=100)
+    cries = cry_rows(await results("/api/notes/", date_min=iso(since), limit=100))
     last_feed = (await results("/api/feedings/", limit=1) or [None])[0]
     last_change = (await results("/api/changes/", limit=1) or [None])[0]
     last_sleep = (await results("/api/sleep/", limit=1) or [None])[0]
@@ -186,6 +224,8 @@ async def state():
             "nap": s.get("nap"), "notes": s.get("notes")} for s in sleeps]
         + [{"kind": "pumping", "id": p["id"], "time": p["end"], "start": p["start"],
             "amount": p["amount"], "notes": p.get("notes")} for p in pumps]
+        + [{"kind": "notes", "id": c["id"], "time": c["time"], "cry": True,
+            "duration": c["duration"], "reason": c["reason"], "actual": c["actual"]} for c in cries]
     )
     # Baby Buddy 有时返回 UTC（…Z），有时返回本地时区（+11:00），按字符串排会乱，必须按真实时间排
     # 页面上喂奶显示开始时间、其他显示 time，排序必须用同一个时间，否则看起来顺序是乱的（19:57 排在 20:07 上面）
@@ -204,6 +244,8 @@ async def state():
             "sleep_seconds": int(sleep_today),
             "pumps": len(today(pumps, "end")),
             "pump_ml": sum(p["amount"] or 0 for p in today(pumps, "end")),
+            "cries": len(today(cries, "time")),
+            "cry_seconds": sum(c["duration"] for c in today(cries, "time")),
         },
         "timers": [
             {"id": t["id"], "kind": "feed" if t["name"].startswith(FEED_TIMER) else "sleep",
@@ -413,6 +455,44 @@ class Restore(BaseModel):
     notes: str = ""
 
 
+class CryReason(BaseModel):
+    label: str | None = None    # None / "" = 撤销确认
+
+
+@app.post("/api/cry/{note_id}/reason")
+async def cry_reason(note_id: int, body: CryReason):
+    """家长确认这次哭闹的实际原因：写回 Baby Buddy 笔记（actual=…），并把分析过的片段存进训练数据。"""
+    label = body.label or None
+    if label and label not in CRY_LABELS:
+        raise HTTPException(400, tr("未知的原因", "Unknown reason"))
+    note = await call("GET", f"/api/notes/{note_id}/")
+    text = note.get("note") or ""
+    if CRY_MARK not in text:
+        raise HTTPException(400, tr("这条不是哭闹记录", "Not a crying record"))
+    text = re.sub(r" actual=\w+", "", text)
+    if label:
+        text = re.sub(r"(\bcry \d+s)", rf"\1 actual={label}", text, count=1)
+    entry = await call("PATCH", f"/api/notes/{note_id}/", json={"note": text})
+    row = cry_rows([entry])[0]
+    saved = 0
+    try:
+        (CRY_DATASET / "clips").mkdir(parents=True, exist_ok=True)
+        for clip in row["clips"]:
+            src, dst = CRY_CLIPS / f"{clip}.wav", CRY_DATASET / "clips" / f"{clip}.wav"
+            if src.exists() and not dst.exists():
+                shutil.copy2(src, dst)
+            saved += dst.exists()
+        # 追加写：同一条笔记以最后一次为准（撤销时 label 为 null）
+        with open(CRY_DATASET / "labels.jsonl", "a", encoding="utf-8") as f:
+            f.write(json.dumps({"note_id": note_id, "time": row["time"], "label": label, "predicted": row["reason"],
+                                "duration_s": row["duration"], "context": row["context"],
+                                "clips": [c for c in row["clips"] if (CRY_DATASET / "clips" / f"{c}.wav").exists()],
+                                "labeled_at": iso(now())}, ensure_ascii=False) + "\n")
+    except OSError as exc:
+        raise HTTPException(500, tr(f"原因已保存，但训练数据写入失败：{exc}", f"Reason saved, but the training data could not be written: {exc}"))
+    return {**entry, "actual": label, "saved_clips": saved, "clips": len(row["clips"])}
+
+
 @app.post("/api/diaper/{entry_id}/restore")
 async def diaper_restore(entry_id: int, body: Restore):
     """撤销"合并到摄像头记录"：把那条记录改回原样。"""
@@ -507,7 +587,7 @@ def _overlap(s: datetime, e: datetime, lo: datetime, hi: datetime) -> float:
     return max(0.0, (min(e, hi) - max(s, lo)).total_seconds())
 
 
-def _day_stats(day: date, sleeps, feeds, changes, pumps) -> dict:
+def _day_stats(day: date, sleeps, feeds, changes, pumps, cries=()) -> dict:
     lo = datetime.combine(day, datetime.min.time(), TZ)
     hi = lo + timedelta(days=1)
     t = lambda v: datetime.fromisoformat(v)
@@ -519,6 +599,8 @@ def _day_stats(day: date, sleeps, feeds, changes, pumps) -> dict:
     gaps = [(b - a).total_seconds() for a, b in zip(starts, starts[1:])]
     ch = [x for x in changes if lo <= t(x["time"]) < hi]
     pm = [x for x in pumps if lo <= t(x["end"]) < hi]
+    crx = [x for x in cries if lo <= t(x["time"]) < hi]
+    cr = [(t(x["time"]).astimezone(TZ), x["duration"]) for x in crx]   # 笔记时间是 UTC
     cam = lambda x: "babywatch" in (x.get("notes") or "")
     return {
         "date": day.isoformat(),
@@ -539,6 +621,11 @@ def _day_stats(day: date, sleeps, feeds, changes, pumps) -> dict:
         "change_unconfirmed": sum(1 for x in ch if AUTO_TAG in (x.get("notes") or "") and "quicklog" not in (x.get("notes") or "")),
         "pumps": len(pm),
         "pump_ml": round(sum(x.get("amount") or 0 for x in pm)),
+        "cries": len(cr),
+        "cry_s": sum(d for _, d in cr),
+        "cry_night": sum(1 for s, _ in cr if s.hour >= 19 or s.hour < 7),
+        "longest_cry_s": max((d for _, d in cr), default=0),
+        "cry_unlabeled": sum(1 for x in crx if not x["actual"]),
     }
 
 
@@ -601,6 +688,10 @@ def _assess(d: dict, rng: dict, complete: bool, age_days: int) -> list[dict]:
     if d["feed_missing_ml"]:
         add("todo", f"有 {d['feed_missing_ml']} 次瓶喂还没填奶量，在首页「最近 24 小时」里点一下补上。",
             f"{_n(d['feed_missing_ml'], 'bottle feed still needs', 'bottle feeds still need')} an amount — tap {'it' if d['feed_missing_ml'] == 1 else 'them'} in Recent on the home page.")
+    if d.get("cry_unlabeled"):
+        add("todo", f"有 {d['cry_unlabeled']} 次哭闹还没确认原因。在首页点一下那条哭闹记录选实际原因，用来训练哭声识别。",
+            f"{_n(d['cry_unlabeled'], 'crying episode has', 'crying episodes have')} no confirmed reason yet — tap it on the home page "
+            "to pick what it really was; this trains the cry model.")
     if d["change_unconfirmed"]:
         add("todo", f"有 {d['change_unconfirmed']} 次摄像头记的换尿布大小便还没确认（默认记成小便）。",
             f"{_n(d['change_unconfirmed'], 'camera-logged change still needs', 'camera-logged changes still need')} wet/solid confirmed (defaulted to wet).")
@@ -623,7 +714,8 @@ async def report(day: str | None = None):
     feeds = await results("/api/feedings/", start_min=iso(lo), start_max=iso(hi), **q)
     changes = await results("/api/changes/", date_min=iso(lo), date_max=iso(hi), **q)
     pumps = await results("/api/pumping/", end_min=iso(lo), end_max=iso(hi), **q)
-    days = [_day_stats(first + timedelta(days=i), sleeps, feeds, changes, pumps) for i in range(7)]
+    cries = cry_rows(await results("/api/notes/", date_min=iso(lo), date_max=iso(hi), **q))
+    days = [_day_stats(first + timedelta(days=i), sleeps, feeds, changes, pumps, cries) for i in range(7)]
     birth = date.fromisoformat(child["birth_date"])
     age = (target - birth).days
     rng = guide.ranges(age)

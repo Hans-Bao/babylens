@@ -1,9 +1,9 @@
 """quicklog 集成测试：需要一个**一次性的** Baby Buddy 实例（不要指向真实数据）。
 
     BABYBUDDY_URL=http://127.0.0.1:18000 BABYBUDDY_API_KEY=... BABYBUDDY_CHILD_ID=1 \
-        uv run --no-project --with fastapi --with httpx --with pytest pytest -q quicklog/tests
+        uv run --no-project --with-requirements quicklog/requirements.txt --with pytest pytest -q quicklog/tests
 
-每个测试前会清空该宝宝的喂养、尿布、睡眠和计时器记录。
+每个测试前会清空该宝宝的喂养、尿布、睡眠、泵奶、笔记和计时器记录。
 """
 
 import importlib
@@ -24,7 +24,7 @@ BB = httpx.Client(base_url=os.environ["BABYBUDDY_URL"], timeout=20,
 
 
 def wipe():
-    for kind in ("feedings", "changes", "sleep", "pumping", "timers"):
+    for kind in ("feedings", "changes", "sleep", "pumping", "timers", "notes"):
         for row in BB.get(f"/api/{kind}/", params={"limit": 500}).json()["results"]:
             BB.delete(f"/api/{kind}/{row['id']}/").raise_for_status()
 
@@ -52,7 +52,7 @@ def test_page_and_empty_state(client):
     s = ok(client.get("/api/state"))
     assert s["child"]["name"]
     assert s["recent"] == [] and s["timers"] == []
-    assert s["today"] == {"feedings": 0, "wet": 0, "solid": 0, "sleep_seconds": 0, "pumps": 0, "pump_ml": 0}
+    assert s["today"] == {"feedings": 0, "wet": 0, "solid": 0, "sleep_seconds": 0, "pumps": 0, "pump_ml": 0, "cries": 0, "cry_seconds": 0}
     assert s["next_side"] is None
 
 
@@ -187,7 +187,7 @@ def test_pumping_with_and_without_amount(client):
 
 def test_finish_unknown_timer(client):
     assert client.post("/api/feed/finish", json={"timer_id": 999999}).status_code == 404
-    assert client.delete("/api/entry/notes/1").status_code == 400
+    assert client.delete("/api/entry/medications/1").status_code == 400
 
 
 def test_pin_required(monkeypatch):
@@ -204,8 +204,8 @@ def test_pin_required(monkeypatch):
 
 
 def test_errors_follow_page_language(client):
-    zh = client.delete("/api/entry/notes/1")
-    en = client.delete("/api/entry/notes/1", headers={"X-Lang": "en"})
+    zh = client.delete("/api/entry/medications/1")
+    en = client.delete("/api/entry/medications/1", headers={"X-Lang": "en"})
     assert zh.json()["detail"] == "未知的记录类型"
     assert en.json()["detail"] == "Unknown entry type"
 
@@ -283,3 +283,64 @@ def test_daily_report(client):
     past = client.get(f"/api/report?day={yesterday}").json()
     assert past["complete"] and all(a["level"] != "warn" for a in past["assessment"])   # 没记录 ≠ 宝宝有问题
     assert client.get("/report").status_code == 200
+
+
+def test_cry_notes_show_in_recent_today_and_report(client):
+    """babywatch 记的哭闹笔记：最近列表里有（时长、原因），今天和日报统计次数、时长、夜里次数。"""
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    child = int(os.environ.get("BABYBUDDY_CHILD_ID", "1"))
+    now = datetime.now(ZoneInfo("Australia/Sydney"))
+    t = now - timedelta(minutes=10)
+    BB.post("/api/notes/", json={"child": child, "tags": ["哭闹"], "time": t.isoformat(),
+                                 "note": "哭了 3 分 20 秒，可能：饿了（05:00–05:03）\n"
+                                         "babywatch 哭声 · cry 200s reason=hungry · babycry 哭声概率 95%"}).raise_for_status()
+    BB.post("/api/notes/", json={"child": child, "time": t.isoformat(), "note": "普通笔记"}).raise_for_status()
+    s = client.get("/api/state").json()
+    cries = [r for r in s["recent"] if r["kind"] == "notes"]
+    assert len(cries) == 1 and cries[0]["duration"] == 200 and cries[0]["reason"] == "hungry"
+    if t.date() == now.date():
+        assert s["today"]["cries"] == 1 and s["today"]["cry_seconds"] == 200
+    d = client.get(f"/api/report?day={t.date().isoformat()}").json()["day"]
+    assert d["cries"] == 1 and d["cry_s"] == 200 and d["longest_cry_s"] == 200
+    assert d["cry_night"] == (1 if t.hour >= 19 or t.hour < 7 else 0)
+    # 可以在最近列表里删
+    assert client.delete(f"/api/entry/notes/{cries[0]['id']}").status_code in (200, 204)
+
+
+def test_cry_reason_correction_builds_dataset(client, tmp_path, monkeypatch):
+    """确认哭闹原因：写回笔记（actual=），片段复制进训练数据，labels.jsonl 记一行；可以撤销；旧笔记从标题反推原因。"""
+    import json as _json
+    import app as quicklog
+    clips, dataset = tmp_path / "cry", tmp_path / "dataset"
+    clips.mkdir()
+    (clips / "20261213-060542.wav").write_bytes(b"RIFF....")
+    monkeypatch.setattr(quicklog, "CRY_CLIPS", clips)
+    monkeypatch.setattr(quicklog, "CRY_DATASET", dataset)
+    from datetime import datetime, timedelta
+    from zoneinfo import ZoneInfo
+    child = int(os.environ.get("BABYBUDDY_CHILD_ID", "1"))
+    t = datetime.now(ZoneInfo("Australia/Sydney")) - timedelta(minutes=5)
+    n = BB.post("/api/notes/", json={"child": child, "tags": ["哭闹"], "time": t.isoformat(),
+                                     "note": "哭了 2 分 22 秒，可能：饿了（06:05–06:07）\n"
+                                             "babywatch 哭声 · cry 142s clips=20261213-060542,20261213-060612 "
+                                             "ctx=feed:120,age:2.7 · babycry 哭声概率 99%"}).json()
+    row = [r for r in client.get("/api/state").json()["recent"] if r["kind"] == "notes"][0]
+    assert row["reason"] == "hungry" and row["actual"] is None      # 旧格式：从"可能：饿了"反推
+    r = client.post(f"/api/cry/{n['id']}/reason", json={"label": "tired"}).json()
+    assert r["actual"] == "tired" and r["saved_clips"] == 1 and r["clips"] == 2
+    assert "cry 142s actual=tired" in BB.get(f"/api/notes/{n['id']}/").json()["note"]
+    assert (dataset / "clips" / "20261213-060542.wav").exists()
+    line = _json.loads((dataset / "labels.jsonl").read_text().splitlines()[-1])
+    assert line["label"] == "tired" and line["predicted"] == "hungry" and line["context"] == {"feed": 120.0, "age": 2.7}
+    assert line["clips"] == ["20261213-060542"]
+    # 改主意：只保留一个 actual
+    client.post(f"/api/cry/{n['id']}/reason", json={"label": "hungry"})
+    note = BB.get(f"/api/notes/{n['id']}/").json()["note"]
+    assert note.count("actual=") == 1 and "actual=hungry" in note
+    # 撤销
+    client.post(f"/api/cry/{n['id']}/reason", json={"label": None})
+    assert "actual=" not in BB.get(f"/api/notes/{n['id']}/").json()["note"]
+    assert client.post(f"/api/cry/{n['id']}/reason", json={"label": "nonsense"}).status_code == 400
+    assert client.get(f"/api/report?day={t.date().isoformat()}").json()["day"]["cry_unlabeled"] == 1
+

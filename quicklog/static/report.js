@@ -18,6 +18,9 @@ const L = {
     feeds_v: (n) => `${n} 次`, feeds_m: (d) => [d.bottle_ml ? `瓶喂共 ${d.bottle_ml} ml` : "", d.avg_gap_s ? `平均隔 ${(d.avg_gap_s / 3600).toFixed(1)} 小时` : ""].filter(Boolean).join(" · "),
     diapers_v: (d) => `湿 ${d.wet} · 便 ${d.solid}`, diapers_m: (d) => `共换 ${d.changes} 次`,
     pump_v: (d) => `${d.pump_ml} ml`, pump_m: (d) => `${d.pumps} 次`,
+    cry: "哭闹", cry_v: (d) => `${d.cries} 次`,
+    ms: (s) => (s < 60 ? `${s} 秒` : s < 3600 ? `${Math.round(s / 60)} 分钟` : L.zh.hm(s)),
+    cry_m: (d) => `共 ${L.zh.ms(d.cry_s)} · 最长 ${L.zh.ms(d.longest_cry_s)} · 夜里 ${d.cry_night} 次`,
     h_assess: "今天怎么样", h_trend: "近 7 天睡眠", h_advice: "这个月龄的提示",
     band: (a, b) => `参考 ${a}–${b} 小时`, nodata: "无数据",
     table: "看表格", cols: ["日期", "睡眠", "最长一觉", "喂奶", "瓶喂 ml", "湿", "便"],
@@ -36,6 +39,9 @@ const L = {
     feeds_v: (n) => `${n}`, feeds_m: (d) => [d.bottle_ml ? `${d.bottle_ml} ml by bottle` : "", d.avg_gap_s ? `every ${(d.avg_gap_s / 3600).toFixed(1)} h` : ""].filter(Boolean).join(" · "),
     diapers_v: (d) => `${d.wet} wet · ${d.solid} solid`, diapers_m: (d) => `${d.changes} changes`,
     pump_v: (d) => `${d.pump_ml} ml`, pump_m: (d) => `${d.pumps} sessions`,
+    cry: "Crying", cry_v: (d) => `${d.cries}×`,
+    ms: (s) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : L.en.hm(s)),
+    cry_m: (d) => `${L.en.ms(d.cry_s)} total · longest ${L.en.ms(d.longest_cry_s)} · ${d.cry_night} at night`,
     h_assess: "How the day went", h_trend: "Sleep, last 7 days", h_advice: "Tips for this age",
     band: (a, b) => `usual ${a}–${b} h`, nodata: "no data",
     table: "Show as table", cols: ["Date", "Sleep", "Longest", "Feeds", "Bottle ml", "Wet", "Solid"],
@@ -91,7 +97,8 @@ function render() {
 
   const tile = (k, v, m) => `<div class="card"><div class="k">${esc(k)}</div><div class="v">${esc(v)}</div><div class="m">${esc(m)}</div></div>`;
   $("#tiles").innerHTML = tile(t.sleep, t.hm(d.sleep_s), t.sleep_m(d)) + tile(t.feeds, t.feeds_v(d.feeds), t.feeds_m(d)) +
-    tile(t.diapers, t.diapers_v(d), t.diapers_m(d)) + tile(t.pump, t.pump_v(d), t.pump_m(d));
+    tile(t.diapers, t.diapers_v(d), t.diapers_m(d)) + tile(t.pump, t.pump_v(d), t.pump_m(d)) +
+    (d.cries ? tile(t.cry, t.cry_v(d), t.cry_m(d)) : "");
 
   $("#h-assess").textContent = t.h_assess;
   $("#assess").innerHTML = R.assessment.map((a) =>

@@ -1,7 +1,7 @@
 FROM python:3.12-slim-bookworm
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends libglib2.0-0 curl \
+    && apt-get install -y --no-install-recommends libglib2.0-0 curl ffmpeg \
     && rm -rf /var/lib/apt/lists/*
 
 # 在床检测模型（OpenCV Model Zoo：YOLOX-S Apache-2.0，YuNet MIT），校验哈希防止下载被篡改
@@ -18,7 +18,11 @@ RUN curl -fsSL -o yolox_x.onnx https://github.com/Megvii-BaseDetection/YOLOX/rel
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-COPY detector.py presence.py diaper.py ptz.py app.py ./
+# 哭声确认与原因（github.com/Hans-Bao/babycry，只依赖 numpy/scipy）。
+# 源码来自 docker-compose.yml 里的 additional_contexts（默认是和本项目并列的 ../babycry）
+COPY --from=babycry . /tmp/babycry
+RUN pip install --no-cache-dir /tmp/babycry && rm -rf /tmp/babycry
+COPY detector.py presence.py diaper.py ptz.py cry.py app.py ./
 COPY tools ./tools
 
 ENV PYTHONUNBUFFERED=1

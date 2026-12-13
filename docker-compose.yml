@@ -43,7 +43,11 @@ services:
       - "8555:8555/udp"
 
   babywatch:
-    build: ./babywatch
+    build:
+      context: ./babywatch
+      additional_contexts:
+        # 哭声识别组件 babycry 的源码目录：git clone https://github.com/Hans-Bao/babycry 到本项目旁边
+        babycry: ${BABYCRY_SRC:-../babycry}
     restart: unless-stopped
     depends_on:
       - mosquitto
@@ -73,6 +77,8 @@ services:
       TABLE_CRIB_ROI: ${TABLE_CRIB_ROI:-0,0,0.25,1}
       BABYWATCH_LOG_DIAPER: ${BABYWATCH_LOG_DIAPER:-1}
       BABYWATCH_LOG_FEED: ${BABYWATCH_LOG_FEED:-1}
+      # 哭声：Frigate 听到哭声 → babycry 确认、给出可能原因 → 结束后在 Baby Buddy 记一条「哭闹」笔记
+      BABYWATCH_LOG_CRY: ${BABYWATCH_LOG_CRY:-1}
     volumes:
       # 每次去尿布台看到的画面（每 5 秒一张）和 visits.jsonl，用来做换尿布识别
       - ./data/babywatch:/data
@@ -91,7 +97,8 @@ services:
       QUICKLOG_PIN: ${QUICKLOG_PIN:-}
     volumes:
       # babywatch 写的 where.json（宝宝在婴儿床 / 尿布台 / 喂奶拍嗝），页面顶部显示
-      - ./data/babywatch:/babywatch:ro
+      # 读 babywatch 的 where.json 和哭声片段；家长确认哭闹原因时把片段存进 cry_dataset/（训练数据），所以要可写
+      - ./data/babywatch:/babywatch
     ports:
       - "8090:8090"
 

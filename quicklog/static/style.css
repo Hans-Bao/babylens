@@ -164,3 +164,11 @@ h2 span, .k span, .label span { color: var(--muted); font-weight: 400; font-size
 .table-view th, .table-view td { padding: 4px 6px; text-align: right; border-bottom: 1px solid var(--line); }
 .table-view th:first-child, .table-view td:first-child { text-align: left; }
 .table-view tr.sel td { color: var(--text); font-weight: 600; }
+
+/* 哭闹原因选择 */
+dialog.sheet { border: 0; border-radius: var(--radius); background: var(--panel); color: var(--text);
+  width: min(92vw, 480px); padding: 16px; }
+dialog.sheet::backdrop { background: #000a; }
+dialog.sheet .chips button { background: var(--panel2); }
+.sheet-acts { display: flex; justify-content: flex-end; gap: 10px; margin-top: 14px; }
+.sheet-acts button { background: none; color: var(--muted); padding: 8px 10px; }

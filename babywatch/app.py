@@ -10,6 +10,7 @@ import json
 import logging
 import os
 import queue
+import threading
 import time
 from datetime import datetime, timedelta, timezone
 
@@ -18,6 +19,7 @@ import paho.mqtt.client as mqtt
 import requests
 
 from detector import ASLEEP, AWAY, MotionScorer, SleepTracker, parse_roi
+from cry import SR, AudioTap, CryEpisodes, babycry_handle, cleanup, describe, to_wav
 from diaper import ARMS, AT_CRIB, AT_TABLE, CRIB, GLANCE, STAY, TABLE, ChangeDetector, TableVisit, VisitRecorder, Whereabouts
 from ptz import Ptz
 from presence import ABSENT, PRESENT, CribChange, PresenceDetector, PresenceTracker
@@ -58,6 +60,13 @@ TABLE_CRIB_ROI = parse_roi(os.environ.get("TABLE_CRIB_ROI", "0,0,0.25,1"))
 # 在尿布台看到换尿布时写入 Baby Buddy（关掉则只记日志）
 LOG_DIAPER = os.environ.get("BABYWATCH_LOG_DIAPER", "1").lower() not in ("0", "false", "no", "off", "")
 DIAPER_NOTE = "babywatch 自动记录（尿布台摄像头）：画面看不出大小便，默认记小便，可在记录页改"
+# 哭声（见 cry.py）：Frigate 听到哭声时，用 babycry 对这段声音确认并给出可能原因，结束后记一条笔记
+LOG_CRY = os.environ.get("BABYWATCH_LOG_CRY", "1").lower() not in ("0", "false", "no", "off", "")
+# 只要音频：go2rtc 的 ?audio 只转发音轨（Tapo 是 PCMA 8 kHz），不额外拉 2.8K 视频
+AUDIO_URL = os.environ.get("AUDIO_URL", "rtsp://frigate:8554/nursery?audio")
+CRY_DIR = os.environ.get("CRY_DIR", "/data/cry")   # 分析过的片段（保留 14 天，方便复核）
+CRY_TAG = "哭闹"
+CRY_NOTE_MARK = "babywatch 哭声"   # quicklog 靠它识别哭声笔记；"cry N s" 给统计用
 
 T_STATUS = "babywatch/status"
 T_STATE = "babywatch/state"
@@ -70,6 +79,7 @@ T_PTZ = f"frigate/{FRIGATE_CAMERA}/ptz"
 T_TABLE_SET = "babywatch/table/set"      # ON 立即转去尿布台看，OFF 立即转回
 T_TABLE_STATE = "babywatch/table/state"
 T_WHERE = "babywatch/where"   # {"where": crib|table|arms, "label": ..., "since": ISO}
+T_CRY = "babywatch/cry"       # {"crying": bool, "since": ISO, "probability": 0~1, "reason": ..., "last": {...}}
 
 DEVICE = {"identifiers": ["babywatch"], "name": "Babywatch"}
 DISCOVERY = {
@@ -94,6 +104,11 @@ DISCOVERY = {
     "homeassistant/sensor/babywatch/where/config": {
         "name": "宝宝在哪", "unique_id": "babywatch_where", "state_topic": T_WHERE,
         "value_template": "{{ value_json.label }}", "json_attributes_topic": T_WHERE, "icon": "mdi:baby-face-outline",
+    },
+    "homeassistant/binary_sensor/babywatch/cry/config": {
+        "name": "宝宝在哭", "unique_id": "babywatch_cry", "state_topic": T_CRY,
+        "value_template": "{{ 'ON' if value_json.crying else 'OFF' }}", "json_attributes_topic": T_CRY,
+        "icon": "mdi:emoticon-cry-outline",
     },
     "homeassistant/switch/babywatch/table/config": {
         "name": "摄像头看尿布台", "unique_id": "babywatch_table",
@@ -277,6 +292,70 @@ def log_feed_window(segments: list[tuple[float, float]]) -> None:
         log.error("写入喂奶失败: %s", exc)
 
 
+def care_context(now: float) -> dict:
+    """给 babycry 的照护记录：距上次喂奶（开始）、醒了多久、距上次换尿布、月龄（周）。拿不到的字段省略。"""
+    if not BABYBUDDY_API_KEY:
+        return {}
+    headers = {"Authorization": f"Token {BABYBUDDY_API_KEY}"}
+
+    def latest(kind: str) -> dict | None:
+        r = requests.get(f"{BABYBUDDY_URL}/api/{kind}/", headers=headers, timeout=5,
+                         params={"child": BABYBUDDY_CHILD_ID, "limit": 1})
+        r.raise_for_status()
+        rows = r.json().get("results", [])
+        return rows[0] if rows else None
+
+    def mins_since(iso: str) -> float:
+        return max(0.0, (now - datetime.fromisoformat(iso).timestamp()) / 60)
+
+    ctx: dict = {}
+    try:
+        if feed := latest("feedings"):
+            ctx["minutes_since_feed"] = round(mins_since(feed["start"]))
+        if change := latest("changes"):
+            ctx["minutes_since_diaper"] = round(mins_since(change["time"]))
+        if (sleep := latest("sleep")) and datetime.fromisoformat(sleep["end"]).timestamp() <= now:
+            ctx["minutes_awake"] = round(mins_since(sleep["end"]))
+        # 单个宝宝的接口按 slug 查，不是编号：从列表里按编号找
+        kids = requests.get(f"{BABYBUDDY_URL}/api/children/", headers=headers, timeout=5, params={"limit": 50}).json()
+        child = next((k for k in kids.get("results", []) if k.get("id") == BABYBUDDY_CHILD_ID), {})
+        if child.get("birth_date"):
+            born = datetime.fromisoformat(child["birth_date"]).replace(tzinfo=timezone.utc).timestamp()
+            ctx["age_weeks"] = round((now - born) / 86400 / 7, 1)
+    except (requests.RequestException, KeyError, ValueError) as exc:
+        log.warning("读取照护记录失败（%s），哭声原因只看声音", exc)
+    return ctx
+
+
+def log_cry_to_babybuddy(ep) -> None:
+    """一次哭闹结束：写一条带"哭闹"标签的笔记。"""
+    summary, detail = describe(ep)
+    if not BABYBUDDY_API_KEY or not LOG_CRY:
+        log.info("%s（自动写入已关闭，未记录）", summary)
+        return
+    t0 = datetime.fromtimestamp(ep.start).strftime("%H:%M")
+    t1 = datetime.fromtimestamp(ep.end or ep.start).strftime("%H:%M")
+    check = ("" if ep.confirmed is None else f" · babycry 哭声概率 {ep.probability:.0%}")
+    best = ep.best
+    reason = f" reason={best['predictions'][0]['label']}" if best and best.get("predictions") else ""
+    clips = [r["_clip"] for _, r in ep.analyses if r.get("_clip")]
+    ctx = next((r["_context"] for _, r in reversed(ep.analyses) if r.get("_context")), {})
+    short = {"minutes_since_feed": "feed", "minutes_awake": "awake", "minutes_since_diaper": "diaper", "age_weeks": "age"}
+    extra = (f" clips={','.join(clips)}" if clips else "") + \
+            (" ctx=" + ",".join(f"{short[k]}:{v}" for k, v in ctx.items() if k in short) if ctx else "")
+    note = f"{summary}（{t0}–{t1}）" + (f"\n{detail}" if detail else "") + \
+           f"\n{CRY_NOTE_MARK} · cry {int(round(ep.duration))}s{reason}{extra}{check} · 原因只是参考，不是诊断"
+    try:
+        resp = requests.post(f"{BABYBUDDY_URL}/api/notes/", timeout=10,
+                             headers={"Authorization": f"Token {BABYBUDDY_API_KEY}"},
+                             json={"child": BABYBUDDY_CHILD_ID, "note": note, "tags": [CRY_TAG],
+                                   "time": datetime.fromtimestamp(ep.start, timezone.utc).isoformat()})
+        resp.raise_for_status()
+        log.info("已写入 Baby Buddy：%s（%s–%s）", summary, t0, t1)
+    except requests.RequestException as exc:
+        log.error("写入哭声记录失败: %s", exc)
+
+
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
     inbox: queue.Queue = queue.Queue()
@@ -306,6 +385,63 @@ def main() -> None:
     change_det = ChangeDetector()
     if TABLE_VISIT:
         log.info("尿布台查看已启用：宝宝不在婴儿床时摄像头对着「%s」，放回床上时转回「%s」", PRESET_TABLE, PRESET_CRIB)
+
+    # ---- 哭声（cry.py）
+    tap = None
+    if babycry_handle is not None:
+        tap = AudioTap(AUDIO_URL)
+        tap.start()
+        log.info("哭声确认已启用（babycry）：Frigate 听到哭声时分析声音、结合照护记录给出可能原因")
+    else:
+        log.info("没装 babycry：哭声只按 Frigate 的检测记录，不做确认和原因")
+    cries = CryEpisodes()
+    cry_busy = threading.Event()
+
+    def publish_cry() -> None:
+        ep = cries.current
+        payload: dict = {"crying": cries.active,
+                         "since": datetime.fromtimestamp(ep.start).astimezone().isoformat(timespec="seconds")
+                         if cries.active else None}
+        best = ep.best if ep else None
+        if best:
+            payload.update(probability=best.get("cry_probability"), reason=best["predictions"][0]["title"],
+                           confidence=best.get("confidence"), context_reasons=best.get("context_reasons") or [])
+        client.publish(T_CRY, json.dumps(payload, ensure_ascii=False), retain=True)
+
+    def analyze_cry(at: float) -> None:
+        """后台线程：取最近 6 秒声音给 babycry，结果交回主循环。"""
+        try:
+            x = tap.clip(6)
+            if x is None:
+                result = {"status": "error", "error": "音频流没有数据"}
+            else:
+                ctx = care_context(at)
+                result = babycry_handle({"audio": to_wav(x), "context": ctx, "top_k": 3})
+                os.makedirs(CRY_DIR, exist_ok=True)
+                name = datetime.fromtimestamp(at).strftime("%Y%m%d-%H%M%S")
+                with open(os.path.join(CRY_DIR, f"{name}.wav"), "wb") as f:
+                    f.write(to_wav(x))
+                # 记下片段名和当时的照护记录：家长在 quicklog 修正原因时，用它们组成训练数据
+                result = {**result, "_clip": name, "_context": ctx}
+            inbox.put(("cry_result", (at, result)))
+        except Exception as exc:  # noqa: BLE001  分析失败不能拖垮主循环
+            log.error("哭声分析失败：%s", exc)
+            inbox.put(("cry_result", (at, {"status": "error", "error": str(exc)})))
+
+    def cry_tick(now: float) -> None:
+        if tap is not None and not cry_busy.is_set() and cries.analysis_due(now):
+            cry_busy.set()
+            threading.Thread(target=analyze_cry, args=(now,), daemon=True).start()
+        ep = cries.pop_finished(now)
+        if ep is None:
+            return
+        publish_cry()
+        cleanup(CRY_DIR)
+        if ep.confirmed is False:
+            log.info("Frigate 听到 %.0f 秒哭声，但 babycry 没确认是宝宝在哭（最高 %.0f%%），不记录",
+                     ep.duration, ep.probability * 100)
+            return
+        threading.Thread(target=log_cry_to_babybuddy, args=(ep,), daemon=True).start()
 
     def ptz(preset: str) -> None:
         client.publish(T_PTZ, f"preset_{preset}")
@@ -476,7 +612,23 @@ def main() -> None:
         while not inbox.empty():
             topic, payload = inbox.get()
             if topic == T_CRYING:
+                was = cries.active
                 crying = payload == "ON"
+                cries.frigate(now, crying)
+                if cries.active != was:
+                    log.info("哭声：%s", "Frigate 听到宝宝在哭" if cries.active else "停了")
+                    publish_cry()
+            elif topic == "cry_result":
+                at, result = payload
+                cry_busy.clear()
+                cries.add_analysis(at, result)
+                if result.get("status") == "error":
+                    log.warning("babycry 分析出错：%s", result.get("error"))
+                else:
+                    top = (result.get("predictions") or [{}])[0].get("title", "—")
+                    log.info("babycry：哭声概率 %.0f%%，%s，可能：%s", (result.get("cry_probability") or 0) * 100,
+                             "是哭声" if result.get("is_crying") else "不像哭声", top)
+                    publish_cry()
             elif topic == T_IN_CRIB_SET and payload in ("ON", "OFF"):
                 log.info("手动设置在床：%s", payload)
                 put_down(now) if payload == "ON" else picked_up(now)
@@ -490,6 +642,8 @@ def main() -> None:
             elif topic == "connected":
                 client.publish(T_STATE, tracker.state, retain=True)
                 publish_in_crib()
+
+        cry_tick(now)
 
         if frame is None:
             scorer.reset()  # 断流后不要拿旧画面做比较

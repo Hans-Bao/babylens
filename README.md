@@ -18,6 +18,7 @@ Built on Frigate, MQTT and Home Assistant. Runs on your own server — video nev
   and logs each change it sees (a parent confirms wet / dirty with one tap).
 - **Automatic feed windows** — neither in the cot nor on the changing table = feeding / burping. The time window
   is logged when the baby is put back down; a parent fills in the amount.
+- **Cry detection and logging** — Frigate's YAMNet hears when crying starts and stops; [babycry](https://github.com/Hans-Bao/babycry) confirms it is really a baby crying and suggests likely reasons from the care log (time since last feed, awake time, nappy). Each episode becomes a "crying" note in Baby Buddy.
 - **Quick-log phone page** (`quicklog`) — one tap to log feeds, nappies, pumping and sleep; Chinese / English;
   merges with camera records instead of duplicating them.
 - **Daily report** — sleep, feeds and nappies compared with reference ranges for the baby's age, a 7-day sleep
@@ -167,6 +168,8 @@ All settings live in `.env`. `.env.example` is the annotated template; `.env.moc
 | `TABLE_ROI` | | `0.38,0.2,0.4,0.8` | Changing-mat region in the changing-table view |
 | `TABLE_CRIB_ROI` | | `0,0,0.25,1` | The bit of cot visible in the changing-table view (detects put-downs) |
 | `BABYWATCH_LOG_DIAPER` / `BABYWATCH_LOG_FEED` | | `1` | Write nappy-change / feed-window records |
+| `BABYWATCH_LOG_CRY` | | `1` | Write crying episodes as Baby Buddy notes |
+| `BABYCRY_SRC` | | `../babycry` | babycry source used when building the babywatch image |
 | `QUICKLOG_PIN` | | empty | PIN for the quick-log page |
 | `COMPOSE_PROFILES` / `ZIGBEE_*` | | — | Enable Zigbee2MQTT |
 
@@ -267,6 +270,22 @@ stay:  person on the mat (score ≥ 0.5) for ≥ 60 s = one nappy change (checke
   with an empty amount is created.
 - Tapping an amount in quicklog later fills that record. A bottle can also be started with "no amount" and the
   amount added when finished.
+
+### Crying
+
+- Frigate's audio model decides when crying starts and stops (always on, few false alarms). 4 s after it starts and
+  every 30 s after that, babywatch sends the last 6 s of audio to **babycry** to confirm it is a baby crying and to rank
+  likely reasons. babycry's own validation: cry vs not-cry AUC 0.98; *why* a baby cries cannot be told from sound alone
+  (no better than chance), so reasons come mainly from the care log and are shown as hints, not diagnoses.
+- Pauses under 2 min count as one episode. When it ends, a note tagged `哭闹` ("crying") is written to Baby Buddy;
+  episodes babycry never confirms (adults talking, TV) are skipped. quicklog lists them (😭) and the daily report
+  counts episodes, total / longest duration and night-time crying. Home Assistant gets a "baby crying" binary sensor.
+- **Correct the reason (training data)** — tap a crying entry in quicklog and pick what it really was (hungry, burping, tummy pain, settling, tired, other, or *not the baby crying*). The label is written back to the Baby Buddy note (`actual=…`) and that episode's analysed clips are copied to `data/babywatch/cry_dataset/` with a `labels.jsonl` line (actual vs predicted reason, care context, clip names) for retraining babycry. Labelled clips are kept; the daily report reminds you of unlabelled episodes.
+- babycry is built into the babywatch image from a checkout next to this repo
+  (`git clone https://github.com/Hans-Bao/babycry ../babycry`, or set `BABYCRY_SRC`). Analysed clips are kept 14 days
+  in `data/babywatch/cry/`.
+- Frigate's audio detection can be switched off at runtime and **stays off across restarts** — if no crying is ever
+  logged, check that MQTT `frigate/<camera>/audio/state` is `ON`.
 
 ### Daily report
 
