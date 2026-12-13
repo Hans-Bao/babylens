@@ -18,10 +18,12 @@ RUN curl -fsSL -o yolox_x.onnx https://github.com/Megvii-BaseDetection/YOLOX/rel
 WORKDIR /app
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
-# 哭声确认与原因（github.com/Hans-Bao/babycry，只依赖 numpy/scipy）。
-# 源码来自 docker-compose.yml 里的 additional_contexts（默认是和本项目并列的 ../babycry）
+# 可选组件 babycry：哭声确认与原因提示（只依赖 numpy/scipy）。源码目录来自 docker-compose.yml 的
+# additional_contexts（.env 里的 BABYCRY_SRC）；默认是空的占位目录 no-babycry/，这时不安装，
+# babywatch 只按 Frigate 的检测记录哭闹
 COPY --from=babycry . /tmp/babycry
-RUN pip install --no-cache-dir /tmp/babycry && rm -rf /tmp/babycry
+RUN if [ -f /tmp/babycry/pyproject.toml ]; then pip install --no-cache-dir /tmp/babycry; \
+    else echo "babycry 未提供：只用 Frigate 的哭声检测"; fi && rm -rf /tmp/babycry
 COPY detector.py presence.py diaper.py ptz.py cry.py app.py ./
 COPY tools ./tools
 

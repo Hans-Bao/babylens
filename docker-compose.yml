@@ -46,8 +46,8 @@ services:
     build:
       context: ./babywatch
       additional_contexts:
-        # 哭声识别组件 babycry 的源码目录：git clone https://github.com/Hans-Bao/babycry 到本项目旁边
-        babycry: ${BABYCRY_SRC:-../babycry}
+        # 可选组件 babycry（哭声确认和原因提示）的源码目录。不设就用空的占位目录，不安装 babycry
+        babycry: ${BABYCRY_SRC:-./babywatch/no-babycry}
     restart: unless-stopped
     depends_on:
       - mosquitto
