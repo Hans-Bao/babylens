@@ -11,7 +11,7 @@
   <link rel="manifest" href="/static/manifest.webmanifest">
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="/static/icon-180.png">
-  <link rel="stylesheet" href="/static/style.css?v=5">
+  <link rel="stylesheet" href="/static/style.css?v=6">
 </head>
 <body>
   <!-- data-i18n text is set by app.js for the current language (Chinese / English); Chinese shows until it loads -->
@@ -120,6 +120,11 @@
     </section>
 
     <section class="block">
+      <h2 data-i18n="h_bath">洗澡 <span>Bath</span></h2>
+      <button class="big wide bath" id="bath" data-i18n="bath_btn">洗澡<small>Bath</small></button>
+    </section>
+
+    <section class="block">
       <h2 data-i18n="h_recent">最近 24 小时 <span>Recent</span></h2>
       <ul id="recent" class="recent"></ul>
     </section>
@@ -127,6 +132,7 @@
 
   <div id="toast" class="toast" hidden><span id="toast-msg"></span><button id="toast-undo" data-i18n="undo">撤销 Undo</button></div>
 
-  <script src="/static/app.js?v=11"></script>
+  <!-- Bump ?v= whenever app.js / style.css change, or phones keep the cached old file next to the new page -->
+  <script src="/static/app.js?v=12"></script>
 </body>
 </html>

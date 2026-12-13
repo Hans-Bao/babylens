@@ -1,5 +1,54 @@
 {
   "$defs": {
+    "Bath": {
+      "additionalProperties": false,
+      "properties": {
+        "source": {
+          "default": "manual",
+          "enum": [
+            "manual",
+            "camera",
+            "backfill",
+            "import"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "note": {
+          "default": "",
+          "title": "Note",
+          "type": "string"
+        },
+        "ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ref"
+        },
+        "type": {
+          "const": "bath",
+          "title": "Type",
+          "type": "string"
+        },
+        "time": {
+          "format": "date-time",
+          "title": "Time",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "time"
+      ],
+      "title": "Bath",
+      "type": "object"
+    },
     "Child": {
       "properties": {
         "name": {
@@ -540,6 +589,7 @@
       "items": {
         "discriminator": {
           "mapping": {
+            "bath": "#/$defs/Bath",
             "cry": "#/$defs/Cry",
             "diaper": "#/$defs/Diaper",
             "feed": "#/$defs/Feed",
@@ -563,6 +613,9 @@
           },
           {
             "$ref": "#/$defs/Cry"
+          },
+          {
+            "$ref": "#/$defs/Bath"
           }
         ]
       },

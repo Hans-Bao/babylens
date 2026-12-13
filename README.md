@@ -19,7 +19,7 @@ Built on Frigate, MQTT and Home Assistant. Runs on your own server — video nev
 - **Automatic feed windows** — neither in the cot nor on the changing table = feeding / burping. The time window
   is logged when the baby is put back down; a parent fills in the amount.
 - **Cry detection and logging** — Frigate's YAMNet hears when crying starts and stops; the optional [babycry](https://github.com/Hans-Bao/babycry) add-on confirms it is really a baby crying and suggests likely reasons from the care log (time since last feed, awake time, nappy). Each episode becomes a "crying" note in Baby Buddy.
-- **Quick-log phone page** (`quicklog`) — one tap to log feeds, nappies, pumping and sleep; Chinese / English;
+- **Quick-log phone page** (`quicklog`) — one tap to log feeds, nappies, pumping, sleep and baths; Chinese / English;
   merges with camera records instead of duplicating them.
 - **Daily report** — sleep, feeds and nappies compared with reference ranges for the baby's age, a 7-day sleep
   trend, and age-based tips with sources.
@@ -224,7 +224,7 @@ switches (baby in cot, camera on changing table). Entity names are in Chinese by
 [Adapting](#adapting-it-to-your-setup).
 
 **quicklog API** — `GET /api/state`, `GET /api/report?day=YYYY-MM-DD`, plus write endpoints for feeds, nappies,
-pumping and sleep (see `quicklog/app.py`). With a PIN set, send an `X-Pin` header; `X-Lang: en` returns English
+pumping, sleep and baths (see `quicklog/app.py`). With a PIN set, send an `X-Pin` header; `X-Lang: en` returns English
 error messages.
 
 ## How it works
@@ -356,7 +356,8 @@ Usage is documented at the top of each file.
 ## Known limitations
 
 - The camera can't tell wet from dirty: changes are logged as "wet" until a parent confirms.
-- It can't tell soothing from feeding: all time out of the cot is logged as a feed window — delete it if it wasn't.
+- It can't tell soothing from feeding: time out of the cot is logged as a feed window — delete it if it wasn't. A
+  bath logged in quicklog (before the baby goes back in the cot) keeps that stretch from being logged as a feed.
 - YOLOX-X also detects adults: an adult leaning over the cot for a long time may be taken for the baby.
 - The changing-table view only shows part of the cot: a put-down on the hidden side is found by the 20-minute peek.
 - The daily report's advice is general information, **not medical advice**.

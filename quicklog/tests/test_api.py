@@ -52,7 +52,8 @@ def test_page_and_empty_state(client):
     s = ok(client.get("/api/state"))
     assert s["child"]["name"]
     assert s["recent"] == [] and s["timers"] == []
-    assert s["today"] == {"feedings": 0, "wet": 0, "solid": 0, "sleep_seconds": 0, "pumps": 0, "pump_ml": 0, "cries": 0, "cry_seconds": 0}
+    assert s["today"] == {"feedings": 0, "wet": 0, "solid": 0, "sleep_seconds": 0, "pumps": 0, "pump_ml": 0, "cries": 0,
+                          "cry_seconds": 0, "baths": 0}
     assert s["next_side"] is None
 
 
@@ -365,6 +366,7 @@ def test_export_import_roundtrip(client):
     client.post("/api/feed/bottle", json={"milk": "formula", "amount": 90, "minutes_ago": 80})
     client.post("/api/diaper", json={"wet": True, "solid": True, "color": "yellow", "minutes_ago": 70})
     client.post("/api/pump", json={"amount": 120, "minutes_ago": 60})
+    client.post("/api/bath", json={"minutes_ago": 30})
     BB.post("/api/sleep/", json={"child": child, "start": t.isoformat(), "end": (t + timedelta(minutes=50)).isoformat(),
                                  "notes": "babywatch 自动记录"}).raise_for_status()
     BB.post("/api/notes/", json={"child": child, "time": (now - timedelta(minutes=20)).isoformat(), "tags": ["哭闹"],
@@ -375,7 +377,7 @@ def test_export_import_roundtrip(client):
     bundle = r.json()
     assert bundle["format"] == "babylens.records" and bundle["version"] == 1
     types = sorted(x["type"] for x in bundle["records"])
-    assert types == ["cry", "diaper", "feed", "pump", "sleep"]
+    assert types == ["bath", "cry", "diaper", "feed", "pump", "sleep"]
     cry = next(x for x in bundle["records"] if x["type"] == "cry")
     assert cry["actual"] == "diaper" and cry["predicted"] == "hungry" and cry["clips"] == ["a", "b"] and cry["probability"] == 0.9
     sleep = next(x for x in bundle["records"] if x["type"] == "sleep")
@@ -383,14 +385,32 @@ def test_export_import_roundtrip(client):
 
     wipe()
     dry = client.post("/api/import?dry_run=true", json=bundle).json()
-    assert dry["created"] == 5 and client.get(f"/api/export?day={day}").json()["records"] == []
+    assert dry["created"] == 6 and client.get(f"/api/export?day={day}").json()["records"] == []
     res = client.post("/api/import", json=bundle).json()
-    assert res == {"dry_run": False, "created": 5, "skipped": 0, "errors": []}
+    assert res == {"dry_run": False, "created": 6, "skipped": 0, "errors": []}
     again = client.get(f"/api/export?day={day}").json()["records"]
     strip = lambda rs: sorted(({k: v for k, v in x.items() if k != "ref"} for x in rs), key=lambda x: (x["type"], x.get("start") or x.get("time")))
     assert strip(again) == strip(bundle["records"])
-    assert client.post("/api/import", json=bundle).json()["skipped"] == 5      # re-import adds no records
+    assert client.post("/api/import", json=bundle).json()["skipped"] == 6      # re-import adds no records
     bad = dict(bundle, records=[{"type": "feed", "start": "x"}])
     assert client.post("/api/import", json=bad).status_code == 422
     assert client.post("/api/import", json={**bundle, "format": "other"}).status_code == 422
 
+
+
+def test_bath_logged_listed_counted_and_deleted(client):
+    """A bath is a note tagged 洗澡: shows in recent and today, counts in the report, and can be deleted."""
+    from datetime import datetime
+    b = ok(client.post("/api/bath", json={"minutes_ago": 10}))
+    note = BB.get(f"/api/notes/{b['id']}/").json()
+    assert "quicklog 洗澡" in note["note"] and "洗澡" in note["tags"]
+    s = ok(client.get("/api/state"))
+    row = next(r for r in s["recent"] if r.get("bath"))
+    assert row["kind"] == "notes" and row["id"] == b["id"]
+    assert not any(r.get("cry") for r in s["recent"])
+    day = datetime.fromisoformat(note["time"]).astimezone().date()
+    if day == datetime.now().astimezone().date():
+        assert s["today"]["baths"] == 1 and s["last"]["bath"]["id"] == b["id"]
+    assert ok(client.get(f"/api/report?day={day.isoformat()}"))["day"]["baths"] == 1
+    ok(client.delete(f"/api/entry/notes/{b['id']}"))
+    assert not any(r.get("bath") for r in ok(client.get("/api/state"))["recent"])

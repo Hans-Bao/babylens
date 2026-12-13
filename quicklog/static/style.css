@@ -97,6 +97,7 @@ h2 span, .k span, .label span { color: var(--muted); font-weight: 400; font-size
 .big.feed { background: #23365c; }
 .big.diaper { background: #4a3a1c; }
 .big.sleep { background: #352a5c; }
+.big.bath { background: #1c4a4a; }
 .big .badge {
   position: absolute; top: 6px; right: 8px; font-size: 11px; font-weight: 600;
   background: var(--feed); color: #fff; padding: 1px 6px; border-radius: 999px;

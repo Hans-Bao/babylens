@@ -93,6 +93,8 @@ const I18N = {
     feed_cam: "摄像头记录", ask_feed_ml: "这次喝了多少 ml？", feed_amount_set: (ml) => `已补奶量 ${ml} ml`,
     cam_unconfirmed: "摄像头记录 · 大小便待确认", cam_confirmed: "摄像头记录",
     color_set: (c) => `颜色：${c}`, sleep_started: (w) => `开始记录睡眠${w}`, undone: "已撤销",
+    h_bath: "洗澡 <span>Bath</span>", bath_btn: "洗澡<small>Bath</small>", bath: "洗澡",
+    bath_logged: (w) => `已记录洗澡${w}`, today_bath: (n) => `洗澡 ${n} 次`,
   },
   en: {
     app: "Baby Log", conn: "Connection", bb_link: "Full records ›", report_link: "Report ›", status: "Current status",
@@ -171,6 +173,8 @@ const I18N = {
     feed_cam: "Camera", ask_feed_ml: "How many ml did he drink?", feed_amount_set: (ml) => `Amount added: ${ml} ml`,
     cam_unconfirmed: "Camera · wet/solid not confirmed", cam_confirmed: "Camera",
     color_set: (c) => `Colour: ${c}`, sleep_started: (w) => `Sleep started${w}`, undone: "Undone",
+    h_bath: "Bath", bath_btn: "Bath", bath: "Bath",
+    bath_logged: (w) => `Bath logged${w}`, today_bath: (n) => `${n} ${n === 1 ? "bath" : "baths"}`,
   },
 };
 
@@ -322,7 +326,8 @@ function render() {
 
   const d = S.today;
   setCard("#st-today", t.today_feeds(d.feedings), [t.today_wet(d.wet), t.today_solid(d.solid), t.today_sleep(hm(d.sleep_seconds)),
-    d.pumps ? t.today_pump(d.pumps, d.pump_ml) : "", d.cries ? t.today_cry(d.cries, cryDur(d.cry_seconds)) : ""].filter(Boolean).join(" · "));
+    d.pumps ? t.today_pump(d.pumps, d.pump_ml) : "", d.cries ? t.today_cry(d.cries, cryDur(d.cry_seconds)) : "",
+    d.baths ? t.today_bath(d.baths) : ""].filter(Boolean).join(" · "));
 
   // Suggested side for the next feed
   $$("#breast-buttons .badge").forEach((b) => b.remove());
@@ -417,6 +422,9 @@ function renderRecent() {
       what = t.cry;
       sub = t.cry_sub(cryDur(r.duration), r.reason ? t.reasons[r.reason] || r.reason : "",
                       r.actual ? t.reasons[r.actual] || r.actual : "");
+    } else if (r.kind === "notes" && r.bath) {
+      ico = "🛁";
+      what = t.bath;
     } else if (r.kind === "pumping") {
       ico = "🥛";
       what = t.pumping;
@@ -612,6 +620,11 @@ function bind() {
     $("#color-hint").hidden = !WARN_COLORS.has(color);
     act(() => api("PATCH", `/api/diaper/${lastPoopId}/color`, { color }), T().color_set(colorName(color)));
   }));
+
+  $("#bath").addEventListener("click", () => {
+    act(() => api("POST", "/api/bath", { minutes_ago: mins() }), T().bath_logged(whenText()),
+      (r) => api("DELETE", `/api/entry/notes/${r.id}`));
+  });
 
   $("#sleep-start").addEventListener("click", () => {
     act(() => api("POST", "/api/sleep/start", { minutes_ago: mins() }), T().sleep_started(whenText()),
