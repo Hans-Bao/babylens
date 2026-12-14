@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#14161c">
   <title>宝宝日报 Daily report</title>
   <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/static/style.css?v=8">
+  <link rel="stylesheet" href="/static/style.css?v=9">
 </head>
 <body class="report">
   <header class="top">
@@ -31,11 +31,13 @@
 
     <section class="block">
       <h2 id="h-assess"></h2>
+      <p class="sub" id="assess-note"></p>
       <ul class="assess" id="assess"></ul>
     </section>
 
     <section class="block">
       <h2 id="h-trend"></h2>
+      <p class="sub" id="trend-src"></p>
       <div class="chart" id="chart"></div>
       <div class="tip" id="tooltip" hidden></div>
       <details class="table-view">
@@ -70,6 +72,6 @@
   </main>
 
   <!-- Bump ?v= whenever report.js / style.css change (phones cache them) -->
-  <script src="/static/report.js?v=7"></script>
+  <script src="/static/report.js?v=8"></script>
 </body>
 </html>

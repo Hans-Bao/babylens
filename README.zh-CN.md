@@ -2,7 +2,7 @@
 
 [English](README.md) | **中文**
 
-> ⚠️ **安全提示**：BabyLens 不是医疗设备，也不是安全监护设备，不能代替大人看护。识别会出错、会漏记，断电断网时会停止工作。请始终遵循安全睡眠指南，宝宝不适请及时就医。
+> ⚠️ **安全提示**：BabyLens 不是医疗设备，也不是安全监护设备，不能代替大人看护。识别会出错、会漏记，断电断网时会停止工作。请始终遵循安全睡眠指南。
 
 一套在家里服务器上用 Docker 运行的宝宝监控与记录系统。摄像头画面只在本地处理，不上云。
 
@@ -15,7 +15,7 @@
 - **喂奶时段自动记录**：既不在床上也不在尿布台 = 喂奶 / 拍嗝，放回床上时记下这段时间（奶量由家长补）
 - **哭声识别和记录**：Frigate 的 YAMNet 判断什么时候开始哭、什么时候停；可选的增值组件 [babycry](https://github.com/Hans-Bao/babycry) 确认是不是宝宝在哭，并结合照护记录（距上次喂奶、醒了多久、换尿布）给出可能原因。每次哭闹在 Baby Buddy 记一条「哭闹」笔记
 - **手机快速录入页面**（quicklog）：一下记好喂奶、换尿布、泵奶、睡眠、洗澡；中英文切换；自动合并摄像头记录，不会重复
-- **每日日报**：睡眠、喂奶、尿布对照月龄参考范围的评估，近 7 天趋势，按月龄给出带来源的育儿提示
+- **每日日报**：睡眠、喂奶、尿布与月龄公开参考范围对照（一般参考，不是医疗建议），近 7 天趋势，以及带来源的月龄说明
 - **直播、录像、哭声检测**（Frigate），**Home Assistant** 传感器和开关
 
 > 本仓库整理自一个实际在用的家庭部署：所有密码、Key、IP、主机名、宝宝信息都已移除，
@@ -32,7 +32,7 @@
 | <img src="docs/screenshots/quicklog-home-zh.png" width="260"> | <img src="docs/screenshots/quicklog-recent-zh.png" width="260"> | <img src="docs/screenshots/report-zh.png" width="260"> |
 
 - **快速录入**：名字下面一行是摄像头判断的宝宝当前位置（婴儿床 / 尿布台 / 喂奶拍嗝）。点一下就记好；摄像头记的会标「摄像头记录」，之后可以确认或补全。
-- **宝宝日报**：当天数据对照月龄参考范围、近 7 天睡眠图、带来源的育儿提示。
+- **宝宝日报**：当天数据对照月龄公开参考范围、近 7 天睡眠图、带来源的参考说明。
 
 ## 目录
 
@@ -266,8 +266,8 @@ Home Assistant 通过 MQTT Discovery 自动创建：宝宝状态、婴儿床活�
 
 ### 日报
 
-`quicklog/app.py` 统计当天数据，`quicklog/guide.py` 给出按月龄的参考范围和提示（每条附来源）。
-记录少于参考值时先提示"可能没记全"，不直接报警；当天没过完不评估总量。详见 [`docs/USAGE.md`](docs/USAGE.md)。
+`quicklog/app.py` 统计当天数据，`quicklog/guide.py` 给出按月龄的公开参考范围（每条附来源）。
+页面标明这只是一般参考，不是医疗建议。记录少于参考值时会说明可能没记全；当天没过完不对照全天总量。详见 [`docs/USAGE.md`](docs/USAGE.md)。
 
 ---
 
@@ -279,7 +279,7 @@ Home Assistant 通过 MQTT Discovery 自动创建：宝宝状态、婴儿床活�
 | **固定摄像头（无云台）** | `TABLE_VISIT=0`。睡眠和在床识别照常；换尿布、喂奶时段不会自动记录 |
 | **两个摄像头**（床一个、尿布台一个） | 需要改代码：babywatch 目前假设同一台摄像头在两个预置位之间切换（`babywatch/diaper.py` 的 `TableVisit`）。可以把尿布台检测改成读第二路码流，去掉转动逻辑 |
 | **摄像头名字不叫 nursery** | `frigate/config.yml.template` 的相机名和 go2rtc 流名，`docker-compose.yml` 里 babywatch 的 `STREAM_URL`、`FRIGATE_CAMERA` |
-| **不在澳洲** | 在手机页面选所在地区（或在 `.env` 里设 `REGION=`），日报就会显示当地的喂养资料、求助热线和急救电话，数据在 `quicklog/regions.json`（42 个地区，每条都附核实来源）。`quicklog/guide.py` 里的参考范围和育儿提示来自澳洲官方资料，页面上会注明；疫苗时间表只对澳洲显示。只给自己家用的话写在 `data/babylens/regions.local.json`（格式相同，升级不会覆盖）；想让大家都能用就改 `regions.json` 并提交，**每条保留来源链接** |
+| **不在澳洲** | 在手机页面选所在地区（或在 `.env` 里设 `REGION=`），日报就会列出当地的喂养资料和联系电话，数据在 `quicklog/regions.json`（42 个地区，每条都附核实来源）。`quicklog/guide.py` 里的参考范围来自澳洲公开资料，页面上会标明只是一般参考、不是医疗建议；免疫规划日程只对澳洲显示，并且只列出日程上的日期。只给自己家用的话写在 `data/babylens/regions.local.json`（格式相同，升级不会覆盖）；想让大家都能用就改 `regions.json` 并提交，**每条保留来源链接** |
 | **界面语言** | quicklog 内置中 / 英（`quicklog/static/app.js` 的 `I18N`）；babywatch 日志、Home Assistant 实体名、Baby Buddy 备注是中文，在 `babywatch/app.py` 里改 |
 | **不用 Baby Buddy** | babywatch 写记录集中在 `babywatch/app.py` 的 `log_*` 函数，quicklog 通过 Baby Buddy REST API 读写，需要换成你的记录系统接口 |
 | **服务器不是 Mac** | 无需改动；Linux 上可以给 Frigate 配硬件解码（见 Frigate 文档） |
@@ -340,7 +340,7 @@ BABYBUDDY_URL=http://127.0.0.1:18000 BABYBUDDY_API_KEY=<测试实例的 Key> BAB
 - 分不清"抱着哄"和"喂奶"：离床时段都按喂奶记，不是喂奶的请删掉。放回床之前在 quicklog 里记了洗澡的，那段离床时间不会记成喂奶。
 - YOLOX-X 也会认出大人：大人长时间趴在床边可能被当成宝宝。
 - 尿布台视角只能看到婴儿床的一部分：放在看不到的那一侧时，要等每 20 分钟的回床检查才发现。
-- 日报中的建议是一般性信息，**不是医疗诊断**；拿不准请咨询医生或当地健康热线。
+- 日报把记录和公开参考范围对照。对照结果只是一般参考，**不是医疗建议**。
 
 ---
 

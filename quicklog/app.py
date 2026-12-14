@@ -195,7 +195,7 @@ def feed_sides(timer: dict) -> list[str]:
 # phone page and kept on the server so every carer's phone sees the same; REGION in .env is the default.
 
 SETTINGS_FILE = Path(os.environ.get("SETTINGS_FILE", "/data/settings.json"))
-OTHER_REGION = "OTHER"   # not in regions.json: WHO guidance + "call your local emergency number"
+OTHER_REGION = "OTHER"   # not in regions.json: WHO guidance, no local contact numbers
 
 
 def _valid_region(code: str | None) -> str | None:
@@ -717,59 +717,97 @@ def _n(k: int, one: str, many: str) -> str:
     return f"{k} {one if k == 1 else many}"
 
 
+_COLOR_ZH = {"yellow": "黄", "green": "绿", "brown": "棕", "orange": "橙", "black": "黑", "red": "红", "white": "白", "gray": "灰"}
+_COLOR_EN = {"yellow": "yellow", "green": "green", "brown": "brown", "orange": "orange", "black": "black",
+             "red": "red", "white": "white", "gray": "grey"}
+
+
 def _assess(d: dict, rng: dict, complete: bool, age_days: int) -> list[dict]:
-    """Compare a day's data with reference ranges and return ok / note / warn. Below the reference, first suspect
-    that not everything was logged."""
+    """Compare a day's logs with published reference ranges. Levels are ref (comparison), note (logging may be
+    incomplete) and todo (a field still to fill in). Nothing here tells a parent to seek care."""
     zh = LANG.get() != "en"
     out = []
 
-    def add(level, z, e):
-        out.append({"level": level, "text": z if zh else e})
+    def add(level, z, e, srcs=None):
+        item = {"level": level, "text": z if zh else e}
+        if srcs:
+            item["srcs"] = srcs
+        out.append(item)
 
     lo_h, hi_h = rng["sleep_h"]
+    phrase = rng["sleep_zh"] if zh else rng["sleep_en"]
+    sleep_srcs = [rng["sleep_src"]]
     h = d["sleep_s"] / 3600
     if complete:
         if h < lo_h:
-            add("note", f"记录到的睡眠 {h:.1f} 小时，少于这个月龄常见的 {lo_h}–{hi_h} 小时。在怀里、推车里睡的只有手动记了才算——可能是没记全。",
-                f"Recorded sleep {h:.1f} h, below the usual {lo_h}–{hi_h} h. Sleep in arms or the pram only counts if logged manually.")
+            add("note",
+                f"记录到的睡眠 {h:.1f} 小时，低于公开参考（{phrase}）。在怀里、推车里睡的只有手动记了才算。",
+                f"Recorded sleep {h:.1f} h, below the published reference ({phrase}). "
+                f"Sleep in arms or the pram only counts if logged manually.",
+                sleep_srcs)
         elif h > hi_h + 1:
-            add("note", f"睡了 {h:.1f} 小时，比常见的 {lo_h}–{hi_h} 小时多。精神好、吃得好就不用担心；嗜睡叫不醒要看医生。",
-                f"Slept {h:.1f} h, more than the usual {lo_h}–{hi_h} h. Fine if alert and feeding well; see a doctor if hard to wake.")
+            add("ref",
+                f"记录到的睡眠 {h:.1f} 小时，高于公开参考（{phrase}）。",
+                f"Recorded sleep {h:.1f} h, above the published reference ({phrase}).",
+                sleep_srcs)
         else:
-            add("ok", f"睡眠 {h:.1f} 小时，在这个月龄常见的 {lo_h}–{hi_h} 小时范围内。",
-                f"Sleep {h:.1f} h, within the usual {lo_h}–{hi_h} h for this age.")
+            add("ref",
+                f"记录到的睡眠 {h:.1f} 小时。公开参考：{phrase}。",
+                f"Recorded sleep {h:.1f} h. Published reference: {phrase}.",
+                sleep_srcs)
     if d["longest_sleep_s"] >= 3 * 3600:
-        add("ok", f"最长一觉 {d['longest_sleep_s'] / 3600:.1f} 小时。", f"Longest stretch {d['longest_sleep_s'] / 3600:.1f} h.")
+        add("ref", f"最长一觉 {d['longest_sleep_s'] / 3600:.1f} 小时。",
+            f"Longest stretch {d['longest_sleep_s'] / 3600:.1f} h.")
 
     if complete and age_days >= 7:
-        if d["wet"] < rng["wet_min"]:
-            if d["changes"] < rng["wet_min"]:
-                add("note", f"只记了 {d['changes']} 次换尿布（湿 {d['wet']} 片）。出生一周后通常每天 6 片以上湿尿布——多半是没记全；"
-                            f"如果真的只有这么少，要尽快联系医生或助产士。",
-                    f"Only {_n(d['changes'], 'change', 'changes')} logged ({d['wet']} wet). Babies usually have 6+ wet nappies a day after the first week — "
-                    f"probably not all logged; if it really was this few, contact your GP or midwife soon.")
-            else:
-                add("warn", f"湿尿布只有 {d['wet']} 片，少于每天 6 片的参考。请留意吃奶量，尽快联系医生或助产士。",
-                    f"Only {_n(d['wet'], 'wet nappy', 'wet nappies')}, fewer than the 6 a day to expect. Watch feeding and contact your GP or midwife soon.")
+        wet_zh = "出生一周后的公开参考是每天大约 6 片或更多湿尿布"
+        wet_en = "Published reference after the first week: about 6 or more wet nappies a day"
+        if d["wet"] < rng["wet_min"] and d["changes"] < rng["wet_min"]:
+            add("note",
+                f"只记了 {d['changes']} 次换尿布（湿 {d['wet']} 片）。{wet_zh}，记少了常常是没记全。",
+                f"Only {_n(d['changes'], 'change', 'changes')} logged ({d['wet']} wet). {wet_en}. "
+                f"A lower count is often incomplete logging.",
+                rng["wet_srcs"])
         else:
-            add("ok", f"湿尿布 {d['wet']} 片，达到每天 6 片以上。", f"{d['wet']} wet nappies — at least 6.")
-    bad = [c for c in d["colors"] if c in ("red", "white", "gray", "black")]
-    if bad and age_days > 5:
-        add("warn", "记录到红色/白色/灰色/黑色大便：过了胎便期出现这些颜色要尽快看医生。",
-            "Red, white, grey or black poo was logged: after the meconium stage, see a doctor promptly.")
+            add("ref", f"湿尿布记了 {d['wet']} 片。{wet_zh}。",
+                f"Wet nappies logged: {d['wet']}. {wet_en}.",
+                rng["wet_srcs"])
+    if d["colors"] and age_days > 5:
+        cz = "、".join(_COLOR_ZH.get(c, c) for c in d["colors"])
+        ce = ", ".join(_COLOR_EN.get(c, c) for c in d["colors"])
+        add("ref",
+            f"记录到的大便颜色：{cz}。公开描述：头几次大便之后，颜色可以从芥末黄到绿色，开始吃辅食后会更深。",
+            f"Colours logged: {ce}. Published description: after the first poos, colour can range from mustard "
+            f"yellow to green, and darker after solids start.",
+            [rng["poo_src"]])
 
-    f0, f1 = rng["feeds"]
-    if complete:
+    feeds = rng.get("feeds")
+    if complete and feeds:
+        f0, f1 = feeds
         if d["feeds"] < f0:
-            add("note", f"记录到 {d['feeds']} 次喂奶，少于这个月龄常见的 {f0}–{f1} 次——确认一下是不是都记了。",
-                f"{_n(d['feeds'], 'feed', 'feeds')} logged, fewer than the usual {f0}–{f1} — check they were all logged.")
+            add("note",
+                f"记录到 {d['feeds']} 次喂奶。年轻母乳宝宝的公开参考大约是 24 小时 {f0}–{f1} 次，少了也可能是没记全。",
+                f"{_n(d['feeds'], 'feed', 'feeds')} logged. Published reference for young breastfed babies: "
+                f"about {f0}–{f1} times in 24 hours. Fewer can mean some were not logged.",
+                [rng["feeds_src"]])
         else:
-            add("ok", f"喂奶 {d['feeds']} 次。", f"{_n(d['feeds'], 'feed', 'feeds')}.")
-    # If feeds weren't all logged, the "longest gap" is really missed entries, so skip it
-    # (12-09 had only 5 feeds logged, giving a 10-hour gap)
-    if complete and d["feeds"] >= f0 and d["max_gap_s"] and d["max_gap_s"] > rng["max_gap_h"] * 3600:
-        add("note", f"两次喂奶最长隔了 {d['max_gap_s'] / 3600:.1f} 小时。新生儿一般不宜隔太久没吃，间隔多长合适可以问助产士或儿童健康护士。",
-            f"Longest gap between feeds {d['max_gap_s'] / 3600:.1f} h. Newborns shouldn't go too long without a feed — ask your midwife or child health nurse what's right.")
+            add("ref",
+                f"记录到 {d['feeds']} 次喂奶。年轻母乳宝宝的公开参考大约是 24 小时 {f0}–{f1} 次。",
+                f"{_n(d['feeds'], 'feed', 'feeds')} logged. Published reference for young breastfed babies: "
+                f"about {f0}–{f1} times in 24 hours.",
+                [rng["feeds_src"]])
+        # If feeds weren't all logged, the longest gap is really missed entries, so skip it
+        # (12-09 had only 5 feeds logged, giving a 10-hour gap). The 2–3 h / 5 h figures are only
+        # published for babies under 6 weeks.
+        if age_days < 42 and d["feeds"] >= f0 and d["max_gap_s"]:
+            gap = d["max_gap_s"] / 3600
+            add("ref",
+                f"两次喂奶最长隔了 {gap:.1f} 小时。公开描述：6 周内，母乳喂养常常大约每 2–3 小时一次，其中一段较长间隔可以到大约 5 小时。",
+                f"Longest gap between logged feeds: {gap:.1f} h. Published description for babies under 6 weeks: "
+                f"breastfeeds are often about every 2–3 hours, and one longer stretch can be up to about 5 hours.",
+                [rng["feeds_src"]])
+    elif complete:
+        add("ref", f"记录到 {d['feeds']} 次喂奶。", f"{_n(d['feeds'], 'feed', 'feeds')} logged.")
     if d["feed_missing_ml"]:
         add("todo", f"有 {d['feed_missing_ml']} 次瓶喂还没填奶量，在首页「最近 24 小时」里点一下补上。",
             f"{_n(d['feed_missing_ml'], 'bottle feed still needs', 'bottle feeds still need')} an amount — tap {'it' if d['feed_missing_ml'] == 1 else 'them'} in Recent on the home page.")
