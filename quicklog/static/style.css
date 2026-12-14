@@ -146,7 +146,7 @@ h2 span, .k span, .label span { color: var(--muted); font-weight: 400; font-size
 .assess, .advice { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
 .assess li, .advice li { background: var(--panel2); border-radius: 10px; padding: 10px 12px; line-height: 1.5; font-size: 14px; }
 .assess .lv { display: inline-block; font-weight: 600; margin-right: 8px; font-size: 13px; }
-.lv-ok .lv { color: var(--ok); } .lv-warn .lv { color: var(--bad); } .lv-note .lv { color: var(--diaper); } .lv-todo .lv { color: var(--feed); }
+.lv-ok .lv, .lv-ref .lv { color: var(--muted); } .lv-warn .lv { color: var(--bad); } .lv-note .lv { color: var(--diaper); } .lv-todo .lv { color: var(--feed); }
 .lv-warn { box-shadow: inset 3px 0 0 var(--bad); }
 .advice a { color: var(--feed); text-decoration: none; white-space: nowrap; font-size: 13px; }
 .advice .up { box-shadow: inset 3px 0 0 var(--feed); }

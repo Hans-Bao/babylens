@@ -15,8 +15,8 @@
       "zh": "1450 电话健康咨询"
      },
      "text": {
-      "en": "Free nationwide nurse advice line that helps you decide whether to self-care, see a doctor or go to hospital; call 144 in emergencies.",
-      "zh": "全国免费护士咨询热线，帮助判断应自我护理、看医生还是去医院；紧急情况请拨 144。"
+      "en": "Free nationwide nurse phone line.",
+      "zh": "全国免费护士电话热线。"
      },
      "url": "https://1450.at/",
      "phone": "1450",
@@ -249,8 +249,8 @@
       "zh": "1733 值班全科医生热线"
      },
      "text": {
-      "en": "Call 1733 for non-urgent care that cannot wait for your GP's opening hours; call 112 if life is in danger.",
-      "zh": "无法等到家庭医生上班的非紧急问题请拨 1733；危及生命时拨 112。"
+      "en": "Out-of-hours GP phone line for when the usual practice is closed.",
+      "zh": "诊所不开门时的值班全科医生电话。"
      },
      "url": "https://www.health.belgium.be/fr/themes/sante/aide-medicale-urgente/acteurs-laide-medicale-urgente/medecin-garde",
      "phone": "1733",
@@ -766,8 +766,8 @@
       "zh": "116117 患者服务（非紧急值班医生）"
      },
      "text": {
-      "en": "Free out-of-hours medical on-call service for illnesses that cannot wait for the next practice day; call 112 for life-threatening emergencies.",
-      "zh": "免费的非工作时间值班医生服务，用于等不到诊所开门的病情；危及生命请拨 112。"
+      "en": "Free out-of-hours on-call phone line for when the practice is closed.",
+      "zh": "免费的非工作时间值班医生电话，用于诊所不开门的时候。"
      },
      "url": "https://www.116117.de/",
      "phone": "116117",
@@ -943,8 +943,8 @@
       "zh": "爱沙尼亚家庭医生咨询热线 1220"
      },
      "text": {
-      "en": "Experienced health workers advise round the clock whether a problem needs urgent care or can be treated at home.",
-      "zh": "经验丰富的医护人员全天候判断问题是否需要紧急就医或可居家处理。"
+      "en": "Round-the-clock phone line staffed by experienced health workers.",
+      "zh": "由经验丰富的医护人员接听的全天候电话热线。"
      },
      "url": "https://www.terviseportaal.ee/arstiabi/tervisemure",
      "phone": "1220",
@@ -1066,8 +1066,8 @@
       "zh": "芬兰急诊咨询热线 116117"
      },
      "text": {
-      "en": "Free 24/7 advice line run by the wellbeing services counties for sudden health problems, before going to an emergency clinic.",
-      "zh": "由各福利服务区运营的免费全天候咨询热线，在前往急诊前就突发健康问题提供建议。"
+      "en": "Free 24/7 phone line run by the wellbeing services counties.",
+      "zh": "由各福利服务区运营的免费全天候电话热线。"
      },
      "url": "https://www.116117.fi/",
      "phone": "116117",
@@ -1146,14 +1146,14 @@
       "zh": "116 117 值班全科医生热线"
      },
      "text": {
-      "en": "Free number to reach an on-call GP when your doctor's office is closed; for life-threatening emergencies call 15.",
-      "zh": "诊所关门时可拨打的免费值班全科医生号码；危及生命的紧急情况请拨 15。"
+      "en": "Free phone line for an on-call GP when the usual office is closed.",
+      "zh": "诊所关门时的免费值班全科医生电话。"
      },
      "url": "https://www.sante.fr/permanence-des-soins-comment-acceder-aux-soins-en-dehors-des-horaires-classiques",
      "phone": "116 117",
      "hours": {
-      "en": "Evenings after 8 pm, weekends from Saturday noon, and public holidays · not yet in every region; otherwise call 15",
-      "zh": "每晚 20 点后、周六中午起的周末及法定节假日 · 并非所有大区都已开通，未开通的地方请打 15"
+      "en": "Evenings after 8 pm, weekends from Saturday noon, and public holidays · not yet in every region",
+      "zh": "每晚 20 点后、周六中午起的周末及法定节假日 · 并非所有大区都已开通"
      },
      "language": "fr",
      "ages": "all",
@@ -1246,8 +1246,8 @@
       "zh": "NHS 111（英国国民保健署非紧急医疗热线）"
      },
      "text": {
-      "en": "Free urgent but non-emergency medical help by phone; for a child under 5, call 111 rather than using 111 online.",
-      "zh": "免费的非紧急医疗求助电话；5岁以下儿童请直接拨打111，而不是使用111在线服务。"
+      "en": "Free phone line for urgent but non-emergency help.",
+      "zh": "免费的非紧急电话热线。"
      },
      "url": "https://111.nhs.uk/",
      "phone": "111",
@@ -1326,8 +1326,8 @@
       "zh": "GHA 111（直布罗陀卫生局111热线）"
      },
      "text": {
-      "en": "Free Gibraltar Health Authority line where a clinical advisor assesses symptoms and advises where to go.",
-      "zh": "直布罗陀卫生局（GHA）免费热线，由临床顾问评估症状并建议就医去向。"
+      "en": "Free Gibraltar Health Authority phone line answered by a clinical advisor.",
+      "zh": "直布罗陀卫生局（GHA）免费热线，由临床顾问接听。"
      },
      "url": "https://www.gha.gi/ae-live-data",
      "phone": "111",
@@ -1612,8 +1612,8 @@
       "zh": "1830 全国基层医疗值班电话（国家急救服务）"
      },
      "text": {
-      "en": "National out-of-hours primary care number for adults and children run by the National Ambulance Service; a professional assesses the patient and may give phone advice, direct you to a care point or send an on-call doctor.",
-      "zh": "国家急救服务运营的全国成人及儿童非工作时间基层医疗电话；专业人员评估病情后可提供电话建议、指引就诊地点或派出值班医生。"
+      "en": "National out-of-hours primary care phone line for adults and children, run by the National Ambulance Service.",
+      "zh": "国家急救服务运营的全国成人及儿童非工作时间基层医疗电话。"
      },
      "url": "https://www.mentok.hu/ugyelet/",
      "phone": "1830",
@@ -1692,8 +1692,8 @@
       "zh": "HSE Live（爱尔兰卫生服务署咨询热线）"
      },
      "text": {
-      "en": "Free HSE phone line for general health service questions and help finding the right service; it is an information line, not a nurse triage service.",
-      "zh": "爱尔兰卫生服务署（HSE）的免费电话，解答一般健康服务问题并指引合适的服务；属于信息咨询热线，不是护士分诊服务。"
+      "en": "Free HSE phone line for general questions about health services. It is an information line, not a nurse triage service.",
+      "zh": "爱尔兰卫生服务署（HSE）的免费电话，解答一般健康服务问题。属于信息咨询热线，不是护士分诊服务。"
      },
      "url": "https://www2.hse.ie/contact/",
      "phone": "1800 700 700",
@@ -1809,8 +1809,8 @@
       "zh": "冰岛初级医疗值班电话 1700"
      },
      "text": {
-      "en": "The primary health care on-call line gives health advice around the clock; Heilsuvera also offers a weekday web chat.",
-      "zh": "初级医疗值班电话全天候提供健康建议；Heilsuvera 还在工作日提供在线聊天。"
+      "en": "Primary health care on-call phone line. Heilsuvera also has a weekday web chat.",
+      "zh": "初级医疗值班电话。Heilsuvera 还在工作日提供在线聊天。"
      },
      "url": "https://www.heilsuvera.is/",
      "phone": "1700",
@@ -1952,8 +1952,8 @@
       "zh": "子ども医療電話相談（#8000）（儿童医疗电话咨询）"
      },
      "text": {
-      "en": "Pediatricians and nurses advise parents by phone on a child's symptoms at night and on holidays; calls route to your prefecture.",
-      "zh": "夜间和节假日由儿科医生和护士通过电话为家长提供孩子症状的建议，电话自动转接所在都道府县。"
+      "en": "Night and holiday phone line answered by paediatricians and nurses; calls route to your prefecture.",
+      "zh": "夜间和节假日由儿科医生和护士接听的电话热线，自动转接所在都道府县。"
      },
      "url": "https://kakarikata.mhlw.go.jp/kakaritsuke/8000.html",
      "phone": "#8000",
@@ -2184,8 +2184,8 @@
       "zh": "拉脱维亚家庭医生咨询电话"
      },
      "text": {
-      "en": "State-run medical advice line for simple illnesses when your family doctor's practice is closed.",
-      "zh": "国家运营的医疗咨询电话，在家庭医生诊所下班时就一般疾病提供建议。"
+      "en": "State-run phone line for when a family doctor's practice is closed.",
+      "zh": "国家运营的电话热线，用于家庭医生诊所下班之后。"
      },
      "url": "https://www.vmnvd.gov.lv/lv/gimenes-arstu-konsultativais-talrunis",
      "phone": "66016001",
@@ -2247,8 +2247,8 @@
       "zh": "Primary HealthCare Telemedicine（马耳他基层医疗远程咨询热线）"
      },
      "text": {
-      "en": "Government Primary HealthCare line for non-urgent medical advice and appointments for minor problems; not for emergencies.",
-      "zh": "马耳他政府基层医疗热线，提供非紧急医疗建议和小病预约；不用于紧急情况。"
+      "en": "Government Primary HealthCare phone line.",
+      "zh": "马耳他政府基层医疗电话热线。"
      },
      "url": "https://hpdp.gov.mt/hpu/services/navigating_your_health",
      "phone": "21231231 / 21222444",
@@ -2458,8 +2458,8 @@
       "zh": "挪威急诊值班医生电话 116117"
      },
      "text": {
-      "en": "Free 24/7 number that connects you to the nearest out-of-hours medical service (legevakt) for urgent but not life-threatening problems.",
-      "zh": "免费24小时号码，可接通最近的急诊值班医疗服务，适用于紧急但不危及生命的情况。"
+      "en": "Free 24/7 phone line to the nearest out-of-hours medical service (legevakt).",
+      "zh": "免费24小时电话，接通最近的急诊值班医疗服务（legevakt）。"
      },
      "url": "https://www.helsenorge.no/legevakt/",
      "phone": "116117",
@@ -2621,8 +2621,8 @@
       "zh": "国家健康基金患者电话信息服务"
      },
      "text": {
-      "en": "Free 24/7 National Health Fund line that tells you where to find night/holiday doctors, the nearest emergency department or an on-duty pharmacy (information and navigation, not clinical advice); English spoken.",
-      "zh": "国家健康基金（NFZ）免费24小时热线，告知夜间/节假日医生、最近急诊室和值班药房（提供就医指引，非临床诊疗建议），可用英语沟通。"
+      "en": "Free 24/7 National Health Fund phone line listing night and holiday doctors, emergency departments and on-duty pharmacies. Information only, not clinical advice. English spoken.",
+      "zh": "国家健康基金（NFZ）免费24小时电话，列出夜间和节假日医生、急诊室和值班药房。只提供信息，不是临床建议。可用英语沟通。"
      },
      "url": "https://www.nfz.gov.pl/kontakt/telefoniczna-informacja-pacjenta/",
      "phone": "800 190 590",
@@ -2718,8 +2718,8 @@
       "zh": "SNS 24 国家卫生服务热线"
      },
      "text": {
-      "en": "National Health Service line giving clinical advice and triage by phone, including for babies and children; it transfers emergencies to INEM.",
-      "zh": "葡萄牙国家卫生服务热线，提供电话健康咨询和分诊（含婴幼儿），紧急情况转接国家急救中心。"
+      "en": "National Health Service phone line, including for babies and children.",
+      "zh": "葡萄牙国家卫生服务电话热线，也接听婴幼儿相关来电。"
      },
      "url": "https://www.sns24.gov.pt/",
      "phone": "808 24 24 24",
@@ -2775,8 +2775,8 @@
       "zh": "家长指南 – SNS 24"
      },
      "text": {
-      "en": "SNS 24 parents' guide to caring for a baby, covering breastfeeding, formula when needed, and when to call SNS 24.",
-      "zh": "SNS 24 家长育儿指南，涵盖母乳喂养、必要时的配方奶以及何时拨打 SNS 24。"
+      "en": "SNS 24 parents' guide on caring for a baby, including breastfeeding and formula.",
+      "zh": "SNS 24 家长育儿指南，涵盖母乳喂养和配方奶。"
      },
      "url": "https://www.sns24.gov.pt/pt/tema/prevencao-e-cuidados-de-saude/guia-para-pais/",
      "phone": null,
@@ -2895,8 +2895,8 @@
       "zh": "1177 瑞典全国医疗咨询热线"
      },
      "text": {
-      "en": "Nurses give round-the-clock medical advice and direct you to the right care; call 112 if life-threatening.",
-      "zh": "护士全天候提供医疗建议并指引就医；危及生命时请拨112。"
+      "en": "Round-the-clock nurse phone line.",
+      "zh": "护士全天候电话热线。"
      },
      "url": "https://www.1177.se/hitta-vard/kontaktkort/1177-Pa-telefon/",
      "phone": "1177",
@@ -2995,8 +2995,8 @@
       "zh": "NurseFirst 护士咨询热线"
      },
      "text": {
-      "en": "Free advice from trained nurses on the right care option for non-life-threatening conditions.",
-      "zh": "由受训护士免费就非危及生命的状况提供就医建议。"
+      "en": "Free phone line answered by trained nurses.",
+      "zh": "由受训护士接听的免费电话热线。"
      },
      "url": "https://www.moh.gov.sg/newsroom/nation-wide-trial-to-refer-non-life-threatening-995-calls-to-the-nursefirst-helpline/",
      "phone": "6262 6262",
@@ -3135,8 +3135,8 @@
       "zh": "116 117 健康咨询热线"
      },
      "text": {
-      "en": "Free national non-emergency health advice line (since 1 Jan 2026) run by the Emergency Medical Service Operations Centre; health workers advise on minor illness and say where to find open emergency departments for children and adults and on-duty pharmacies.",
-      "zh": "由急救医疗服务调度中心运营的全国免费非紧急健康咨询热线（2026年1月1日起），医护人员就轻症提供建议，并告知开放的儿童及成人急诊和值班药房。"
+      "en": "Free national phone line (since 1 Jan 2026) run by the Emergency Medical Service Operations Centre.",
+      "zh": "由急救医疗服务调度中心运营的全国免费电话热线（2026年1月1日起）。"
      },
      "url": "https://www.teleoff.gov.sk/urad/aktuality/tlacove-spravy/nova-linka-zdravotnicku-poradensku-sluzbu-urad-pridelil-cislo-116117-operacnemu-stredisku-zachrannej-zdravotnej-sluzby-sr.html",
      "phone": "116 117",

@@ -12,7 +12,7 @@ Built on Frigate, MQTT and Home Assistant. Runs on your own server — video nev
 
 > ⚠️ **Safety notice.** BabyLens is not a medical device or a safety monitor and does not replace adult
 > supervision. Detection can be wrong or miss events, and it stops working when power or the network fails.
-> Always follow safe-sleep guidelines and see a doctor if your baby seems unwell.
+> Always follow safe-sleep guidelines.
 
 ## Features
 
@@ -25,8 +25,8 @@ Built on Frigate, MQTT and Home Assistant. Runs on your own server — video nev
 - **Cry detection and logging** — Frigate's YAMNet hears when crying starts and stops; the optional [babycry](https://github.com/Hans-Bao/babycry) add-on confirms it is really a baby crying and suggests likely reasons from the care log (time since last feed, awake time, nappy). Each episode becomes a "crying" note in Baby Buddy.
 - **Quick-log phone page** (`quicklog`) — one tap to log feeds, nappies, pumping, sleep and baths; Chinese / English;
   merges with camera records instead of duplicating them.
-- **Daily report** — sleep, feeds and nappies compared with reference ranges for the baby's age, a 7-day sleep
-  trend, and age-based tips with sources.
+- **Daily report** — sleep, feeds and nappies compared with published reference ranges for the baby's age
+  (a general reference only, not medical advice), a 7-day sleep trend, and sourced age notes.
 - **Live view, recording and cry detection** (Frigate), plus Home Assistant sensors and switches.
 
 > This repository was extracted from a real home deployment. All passwords, keys, IPs, host names and baby
@@ -42,7 +42,7 @@ Demo data, phone-sized (390 px). Chinese versions: [`docs/screenshots/`](docs/sc
 
 - **Quick log** — top line shows where the baby is right now (from the camera: cot / changing table / feeding & burping).
   Tap once to log; camera records are tagged "Camera" and can be confirmed or completed later.
-- **Daily report** — the day against the reference range for the baby's age, a 7-day sleep chart and sourced tips.
+- **Daily report** — the day against the published reference range for the baby's age, a 7-day sleep chart and sourced notes.
 
 ## Contents
 
@@ -297,9 +297,10 @@ stay:  person on the mat (score ≥ 0.5) for ≥ 60 s = one nappy change (checke
 
 ### Daily report
 
-`quicklog/app.py` computes the day's figures; `quicklog/guide.py` holds age-based reference ranges and tips, each
-with a source. When fewer records than expected exist, the report first says "may not all be logged" rather than
-raising an alarm; an unfinished day isn't judged on totals.
+`quicklog/app.py` computes the day's figures; `quicklog/guide.py` holds published reference ranges for the baby's
+age, each with a source. The report labels them as a general reference only, not medical advice, and does not tell
+parents to seek care. When fewer records than the published range were logged, it says they may not all have been
+logged. An unfinished day isn't compared on totals.
 
 ## Adapting it to your setup
 
@@ -309,7 +310,7 @@ raising an alarm; an unfinished day isn't judged on totals.
 | **Fixed camera (no PTZ)** | `TABLE_VISIT=0`. Sleep and in-cot detection work; nappy changes and feed windows aren't logged automatically |
 | **Two cameras** (cot + changing table) | Code change needed: babywatch assumes one camera switching between presets (`TableVisit` in `babywatch/diaper.py`). Read the table from a second stream and drop the turning logic |
 | **Camera not called `nursery`** | Camera and go2rtc stream names in `frigate/config.yml.template`; `STREAM_URL` and `FRIGATE_CAMERA` for babywatch in `docker-compose.yml` |
-| **Outside Australia** | Pick your region on the phone page (or `REGION=` in `.env`): the report then shows that region's feeding guides, helplines and emergency number from `quicklog/regions.json` (42 regions, each item with the page it was verified on). Reference ranges and tips in `quicklog/guide.py` follow Australian sources and are labelled as such; the vaccine schedule is shown for Australia only. Add or correct a region for your own install in `data/babylens/regions.local.json` (same shape; kept across updates), or upstream in `regions.json`, **keeping a source link on every item** |
+| **Outside Australia** | Pick your region on the phone page (or `REGION=` in `.env`): the report then lists that region's feeding guides and contact numbers from `quicklog/regions.json` (42 regions, each item with the page it was verified on). Reference ranges in `quicklog/guide.py` follow Australian public sources and are labelled as a general reference only, not medical advice; the immunisation schedule is shown for Australia only, as dates on that schedule. Add or correct a region for your own install in `data/babylens/regions.local.json` (same shape; kept across updates), or upstream in `regions.json`, **keeping a source link on every item** |
 | **Language** | quicklog ships Chinese / English (`I18N` in `quicklog/static/app.js`). babywatch logs, Home Assistant entity names and Baby Buddy notes are Chinese — change them in `babywatch/app.py` |
 | **Not using Baby Buddy** | babywatch writes records in the `log_*` functions of `babywatch/app.py`; quicklog uses Baby Buddy's REST API. Swap in your record system's API |
 | **Server isn't a Mac** | No change needed; on Linux you can enable hardware decoding in Frigate |
@@ -364,7 +365,7 @@ Usage is documented at the top of each file.
   bath logged in quicklog (before the baby goes back in the cot) keeps that stretch from being logged as a feed.
 - YOLOX-X also detects adults: an adult leaning over the cot for a long time may be taken for the baby.
 - The changing-table view only shows part of the cot: a put-down on the hidden side is found by the 20-minute peek.
-- The daily report's advice is general information, **not medical advice**.
+- The daily report compares logs with published reference ranges. That comparison is a general reference only, **not medical advice**.
 
 ## Repository layout
 

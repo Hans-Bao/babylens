@@ -1,7 +1,7 @@
 "use strict";
 
-// Daily report: one day's sleep / feeds / nappies compared with reference ranges for the baby's age,
-// plus age-based tips.
+// Daily report: one day's sleep / feeds / nappies compared with published reference ranges for the baby's age.
+// The comparison is a general reference only, not medical advice.
 // Data comes from /api/report; language is shared with the home page (localStorage ql_lang).
 
 const $ = (s) => document.querySelector(s);
@@ -22,14 +22,15 @@ const L = {
     cry: "哭闹", cry_v: (d) => `${d.cries} 次`, bath: "洗澡", bath_v: (d) => `${d.baths} 次`,
     ms: (s) => (s < 60 ? `${s} 秒` : s < 3600 ? `${Math.round(s / 60)} 分钟` : L.zh.hm(s)),
     cry_m: (d) => `共 ${L.zh.ms(d.cry_s)} · 最长 ${L.zh.ms(d.longest_cry_s)} · 夜里 ${d.cry_night} 次`,
-    h_assess: "今天怎么样", h_trend: "近 7 天睡眠", h_advice: "这个月龄的提示", h_res: "喂养资料和求助热线", open: "打开", region: "地区", region_other: "其他地区",
-    region_none: "还没选地区：选一下，这里就会显示当地的喂养资料和求助电话。", tips_au: "以上提示来自澳洲官方资料，仅供参考；请以当地的建议为准。",
+    h_assess: "今天怎么样", h_trend: "近 7 天睡眠", h_advice: "这个月龄的参考", h_res: "喂养资料和联系电话", open: "打开", region: "地区", region_other: "其他地区",
+    region_none: "还没选地区：选一下，这里就会显示当地的喂养资料和联系电话。", tips_au: "下面的月龄说明来自澳洲公开资料，只是一般参考，不是医疗建议。",
+    ref_only: "和公开范围对照的数字只是这个月龄的一般参考，不是医疗建议。",
     band: (a, b) => `参考 ${a}–${b} 小时`, nodata: "无数据",
     table: "看表格", cols: ["日期", "睡眠", "最长一觉", "喂奶", "瓶喂 ml", "湿", "便"],
     tip: (d) => `${d.date.slice(5)}：睡 ${(d.sleep_s / 3600).toFixed(1)} 小时（${d.sleeps} 次，最长 ${(d.longest_sleep_s / 3600).toFixed(1)}）· 喂 ${d.feeds} 次 · 湿 ${d.wet} 便 ${d.solid}`,
     upcoming: (u) => u.in_days > 0 ? `${u.in_days} 天后（${u.date}）` : u.in_days === 0 ? `今天（${u.date}）` : `${-u.in_days} 天前（${u.date}）`,
-    src: "来源", level: { ok: "正常", note: "留意", warn: "注意", todo: "待补" },
-    disclaimer: "这些是根据记录做的一般性提示，不是医疗诊断。宝宝有任何不对劲，以医生、助产士或儿童健康护士的意见为准。",
+    src: "来源", level: { ok: "参考", note: "记录", warn: "参考", todo: "待补", ref: "参考" },
+    disclaimer: "和公开范围对照的数字只是这个月龄的一般参考，不是医疗建议。",
   },
   en: {
     title: (n) => `${n}'s daily report`, home: "‹ Log", switch_to: "中文",
@@ -44,18 +45,19 @@ const L = {
     cry: "Crying", cry_v: (d) => `${d.cries}×`, bath: "Bath", bath_v: (d) => `${d.baths}×`,
     ms: (s) => (s < 60 ? `${s} s` : s < 3600 ? `${Math.round(s / 60)} min` : L.en.hm(s)),
     cry_m: (d) => `${L.en.ms(d.cry_s)} total · longest ${L.en.ms(d.longest_cry_s)} · ${d.cry_night} at night`,
-    h_assess: "How the day went", h_trend: "Sleep, last 7 days", h_advice: "Tips for this age", h_res: "Feeding guides and helplines", open: "Open", region: "Region", region_other: "Somewhere else",
-    region_none: "No region chosen yet: pick one to see local feeding guides and helplines.", tips_au: "These tips come from Australian official sources; follow local advice where it differs.",
-    band: (a, b) => `usual ${a}–${b} h`, nodata: "no data",
+    h_assess: "How the day went", h_trend: "Sleep, last 7 days", h_advice: "References for this age", h_res: "Feeding guides and contacts", open: "Open", region: "Region", region_other: "Somewhere else",
+    region_none: "No region chosen yet: pick one to see local feeding guides and contact numbers.", tips_au: "The age notes below use Australian public sources as a general reference only, not medical advice.",
+    ref_only: "Figures compared with published ranges are a general reference for this age only, not medical advice.",
+    band: (a, b) => `reference ${a}–${b} h`, nodata: "no data",
     table: "Show as table", cols: ["Date", "Sleep", "Longest", "Feeds", "Bottle ml", "Wet", "Solid"],
     tip: (d) => `${d.date.slice(5)}: slept ${(d.sleep_s / 3600).toFixed(1)} h (${d.sleeps}, longest ${(d.longest_sleep_s / 3600).toFixed(1)}) · ${d.feeds} feeds · ${d.wet} wet ${d.solid} solid`,
     upcoming: (u) => u.in_days > 0 ? `in ${u.in_days} days (${u.date})` : u.in_days === 0 ? `today (${u.date})` : `${-u.in_days} days ago (${u.date})`,
-    src: "source", level: { ok: "OK", note: "Note", warn: "Attention", todo: "To do" },
-    disclaimer: "General guidance based on what was logged, not a medical diagnosis. If anything seems wrong, follow your doctor, midwife or child health nurse.",
+    src: "source", level: { ok: "Reference", note: "Log", warn: "Reference", todo: "To do", ref: "Reference" },
+    disclaimer: "Figures compared with published ranges are a general reference for this age only, not medical advice.",
   },
 };
 const T = () => L[lang];
-const ICON = { ok: "✓", note: "ℹ", warn: "⚠", todo: "✎" };
+const ICON = { ok: "·", note: "ℹ", warn: "·", todo: "✎", ref: "·" };
 
 async function load(day) {
   const headers = { "X-Lang": lang };
@@ -106,10 +108,16 @@ function render() {
     (d.baths ? tile(t.bath, t.bath_v(d), "") : "");
 
   $("#h-assess").textContent = t.h_assess;
-  $("#assess").innerHTML = R.assessment.map((a) =>
-    `<li class="lv-${a.level}"><span class="lv" aria-label="${esc(t.level[a.level])}">${ICON[a.level]} ${esc(t.level[a.level])}</span>${esc(a.text)}</li>`).join("");
+  $("#assess-note").textContent = t.ref_only;
+  $("#assess").innerHTML = R.assessment.map((a) => {
+    const links = a.srcs || (a.src ? [a.src] : []);
+    const cites = links.map((u) => ` <a href="${esc(u)}" target="_blank" rel="noopener">${t.src} ↗</a>`).join("");
+    return `<li class="lv-${a.level}"><span class="lv" aria-label="${esc(t.level[a.level])}">${ICON[a.level]} ${esc(t.level[a.level])}</span>${esc(a.text)}${cites}</li>`;
+  }).join("");
 
   $("#h-trend").textContent = t.h_trend;
+  $("#trend-src").innerHTML = R.ranges.sleep_src
+    ? `<a href="${esc(R.ranges.sleep_src)}" target="_blank" rel="noopener">${t.src} ↗</a>` : "";
   renderChart();
   $("#table-sum").textContent = t.table;
   $("#table").innerHTML = `<tr>${t.cols.map((c) => `<th>${esc(c)}</th>`).join("")}</tr>` + R.days.map((x) => hasData(x)

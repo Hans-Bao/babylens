@@ -36,7 +36,6 @@ const I18N = {
     wet_btn: "小便<small>Wet</small>", solid_btn: "大便<small>Solid</small>", both_btn: "都有<small>Both</small>",
     color_q: "大便颜色？<span>Colour (optional)</span>",
     c_yellow: "黄", c_green: "绿", c_brown: "棕", c_orange: "橙", c_black: "黑", c_red: "红", c_white: "白", c_gray: "灰",
-    color_hint: "胎便期过后出现这种颜色，请及时咨询医生。<br>Ask a doctor if this appears after the meconium stage.",
     h_sleep: "睡眠 <span>Sleep</span>", sleep_start: "开始睡觉<small>Start sleep</small>",
     sleep_hint: "婴儿床里的睡眠由摄像头自动记录；在怀里、推车里睡时用这个。",
     h_recent: "最近 24 小时 <span>Recent</span>", undo: "撤销 Undo",
@@ -93,7 +92,7 @@ const I18N = {
     feed_cam: "摄像头记录", ask_feed_ml: "这次喝了多少 ml？", feed_amount_set: (ml) => `已补奶量 ${ml} ml`,
     cam_unconfirmed: "摄像头记录 · 大小便待确认", cam_confirmed: "摄像头记录",
     color_set: (c) => `颜色：${c}`, sleep_started: (w) => `开始记录睡眠${w}`, undone: "已撤销",
-    region_title: "你们在哪个国家或地区？", region_hint: "日报里的喂养资料和求助电话按这里显示，以后可以在日报页面改。列表里没有的话请选“其他地区”，不要选邻近的国家：各地的急救和热线号码不一样。",
+    region_title: "你们在哪个国家或地区？", region_hint: "日报里的喂养资料和联系电话按这里显示，以后可以在日报页面改。列表里没有的话请选“其他地区”，不要选邻近的国家：各地的急救和热线号码不一样。",
     region_other: "其他地区", save: "保存", region_set: (x) => `地区：${x}`,
     h_bath: "洗澡 <span>Bath</span>", bath_btn: "洗澡<small>Bath</small>", bath: "洗澡",
     bath_logged: (w) => `已记录洗澡${w}`, today_bath: (n) => `洗澡 ${n} 次`,
@@ -116,7 +115,6 @@ const I18N = {
     color_q: "Poo colour? (optional)",
     c_yellow: "Yellow", c_green: "Green", c_brown: "Brown", c_orange: "Orange",
     c_black: "Black", c_red: "Red", c_white: "White", c_gray: "Grey",
-    color_hint: "Ask a doctor if this colour appears after the meconium stage.",
     h_sleep: "Sleep", sleep_start: "Start sleep",
     sleep_hint: "Sleep in the crib is logged automatically by the camera. Use this for sleep in arms or in the pram.",
     h_recent: "Last 24 hours", undo: "Undo",
@@ -175,7 +173,7 @@ const I18N = {
     feed_cam: "Camera", ask_feed_ml: "How many ml did he drink?", feed_amount_set: (ml) => `Amount added: ${ml} ml`,
     cam_unconfirmed: "Camera · wet/solid not confirmed", cam_confirmed: "Camera",
     color_set: (c) => `Colour: ${c}`, sleep_started: (w) => `Sleep started${w}`, undone: "Undone",
-    region_title: "Which country or region are you in?", region_hint: "The report shows feeding guides and helplines for it. You can change it on the report page. Not listed? Pick “Somewhere else” rather than a neighbouring country: emergency and helpline numbers differ.",
+    region_title: "Which country or region are you in?", region_hint: "The report lists feeding guides and contact numbers for it. You can change it on the report page. Not listed? Pick “Somewhere else” rather than a neighbouring country: emergency and helpline numbers differ.",
     region_other: "Somewhere else", save: "Save", region_set: (x) => `Region: ${x}`,
     h_bath: "Bath", bath_btn: "Bath", bath: "Bath",
     bath_logged: (w) => `Bath logged${w}`, today_bath: (n) => `${n} ${n === 1 ? "bath" : "baths"}`,
@@ -185,7 +183,6 @@ const I18N = {
 const T = () => I18N[lang];
 const COLOR_KEYS = ["yellow", "green", "brown", "orange", "black", "red", "white", "gray"];
 const colorName = (c) => (COLOR_KEYS.includes(c) ? T()[`c_${c}`] : c);
-const WARN_COLORS = new Set(["red", "white", "gray", "black"]);
 
 function applyLang() {
   const t = T();
@@ -621,7 +618,6 @@ function bind() {
     if (!lastPoopId) return;
     const color = b.dataset.color;
     $$("#colors button").forEach((x) => x.classList.toggle("on", x === b));
-    $("#color-hint").hidden = !WARN_COLORS.has(color);
     act(() => api("PATCH", `/api/diaper/${lastPoopId}/color`, { color }), T().color_set(colorName(color)));
   }));
 
@@ -656,7 +652,6 @@ let colorTimer = null;
 function showColors(id) {
   lastPoopId = id;
   $$("#colors button").forEach((x) => x.classList.remove("on"));
-  $("#color-hint").hidden = true;
   $("#color-panel").hidden = false;
   clearTimeout(colorTimer);
   colorTimer = setTimeout(hideColors, 60000);

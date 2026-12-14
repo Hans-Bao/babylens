@@ -1,13 +1,17 @@
-"""Reference ranges for the daily report and age-based parenting tips (Australian official / authoritative advice,
-with sources).
+"""Published reference ranges for the daily report, and age notes that quote those sources.
 
-These are general advice, not medical diagnosis; numbers checked (2026-12-09):
-- Newborns sleep 14-17 hours a day: Raising Children Network
-- From one week after birth, about 6+ wet nappies a day: Pregnancy, Birth and Baby / Raising Children Network
+Comparisons are a general reference only, not medical advice. The report does not tell parents to seek care.
+Numbers checked against the linked pages (2026-12-14):
+- About 14–17 hours' sleep in 24 hours through about 3 months, about 12–15 hours at 3–6 months, and about
+  11–14 hours by around 12 months: Raising Children Network
+- From one week after birth, about 6 or more wet nappies a day: Pregnancy, Birth and Baby / Raising Children Network
+- After the first poos, colour can range from mustard yellow to green, and darker after solids start:
+  Pregnancy, Birth and Baby
+- Many breastfed babies feed about 8–12 times in 24 hours in the early weeks, often about every 2–3 hours, with
+  one longer stretch of up to about 5 hours under 6 weeks: Raising Children Network
 - Stop wrapping at signs of rolling or at 3 months, whichever comes first: Red Nose
-- National Immunisation Program: hepatitis B at birth; the 2-month dose can be given from 6 weeks (rotavirus dose 1
-  must be before 14 weeks), then 4 months, 6 months
-When editing, keep a source for every item; leave out anything uncertain.
+- National Immunisation Program schedule dates (listed as a schedule, not as an instruction to book care)
+When editing, keep a source for every figure; leave out anything uncertain. Do not add clinical instructions.
 """
 
 from __future__ import annotations
@@ -16,7 +20,9 @@ from datetime import date, timedelta
 
 SRC = {
     "rcn_sleep": "https://raisingchildren.net.au/newborns/sleep/understanding-sleep/newborn-sleep",
+    "rcn_sleep_older": "https://raisingchildren.net.au/babies/sleep/understanding-sleep/baby-sleep-2-12-months",
     "rcn_wee": "https://raisingchildren.net.au/newborns/health-daily-care/poos-wees-nappies/poos-wees",
+    "rcn_feeds": "https://raisingchildren.net.au/newborns/breastfeeding-bottle-feeding/breastfeeding-resources/how-often-how-long",
     "pbb_nappy": "https://www.pregnancybirthbaby.org.au/babies/daily-care/whats-in-the-nappy-video",
     "rednose_wrap": "https://rednose.org.au/safe-sleep-and-safer-pregnancy/newborn-to-1-year/when-should-we-stop-wrapping/",
     "rednose_roll": "https://rednose.org.au/safe-sleep-and-safer-pregnancy/newborn-to-1-year/what-do-we-do-now-that-our-baby-has-started-to-roll-over/",
@@ -25,13 +31,38 @@ SRC = {
     "rednose": "https://rednose.org.au/",
 }
 
-# Reference ranges by age (days)
+
+def sleep_reference(age_days: int) -> dict:
+    """Published sleep total for this age, with the page that states it.
+
+    Raising Children Network: about 14–17 h through about 3 months (still 14–17 h around 3 months),
+    about 12–15 h at 3–6 months, and about 11–14 h by around 12 months.
+    """
+    if age_days < 92:
+        return {"sleep_h": (14, 17), "src": SRC["rcn_sleep"],
+                "en": "about 14–17 h in 24 hours", "zh": "大约 14–17 小时"}
+    if age_days < 183:
+        return {"sleep_h": (12, 15), "src": SRC["rcn_sleep_older"],
+                "en": "about 12–15 h in 24 hours at 3–6 months", "zh": "3–6 个月大约 12–15 小时"}
+    return {"sleep_h": (11, 14), "src": SRC["rcn_sleep_older"],
+            "en": "about 11–14 h in 24 hours by around 12 months", "zh": "大约 12 个月时大约 11–14 小时"}
+
+
+# Reference ranges by age (days). Figures without a public source are left out.
 def ranges(age_days: int) -> dict:
+    sleep = sleep_reference(age_days)
+    young = age_days < 92
     return {
-        "sleep_h": (14, 17) if age_days < 92 else (12, 16),
+        "sleep_h": sleep["sleep_h"],
+        "sleep_src": sleep["src"],
+        "sleep_en": sleep["en"],
+        "sleep_zh": sleep["zh"],
         "wet_min": 6 if age_days >= 7 else max(1, age_days),
-        "feeds": (8, 12) if age_days < 92 else (6, 10),
-        "max_gap_h": 4 if age_days < 42 else 5,
+        "wet_srcs": [SRC["pbb_nappy"], SRC["rcn_wee"]],
+        # 8–12 feeds is the published figure for young breastfed babies. No sourced count is used after that.
+        "feeds": (8, 12) if young else None,
+        "feeds_src": SRC["rcn_feeds"] if young else None,
+        "poo_src": SRC["pbb_nappy"],
     }
 
 
@@ -50,9 +81,8 @@ TIPS = [
      "Newborns sleep 14–17 hours a day in short stretches; waking at night to feed is normal.",
      "rcn_sleep"),
     (7, 120,
-     "湿尿布是吃够奶的好信号：出生一周后每天大约 6 片以上。明显变少、尿很黄或有异味，要找医生或助产士。",
-     "Wet nappies show your baby is getting enough milk: about 6+ a day after the first week. "
-     "Fewer, very dark or smelly wee — see your GP or midwife.",
+     "出生一周后，湿尿布的公开参考是每天大约 6 片或更多。",
+     "After the first week, a published reference is about 6 or more wet nappies a day.",
      "pbb_nappy"),
     (75, 200,
      "宝宝开始翻身后：仍然仰着放下睡，让他自己翻；不要用限制手臂的睡袋；可以从摇篮换到婴儿床。",
@@ -62,20 +92,22 @@ TIPS = [
 
 # Upcoming events: (day, Chinese, English, source)
 MILESTONES = [
-    (42, "6 周起可以打 2 月龄那一轮疫苗（轮状病毒第 1 剂要在 14 周前打）。可以和全科医生预约，顺便做 6–8 周检查。",
-     "From 6 weeks the 2-month vaccines can be given (rotavirus dose 1 must be before 14 weeks). "
-     "Book with your GP, along with the 6–8 week check.", "nip"),
-    (84, "满 3 个月前后：按 Red Nose 建议停止包裹睡（看到翻身迹象更早停）。",
-     "Around 3 months: stop wrapping for sleep per Red Nose (earlier if rolling).", "rednose_wrap"),
-    (122, "4 月龄疫苗。", "4-month vaccines.", "nip"),
-    (183, "6 月龄疫苗；6 个月到 5 岁每年可以打流感疫苗。", "6-month vaccines; yearly flu vaccine from 6 months.", "nip"),
+    (42, "国家免疫规划日程：2 月龄剂次从 6 周起列出（轮状病毒第 1 剂列在 14 周前）。",
+     "National Immunisation Program schedule: 2-month doses are listed from 6 weeks "
+     "(rotavirus dose 1 is listed before 14 weeks).", "nip"),
+    (84, "满 3 个月前后：Red Nose 的公开说明是停止包裹睡（看到翻身迹象则更早）。",
+     "Around 3 months: Red Nose's published note is to stop wrapping for sleep (earlier if rolling).", "rednose_wrap"),
+    (122, "国家免疫规划日程：4 月龄剂次。", "National Immunisation Program schedule: 4-month doses.", "nip"),
+    (183, "国家免疫规划日程：6 月龄剂次；流感剂次从 6 个月到 5 岁按年列出。",
+     "National Immunisation Program schedule: 6-month doses, and a yearly flu dose is listed from 6 months to 5 years.",
+     "nip"),
 ]
 
 
 # ---------------------------------------------------------------- regions
 # Feeding guides and helplines per region live in regions.json (ISO 3166-1 codes; each item has the page it was
 # verified on). The family picks its region once (settings.py); until then, or for a region not in the file,
-# the report shows WHO guidance and a reminder to call the local emergency number.
+# the report shows WHO guidance. Helplines and emergency numbers are listed as contacts only.
 
 import json as _json
 import os
@@ -137,26 +169,30 @@ def resources(region: str | None, age_days: int, lang: str) -> list[dict]:
 
 
 def help_text(region: str | None, lang: str) -> str:
-    """One line: who to call when unsure, and the emergency number, for the chosen region."""
+    """List the chosen region's health-line and emergency number as contacts. No instruction to call."""
     en = lang == "en"
     reg = regions().get(region or "")
     if not reg:
-        return ("If unsure, contact your doctor or local health line. In an emergency call your local emergency "
-                "number." if en else "拿不准时联系医生或当地的健康热线；紧急情况拨打当地急救电话。")
+        if not region:
+            return ("No region is selected, so no local contacts are listed." if en
+                    else "还没有选择地区，这里不列出当地联系电话。")
+        return ("No local contacts are listed for this choice." if en
+                else "这个选项没有列出当地联系电话。")
     line = next((r for r in reg["resources"] if r["kind"] == "health_line" and r.get("phone")), None)
+    call = None
     if line:   # short name (no gloss in brackets), and don't repeat a number the name already contains
         nm = (line["name"].get("en" if en else "zh") or line["name"]["en"]).split("（")[0].split(" (")[0].strip()
         call = nm if line["phone"].replace(" ", "") in nm.replace(" ", "") else f"{nm} {line['phone']}"
     if en:
-        first = f"If unsure, call {call}. " if line else "If unsure, contact your doctor. "
-        return first + f"In an emergency call {reg['emergency']}."
-    first = f"拿不准时可以打 {call}，" if line else "拿不准时联系医生，"
-    return first + f"紧急情况打 {reg['emergency']}。"
+        first = f"Contacts: {call}. " if call else ""
+        return first + f"Emergency number: {reg['emergency']}."
+    first = f"联系电话：{call}。" if call else ""
+    return first + f"急救号码：{reg['emergency']}。"
 
 
 def advice(birth: date, today: date, lang: str, region: str | None = None) -> dict:
-    """Age-based tips (Australian sources, labelled as such elsewhere), vaccines (Australia only), and the chosen
-    region's feeding guides and helplines."""
+    """Age notes that quote Australian public sources, the immunisation schedule for Australia only (dates, not
+    a prompt to book), and the chosen region's feeding guides and contact numbers."""
     age = (today - birth).days
     zh = lang != "en"
     tips = [{"text": t[2] if zh else t[3], "src": SRC[t[4]]} for t in TIPS if t[0] <= age < t[1]]
